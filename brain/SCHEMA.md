@@ -20,6 +20,8 @@ title, type, author, status, created, source, requirements
 - created: YYYY-MM-DD
 - source: URL of the original material, or "team" for our own notes
 - requirements: list of IDs from srs-conventions, e.g. [FR-5.3, C-2], or []
+- Only .md files inside inbox/, projects/, areas/, resources/ and archive/ are notes.
+SCHEMA.md, index.md, log.md and _templates/ are not notes and have no frontmatter rules.
 
 ## 3. Filenames
 - lowercase-with-hyphens.md, e.g. youtube-quota-costs.md. No spaces, no dates.
@@ -32,7 +34,7 @@ title, type, author, status, created, source, requirements
 
 ## 5. log.md
 One line per change to the brain, newest at the bottom:
-- YYYY-MM-DD | action | @github-handle | what changed ([[note]]) | PR #n
+- YYYY-MM-DD | action | name | what changed ([[note]]) | PR #n
 action is ingest, refine, query, or manual.
 
 ## 6. index.md
