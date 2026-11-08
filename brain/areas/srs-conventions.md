@@ -14,14 +14,14 @@ This note becomes SRS 1.2 - Document Conventions almost word-to-word.
 | Tag | Template Section | Example |
 |---|---|---|
 | C-n | 2.5 Design and Implementation Constraints | C-2 At most 10,000 quota units per day, no extra GCP projects |
-| AS-n | 2.7 Assumptions and Dependencies | AS-1 The user has a Google Account with a YouTube Channel.|
+| AS-n | 2.7 Assumptions and Dependencies | AS-1 The user has a Google Account with a YouTube Channel. |
 | IF-UI-n, IF-SW-n, IF-COM-n | 3.1, 3.3, 3.4 Interfaces | IF-SW-3 playlistItems.insert |
 | FR-n.m | 4.1 to 4.5, inside each 4.x.3 | FR-5.3 The playlist is created only after explicit user confirmation |
 | AUTH-n | 4.6.3 | AUTH-2 Write scope is requested only on first playlist creation |
 | SK-n.m | 4.7.3 | SK-2.4 The skill never calls create_playlist without a confirmation turn |
 | PERF-n, SAFE-n, SEC-n, QA-attr-n | 5.1 to 5.4 | QA-REL-1 Transient errors are retried up to 3 times |
 | BR-n | 5.5 Business Rules | BR-3 Confirmation is enforced by the server |
-| DATA-n, LEG-n, KB-n | 6.1 to 6.3 | DATA-2 Cached metadata expires after 24 hrs |
+| DATA-n, LEG-n, KB-n | 6.1 to 6.3 | DATA-2 Cached metadata expires after 24 h |
 | UC-n | Appendix B | UC-5 Build constrained playlist |
 | TBD-n | Appendix C | TBD-4 Default number of results for 4.3 |
 
