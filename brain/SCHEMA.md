@@ -11,9 +11,12 @@ Rules for every note in this vault. AI tools and humans both follow them.
 | resources/ | resource-note | Reference knowledge (API docs, techniques) |
 | archive/ | archive-note | Inactive or replaced notes |
 
+inbox/ is a draft area. Notes in inbox/ are never merged to main.
+
 ## 2. Frontmatter (required on every note)
 title, type, author, status, created, source, requirements
-- status: proposed (inbox only) or reviewed (everywhere else)
+- status: proposed while in inbox/ on a branch; reviewed once filed
+  into its folder for the PR. The PR approval is the review.
 - created: YYYY-MM-DD
 - source: URL of the original material, or "team" for our own notes
 - requirements: list of IDs from srs-conventions, e.g. [FR-5.3, C-2], or []
