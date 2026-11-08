@@ -6,7 +6,7 @@ description: Turn pasted source text into a new brain note in brain/inbox/. Use 
 
 ## Inputs (ask for any that are missing)
 - The source text, pasted by the user. Do not fetch web pages.
-- The source URL, author's GitHub handle, and related requirement IDs.
+- The source URL, author's name, and related requirement IDs.
 
 ## Steps
 1. Read brain/SCHEMA.md and brain/index.md.
