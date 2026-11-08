@@ -1,0 +1,17 @@
+# Obsidian: per-user settings and workspace state (changes on every open)
+**/.obsidian/
+
+# Secrets: never commit these (tokens, OAuth client secrets, API keys)
+.env
+.env.*
+client_secret*.json
+credentials.json
+token.json
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
