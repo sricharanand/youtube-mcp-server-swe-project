@@ -35,3 +35,6 @@ action is ingest, refine, query, or manual.
 ## 6. index.md
 Sections: Projects, Areas, Resources, Archive.
 Every note outside inbox/ is listed in index.md under its folder.
+
+## 7. Templates
+_templates/ holds note templates. They are not notes and are skipped by these rules.
