@@ -9,3 +9,4 @@
 2026-11-09 | ingest | Sricharan Anand | added research note ([[iso-8601-durations]]) | PR #14
 2026-11-09 | ingest | Sricharan Anand | added research note ([[tf-idf-cosine-similarity]]) | PR #14
 2026-11-09 | ingest | Sricharan Anand | added research note ([[youtube-api-resources-and-fields]]) | PR #14
+2026-11-09 | ingest | Thrissha Arcot | added prompt injection and confirmation research note ([[prompt-injection-and-confirmation]]) | PR #15
