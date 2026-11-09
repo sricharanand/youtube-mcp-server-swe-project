@@ -45,7 +45,7 @@ N = 3 texts, stop words removed ("on", "and", "with"), no stemming.
 For the seed D1, the ranking is D2 (0.100) first and D3 (0) second. The score for D2 is low because the two words it shares are common in this small collection. This is why FR-1.3 combines the text score with category, duration and channel features.
 
 ## How this applies to our project
-- **FR-1.3 and FR-2.3:** the text feature is the cosine similarity of the TF-IDF vectors built from title, description and tags (and, for channels, description, keywords and top-video tags). The feature weights are open (TBD-1).
+- **FR-1.3 and FR-2.3:** the text feature is the cosine similarity of the TF-IDF vectors built from title, description and tags (and, for channels, description, keywords and top-video tags). The project uses equal weights as its initial baseline: for video similarity, 0.25 each for TF-IDF cosine similarity, category match, duration closeness and channel overlap; for channel similarity, 1/3 each for TF-IDF cosine similarity, category-mix and subscriber-band closeness. These are transparent baseline weights, not empirically tuned values, and may be revised if evaluation data later justifies different weights.
 - **FR-1.7:** when tags are missing, the vector is built from the title and description alone.
 - **FR-3.2 and FR-3.4:** the user profile is a vector built by combining the vectors of the user's liked videos, playlist videos and subscribed channels. Candidates are ranked by cosine similarity to it. Whether to add or average the vectors is a design-stage choice.
 - **Unit tests (TQ-1):** use the example above as a fixture. Expect cos(D1, D2) = 0.100 within 0.001 and cos(D1, D3) = 0. Also test that identical texts give 1.0 and that an empty text gives 0 (never a division by zero).
@@ -54,4 +54,4 @@ For the seed D1, the ranking is D2 (0.100) first and D3 (0) second. The score fo
 
 ## Links
 - Related notes: [[youtube-api-missing-endpoints]], [[srs-conventions]]
-- Issues / PRs: #14
+- Issues / PRs: #21
