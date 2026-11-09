@@ -4,7 +4,10 @@ type: inbox-note
 author: Thapan
 status: reviewed
 created: 2026-11-09
-source: https://realtonypark.github.io/2026/05/09/second-brain/
+source:
+  - SDLC_and_Workflow.pdf, sections 1 and 7 (course brief)
+  - https://realtonypark.github.io/2026/05/09/second-brain/
+  - https://every.to/praxis/para-an-introduction-827085
 requirements: [SB-1, SB-2, SB-3, SB-4, SB-5, SB-6]
 ---
 
@@ -42,5 +45,5 @@ A second brain is a folder of Markdown notes (an Obsidian vault) that an AI agen
 - The course brief cites "How I Built My Second Brain with Obsidian + Claude Code" but gives no link; replace the second source above with that article once we have the URL.
 
 ## Links
-- Related notes: [[srs-conventions]]
+- Related notes: [[mcp-architecture-overview]], [[agent-skills-format]], [[srs-conventions]]
 - Issues / PRs: #

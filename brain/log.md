@@ -4,3 +4,5 @@
 2026-11-08 | manual | Thrissha Arcot | merged quota findings into [[ai-session-srs-planning]] and removed duplicate inbox note | PR #9
 2026-11-09 | ingest | Thapan | added resource note ([[second-brain-pattern]]) | PR #12
 2026-11-09 | ingest | Thapan | added resource note ([[mcp-architecture-overview]]) | PR #12
+2026-11-09 | manual | Sricharan Anand | added research note left out of PR #8 ([[youtube-api-missing-endpoints]]) | PR #10
+2026-11-09 | ingest | Thrissha Arcot | added YouTube OAuth installed-app research note ([[youtube-oauth-installed-app]]) | PR #13
