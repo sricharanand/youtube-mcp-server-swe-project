@@ -61,6 +61,6 @@ This note lists the YouTube Data API resources, parameters, and fields that our 
 
 ## Links
 - Related notes: [[youtube-quota-costs]], [[youtube-api-missing-endpoints]], [[iso-8601-durations]], [[srs-conventions]]
-- Issues / PRs: #
+- Issues / PRs: #14
 - Other official sources: channels (https://developers.google.com/youtube/data/reference/rest/v3/channels), videos.list (https://developers.google.com/youtube/data/reference/rest/v3/videos/list), playlists.insert (https://developers.google.com/youtube/data/reference/rest/v3/playlists/insert), playlistItems (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems), subscriptions (https://developers.google.com/youtube/data/reference/rest/v3/subscriptions), and errors (https://developers.google.com/youtube/data/reference/rest/v3/errors)
 - Third-party, weaker: the accepted-scopes listing in a generated client library (https://github.com/timothypratley/happygapi/blob/c713e0a9fd36cf4cba1ddfd70681933018c75c3c/src/happygapi/youtube/playlists.clj)
