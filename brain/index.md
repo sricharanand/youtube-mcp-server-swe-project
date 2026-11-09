@@ -12,3 +12,6 @@ Entry point to the team's second brain (PARA structure).
 - [[youtube-api-missing-endpoints]] - what the YouTube API cannot provide
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)
 - [[youtube-oauth-installed-app]] - OAuth flow and token lifetime for installed apps
+- [[iso-8601-durations]] - how YouTube reports video length and how to parse it
+- [[tf-idf-cosine-similarity]] - TF-IDF weights and cosine similarity, with a worked example
+- [[youtube-api-resources-and-fields]] - resources, fields, and errors our features rely on

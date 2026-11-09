@@ -6,3 +6,6 @@
 2026-11-09 | ingest | Thapan | added resource note ([[mcp-architecture-overview]]) | PR #12
 2026-11-09 | manual | Sricharan Anand | added research note left out of PR #8 ([[youtube-api-missing-endpoints]]) | PR #10
 2026-11-09 | ingest | Thrissha Arcot | added YouTube OAuth installed-app research note ([[youtube-oauth-installed-app]]) | PR #13
+2026-11-09 | ingest | Sricharan Anand | added research note ([[iso-8601-durations]]) | PR #14
+2026-11-09 | ingest | Sricharan Anand | added research note ([[tf-idf-cosine-similarity]]) | PR #14
+2026-11-09 | ingest | Sricharan Anand | added research note ([[youtube-api-resources-and-fields]]) | PR #14
