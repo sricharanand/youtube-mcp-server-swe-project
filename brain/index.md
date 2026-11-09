@@ -7,5 +7,7 @@ Entry point to the team's second brain (PARA structure).
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
 
 ## Resources
+- [[mcp-architecture-overview]] - MCP host/client/server model, stateless discovery, primitives (spec 2026-07-28)
+- [[second-brain-pattern]] - PARA folders and the ingest/refine/query loop
 - [[youtube-api-missing-endpoints]] - what the YouTube API cannot provide
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)
