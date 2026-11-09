@@ -9,3 +9,4 @@ Entry point to the team's second brain (PARA structure).
 ## Resources
 - [[youtube-api-missing-endpoints]] - what the YouTube API cannot provide
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)
+- [[youtube-oauth-installed-app]] - OAuth flow and token lifetime for installed apps
