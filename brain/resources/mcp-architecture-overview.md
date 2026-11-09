@@ -2,7 +2,7 @@
 title: MCP Architecture Overview (spec 2026-07-28)
 type: inbox-note
 author: Thapan
-status: proposed
+status: reviewed
 created: 2026-11-08
 source: https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture
 requirements: []

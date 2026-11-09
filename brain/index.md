@@ -7,7 +7,12 @@ Entry point to the team's second brain (PARA structure).
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
 
 ## Resources
+- [[mcp-architecture-overview]] - MCP host/client/server model, stateless discovery, primitives (spec 2026-07-28)
+- [[second-brain-pattern]] - PARA folders and the ingest/refine/query loop
 - [[youtube-api-missing-endpoints]] - what the YouTube API cannot provide
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)
 - [[youtube-oauth-installed-app]] - OAuth flow and token lifetime for installed apps
 - [[prompt-injection-and-confirmation]] - prompt injection risks and server-enforced confirmation
+- [[iso-8601-durations]] - how YouTube reports video length and how to parse it
+- [[tf-idf-cosine-similarity]] - TF-IDF weights and cosine similarity, with a worked example
+- [[youtube-api-resources-and-fields]] - resources, fields, and errors our features rely on
