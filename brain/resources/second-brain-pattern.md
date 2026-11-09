@@ -2,7 +2,7 @@
 title: Second Brain Pattern (PARA + ingest/refine/query)
 type: inbox-note
 author: Thapan
-status: proposed
+status: reviewed
 created: 2026-11-09
 source:
   - SDLC_and_Workflow.pdf, sections 1 and 7 (course brief)
