@@ -31,5 +31,5 @@ The YouTube API reports the length of a video in the `contentDetails.duration` p
 
 ## Links
 - Related notes: [[youtube-quota-costs]], [[youtube-api-missing-endpoints]], [[srs-conventions]]
-- Issues / PRs: #
+- Issues / PRs: #14
 - Other sources (third-party, weaker than the official reference): the Fullscreen `yt` library's duration parser comments (https://codeclimate.com/github/Fullscreen/yt/lib/yt/models/content_detail.rb/source), the Shorts length change reported on Android Authority (https://www.androidauthority.com/youtube-shorts-longer-time-limit-3487658) and a note that there is no Shorts field in the API (https://singhamandeep.com/youtube-shorts-api/)

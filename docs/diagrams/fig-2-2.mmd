@@ -1,0 +1,22 @@
+flowchart LR 
+    AI[AI client] <-->|MCP| S 
+    
+    subgraph S[MCP Server - the System] 
+        subgraph R[Read-only Features] 
+            F1[4.1 Similar Video Discovery] 
+            F2[4.2 Similar Channel Discovery] 
+            F3[4.3 Personalised Recommendations] 
+            F4[4.4 Engagement Analysis] 
+        end 
+        
+        subgraph W[Write Feature] 
+            F5[4.5 Constrained Playlist Creation]
+        end 
+        
+        F6[4.6 Authorisation and Quota Management] 
+        F7[4.7 Agent Skills] 
+    end 
+    
+    R -->|read| YT[YouTube Data API v3] 
+    W -->|write| YT 
+    F6 -->|sign-in| OA[Google OAuth 2.0]
