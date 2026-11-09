@@ -1,0 +1,110 @@
+Req tag,Title,Section,Issue #,PR #,Test ID,Skill,Brain note
+IF-UI-1,Structured Result with Text Summary,3.1,,,,,[[mcp-architecture-overview]]
+IF-UI-2,Display Formats,3.1,,,,,[[iso-8601-durations]]
+IF-UI-3,Ranked Lists,3.1,,,,,[[tf-idf-cosine-similarity]]
+IF-UI-4,Preview Content,3.1,,,,video-to-playlist,[[iso-8601-durations]]
+IF-UI-5,Direct Confirmation Prompt (TBD-9),3.1,,,,video-to-playlist,"[[mcp-architecture-overview]], [[prompt-injection-and-confirmation]] (name per TBD-4)"
+IF-UI-6,Error and Notice Messages,3.1,,,,,[[youtube-api-resources-and-fields]]
+IF-UI-7,Browser Sign-in,3.1,,,,,[[mcp-architecture-overview]]
+IF-UI-8,Tool Descriptions,3.1,,,,,[[mcp-architecture-overview]]
+IF-SW-1,Tool Set,3.3,,,,,[[mcp-architecture-overview]]
+IF-SW-2,Published Input and Output Schemas,3.3,,,,,[[mcp-architecture-overview]]
+IF-SW-3,Stable Tool Order,3.3,,,,,[[mcp-architecture-overview]]
+IF-SW-4,Confirmation Token (TBD-6),3.3,,,,video-to-playlist,"[[mcp-architecture-overview]], [[prompt-injection-and-confirmation]] (name per TBD-4)"
+IF-SW-5,Error Results,3.3,,,,,[[mcp-architecture-overview]]
+IF-SW-6,YouTube API Methods,3.3,,,,,"[[youtube-api-resources-and-fields]], [[youtube-api-missing-endpoints]]"
+IF-SW-7,Local Quota Ledger,3.3,,,,,[[youtube-quota-costs]]
+IF-SW-8,Single Local Store,3.3,,,,,[[youtube-quota-costs]]
+FR-1.1,Accepted video input formats,4.1.3,,,,video-to-playlist,[[youtube-video-id-formats]]
+FR-1.2,Candidate Pool from Limited Searches,4.1.3,,,,video-to-playlist,"[[youtube-quota-costs]], [[youtube-api-missing-endpoints]]"
+FR-1.3,Weighted Similarity Score,4.1.3,,,,video-to-playlist,"[[tf-idf-cosine-similarity]], [[youtube-api-missing-endpoints]]"
+FR-1.4,Top N Results with Score Breakdown,4.1.3,,,,video-to-playlist,[[tf-idf-cosine-similarity]]
+FR-1.5,Exclusions,4.1.3,,,,video-to-playlist,[[youtube-api-resources-and-fields]]
+FR-1.6,Invalid and Unavailable Seeds,4.1.3,,,,video-to-playlist,[[youtube-video-id-formats]]
+FR-1.7,Ranking without Tags,4.1.3,,,,video-to-playlist,[[youtube-api-missing-endpoints]]
+FR-2.1,Accepted Channel Inputs,4.2.3,,,,,[[youtube-api-resources-and-fields]]
+FR-2.2,Candidate Pool from Limited Searches,4.2.3,,,,,"[[youtube-quota-costs]], [[youtube-api-missing-endpoints]]"
+FR-2.3,Weighted Similarity Score,4.2.3,,,,,"[[tf-idf-cosine-similarity]], [[youtube-api-missing-endpoints]]"
+FR-2.4,Top N Results with Score Breakdown,4.2.3,,,,,[[tf-idf-cosine-similarity]]
+FR-2.5,Exclusions,4.2.3,,,,,[[youtube-api-resources-and-fields]]
+FR-2.6,Invalid and Unavailable Seed Channels,4.2.3,,,,,[[youtube-api-resources-and-fields]]
+FR-3.1,Read-only Access to User Data,4.3.3,,,,,"[[youtube-api-resources-and-fields]], [[youtube-api-missing-endpoints]]"
+FR-3.2,User Profile,4.3.3,,,,,"[[tf-idf-cosine-similarity]], [[youtube-api-missing-endpoints]]"
+FR-3.3,Candidate Generation,4.3.3,,,,,[[youtube-quota-costs]]
+FR-3.4,Ranked Recommendations with Reasons,4.3.3,,,,,[[tf-idf-cosine-similarity]]
+FR-3.5,Exclude Liked Videos,4.3.3,,,,,[[youtube-api-resources-and-fields]]
+FR-3.6,Little or No Data,4.3.3,,,,,[[youtube-api-missing-endpoints]]
+FR-4.1,Top Channels,4.4.3,,,,,"[[youtube-api-resources-and-fields]], [[youtube-api-missing-endpoints]]"
+FR-4.2,Top Categories,4.4.3,,,,,[[youtube-api-resources-and-fields]]
+FR-4.3,Monthly Trend,4.4.3,,,,,"[[youtube-api-resources-and-fields]], [[youtube-api-missing-endpoints]]"
+FR-4.4,Duration Histogram,4.4.3,,,,,[[iso-8601-durations]]
+FR-4.5,Period Comparison,4.4.3,,,,,[[youtube-api-resources-and-fields]]
+FR-4.6,Output Schema,4.4.3,,,,,[[youtube-api-resources-and-fields]]
+FR-5.1,Accepted Constraints,4.5.3,,,,video-to-playlist,[[youtube-api-resources-and-fields]]
+FR-5.2,Proposal within Duration Tolerance,4.5.3,,,,video-to-playlist,[[iso-8601-durations]]
+FR-5.3,Explicit Confirmation before Creation,4.5.3,,,,video-to-playlist,[[prompt-injection-and-confirmation]]
+FR-5.4,Preview before Confirmation,4.5.3,,,,video-to-playlist,[[iso-8601-durations]]
+FR-5.5,Creation of Confirmed Playlist,4.5.3,,,,video-to-playlist,"[[youtube-api-resources-and-fields]], [[youtube-quota-costs]]"
+FR-5.6,Constraints that Cannot be Met,4.5.3,,,,video-to-playlist,[[iso-8601-durations]]
+FR-5.7,Account Without a YouTube Channel,4.5.3,,,,video-to-playlist,[[youtube-api-resources-and-fields]]
+FR-5.8,Quota Check Before Any Write,4.5.3,,,,video-to-playlist,[[youtube-quota-costs]]
+FR-5.9,Per-Video Constraints,4.5.3,,,,video-to-playlist,"[[iso-8601-durations]], [[youtube-api-resources-and-fields]]"
+FR-5.10,Search Budget for Proposals,4.5.3,,,,video-to-playlist,[[youtube-quota-costs]]
+SK-1.1,Five checks in order,4.7.3,,,,local-check,"[[agent-skills-format]], [[mcp-architecture-overview]]"
+SK-1.2,Per-step report,4.7.3,,,,local-check,[[agent-skills-format]]
+SK-2.1,Workflow steps,4.7.3,,,,video-to-playlist,"[[agent-skills-format]], [[youtube-api-resources-and-fields]]"
+SK-2.2,Confirmation turn,4.7.3,,,,video-to-playlist,[[prompt-injection-and-confirmation]] (name per TBD-4)
+SK-2.3,Playlist analysis,4.7.3,,,,video-to-playlist,[[iso-8601-durations]]
+SK-2.4,Stop on failure,4.7.3,,,,video-to-playlist,[[youtube-quota-costs]]
+SK-3.1,One note per source,4.7.3,,,,brain-ingest,[[second-brain-pattern]]
+SK-3.2,Write limits,4.7.3,,,,brain-ingest,[[second-brain-pattern]]
+SK-4.1,Refine the vault,4.7.3,,,,brain-refine,[[second-brain-pattern]]
+SK-4.2,Nothing deleted,4.7.3,,,,brain-refine,[[second-brain-pattern]]
+SK-5.1,Answer from notes,4.7.3,,,,brain-query,[[second-brain-pattern]]
+SK-5.2,Read-only unless asked,4.7.3,,,,brain-query,[[second-brain-pattern]]
+SK-6.1,Agent Skills format,4.7.3,,,,all 5 skills,[[agent-skills-format]]
+SK-6.2,Cited notes,4.7.3,,,,all 5 skills,"[[second-brain-pattern]], [[agent-skills-format]]"
+SK-6.3,Skill evaluations,4.7.3,,,,all 5 skills,[[agent-skills-format]]
+SK-6.4,Skills offered through the server,4.7.3,,,,all 5 skills,"[[mcp-architecture-overview]], [[agent-skills-format]]"
+PERF-1,Request latency,5.1,,,,,[[mcp-architecture-overview]]
+PERF-2,Quota per similarity request,5.1,,,,,[[youtube-quota-costs]]
+PERF-3,Quota status latency,5.1,,,,local-check,[[youtube-quota-costs]]
+SAFE-1,No deletion or modification,5.2,,,,,[[youtube-api-missing-endpoints]]
+SAFE-2,Private playlists,5.2,,,,,[[youtube-api-resources-and-fields]]
+SAFE-3,No write without a valid token,5.2,,,,video-to-playlist,[[prompt-injection-and-confirmation]]
+SAFE-4,Partial failure,5.2,,,,,[[youtube-api-resources-and-fields]]
+SEC-1,Token storage,5.3,,,,,[[youtube-oauth-installed-app]]
+SEC-2,Input validation,5.3,,,,,[[youtube-video-id-formats]]
+SEC-3,Secret scanning,5.3,,,,,[[youtube-oauth-installed-app]]
+SEC-4,Confirmation token,5.3,,,,video-to-playlist,[[prompt-injection-and-confirmation]]
+SEC-5,Untrusted YouTube text,5.3,,,,,[[prompt-injection-and-confirmation]]
+SEC-6,No secrets in output,5.3,,,,,"[[youtube-oauth-installed-app]], [[prompt-injection-and-confirmation]]"
+SEC-7,Client secret and API key storage,5.3,,,,,[[youtube-oauth-installed-app]]
+SEC-8,No real user data in fixtures,5.3,,,,,[[youtube-api-resources-and-fields]]
+QA-REL-1,Retries for read calls,5.4,,,,,[[youtube-api-error-reasons]] (pending)
+QA-MAINT-1,Test coverage,5.4,,,,,"[[tf-idf-cosine-similarity]], [[iso-8601-durations]]"
+QA-PORT-1,One setup command,5.4,,,,,[[mcp-architecture-overview]]
+QA-USE-1,Complete error messages,5.4,,,,,[[youtube-api-error-reasons]] (pending)
+QA-OBS-1,Request logging,5.4,,,,,[[mcp-architecture-overview]]
+BR-1,The system acts only for the account that authorised it,5.5,,,,,[[youtube-api-resources-and-fields]]
+BR-2,Write access only when it is needed,5.5,,,,,[[mcp-architecture-overview]]
+BR-3,Only the user approves a change to the account,5.5,,,,video-to-playlist,[[prompt-injection-and-confirmation]] (name per TBD-4)
+BR-4,One approval covers one preview,5.5,,,,video-to-playlist,[[prompt-injection-and-confirmation]] (name per TBD-4)
+BR-5,"The system adds, never changes or removes",5.5,,,,,[[youtube-api-missing-endpoints]]
+BR-6,Quota is spent only on the user's requests,5.5,,,,,[[youtube-quota-costs]]
+DATA-1,Only listed data is stored,6.1,,,,,[[youtube-api-resources-and-fields]]
+DATA-2,Public metadata cache,6.1,,,,,[[youtube-quota-costs]]
+DATA-3,User activity is not written to disk,6.1,,,,,[[youtube-api-resources-and-fields]]
+DATA-4,Pending previews,6.1,,,,,[[prompt-injection-and-confirmation]] (name per TBD-4)
+DATA-5,Quota ledger retention,6.1,,,,,[[youtube-quota-costs]]
+DATA-6,Removing local data,6.1,,,,,[[youtube-oauth-installed-app]]
+KB-1,Vault structure,6.3,,,,"brain-ingest, brain-refine",[[second-brain-pattern]]
+KB-2,Note template,6.3,,,,brain-ingest,[[second-brain-pattern]]
+KB-3,Links,6.3,,,,brain-refine,[[second-brain-pattern]]
+KB-4,Decisions cite distilled notes,6.3,,,,,[[second-brain-pattern]]
+KB-5,Stage review notes,6.3,,,,,[[second-brain-pattern]]
+KB-6,Schema file,6.3,,,,,[[second-brain-pattern]]
+KB-7,Reviewed changes,6.3,,,,,[[second-brain-pattern]]
+KB-8,Every member contributes,6.3,,,,,[[second-brain-pattern]]
+KB-9,AI session notes,6.3,,,,,[[second-brain-pattern]]
+KB-10,Source notes exist,6.3,,,,,[[second-brain-pattern]]

@@ -1,0 +1,53 @@
+erDiagram
+  CHANNEL ||--o{ VIDEO : publishes
+  CATEGORY ||--o{ VIDEO : classifies
+  PENDING_PREVIEW }o--|{ VIDEO : "lists in order"
+  USER_ACTIVITY_ITEM }o--|| VIDEO : "refers to (memory only)"
+  CHANNEL {
+    string channel_id PK
+    string title "untrusted"
+    string description "untrusted"
+    string keywords "untrusted"
+    int subscriber_count
+    string uploads_playlist_id
+    datetime fetched_at
+  }
+  VIDEO {
+    string video_id PK
+    string channel_id FK
+    string category_id FK
+    string title "untrusted"
+    string description "untrusted"
+    string tags "untrusted"
+    string default_audio_language
+    string duration "ISO 8601"
+    bool age_restricted
+    string privacy_status
+    datetime fetched_at
+  }
+  CATEGORY {
+    string category_id PK
+    string name
+    string region
+  }
+  PENDING_PREVIEW {
+    string token_hash PK "SHA-256"
+    string video_ids "ordered list"
+    datetime created_at
+    datetime expires_at
+    datetime used_at
+    bool replaced
+  }
+  USER_ACTIVITY_ITEM {
+    string kind
+    string item_id
+    datetime date "TBD-7"
+  }
+  QUOTA_LEDGER_ENTRY {
+    datetime timestamp PK
+    string tool
+    string method
+    string bucket "search or units"
+    int cost
+    string outcome
+  }

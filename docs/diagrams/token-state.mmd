@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> Issued : preview_playlist returns token
+  Issued --> Used : create_playlist accepts it (one transaction, DATA-4)
+  Issued --> Replaced : a new preview is requested
+  Issued --> Expired : 10 minutes pass (SEC-4)
+  Used --> Deleted : 24 h later
+  Replaced --> Deleted : 24 h later
+  Expired --> Deleted : 24 h later
+  Deleted --> [*]
+  note right of Used : Any later use is rejected with CONFIRMATION_INVALID

@@ -1,0 +1,25 @@
+flowchart LR
+  learner(["Learner"])
+  member(["Team member"])
+  subgraph sys ["YouTube MCP Server"]
+    uc1(["UC-1 Find similar videos"])
+    uc2(["UC-2 Find similar channels"])
+    uc3(["UC-3 Get recommendations"])
+    uc4(["UC-4 Analyse engagement"])
+    uc5(["UC-5 Build constrained playlist"])
+    uc7(["UC-7 Run an agent skill"])
+    uc6(["UC-6 Authorise and check quota"])
+  end
+  google["Google:<br/>YouTube Data API v3<br/>and OAuth sign-in"]
+  learner --- uc1
+  learner --- uc2
+  learner --- uc3
+  learner --- uc4
+  learner --- uc5
+  learner --- uc7
+  member --- uc7
+  uc3 -.->|include| uc6
+  uc4 -.->|include| uc6
+  uc5 -.->|include| uc6
+  uc7 -.->|"include<br/>(video-to-playlist)"| uc5
+  uc6 --- google

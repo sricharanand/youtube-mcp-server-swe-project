@@ -1,0 +1,19 @@
+flowchart LR
+  user(["Learner"])
+  client["AI client<br/>(MCP host, e.g. Claude Code)"]
+  subgraph sys ["YouTube MCP Server (this product)"]
+    direction TB
+    server["MCP server<br/>7 tools + skill resources"]
+    db[("Local SQLite database<br/>cache, quota ledger, previews")]
+    server <--> db
+  end
+  subgraph google ["Google"]
+    direction TB
+    yt["YouTube Data API v3"]
+    oauth["OAuth 2.0 sign-in<br/>(consent page in browser)"]
+  end
+  user <-->|"conversation"| client
+  client <-->|"MCP over stdio<br/>JSON-RPC 2.0"| server
+  server <-->|"HTTPS<br/>reads, playlist writes"| yt
+  server <-->|"tokens"| oauth
+  user -.->|"signs in"| oauth

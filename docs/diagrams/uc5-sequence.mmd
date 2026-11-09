@@ -1,0 +1,45 @@
+sequenceDiagram
+  autonumber
+  actor U as Learner
+  participant C as AI client
+  participant S as MCP server
+  participant D as Local database
+  participant Y as YouTube Data API
+  U->>C: "Two-hour playlist on linear algebra, no video over 20 min"
+  C->>S: preview_playlist(topic, total_minutes, max_video_minutes, language)
+  S->>Y: search.list (at most 3 calls, FR-5.10)
+  S->>Y: videos.list (durations, languages)
+  S->>D: store preview: video list + token hash, expires in 10 min
+  S-->>C: preview rows, total, confirmation_token, "Nothing has been created yet"
+  C-->>U: show preview and ask to confirm
+  alt user confirms within 10 minutes
+    U->>C: "Yes, create it"
+    C->>S: create_playlist(confirmation_token)
+    S->>D: check token: exists, unused, unexpired, not replaced (SEC-4)
+    opt client supports elicitation (IF-UI-5)
+      S-->>C: input_required: approve 8 videos, 118:30?
+      C-->>U: approval prompt
+      U->>C: accept
+      C->>S: create_playlist(confirmation_token) with the answer
+    end
+    S->>Y: channels.list mine=true (channel exists, FR-5.7)
+    S->>D: check quota budget (FR-5.8), mark token used (one transaction, DATA-4)
+    S->>Y: playlists.insert (privacy private)
+    loop once per video, in previewed order
+      S->>Y: playlistItems.insert
+    end
+    Note over S,Y: If an insert fails, stop and report N of M added (SAFE-4)
+    S-->>C: playlist link, videos added
+    C-->>U: link and summary
+  else user changes the request
+    U->>C: "Make it 90 minutes"
+    C->>S: preview_playlist(new constraints)
+    S->>D: mark old preview replaced, store new one
+    S-->>C: new preview and token
+  else user declines
+    U->>C: "No"
+    Note over C,S: create_playlist is not called, nothing is created
+  else token expired, used or replaced
+    C->>S: create_playlist(stale token)
+    S-->>C: CONFIRMATION_INVALID, 0 write calls
+  end
