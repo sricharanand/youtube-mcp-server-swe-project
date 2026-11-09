@@ -11,3 +11,7 @@
 2026-11-09 | ingest | Sricharan Anand | added research note ([[youtube-api-resources-and-fields]]) | PR #14
 2026-11-09 | ingest | Thrissha Arcot | added prompt injection and confirmation research note ([[prompt-injection-and-confirmation]]) | PR #15
 2026-11-09 | ingest | Thrissha Arcot | added YouTube API Services Developer Policies research note ([[youtube-api-services-terms]]) | PR #16
+2026-11-09 | manual | Sricharan Anand | modified research note ([[youtube-api-resources-and-fields]]) | PR #21
+2026-11-09 | manual | Sricharan Anand | modified research note ([[youtube-api-missing-endpoints]]) | PR #21
+2026-11-09 | manual | Sricharan Anand | modified research note ([[youtube-quota-costs]]) | PR #21
+2026-11-09 | manual | Sricharan Anand | modified research note ([[tf-idf-cosine-similarity]]) | PR #21

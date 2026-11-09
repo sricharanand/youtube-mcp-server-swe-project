@@ -25,10 +25,11 @@ The YouTube Data API v3 does not offer the signals a recommender would normally 
 ## How this applies to our project
 - This is the rationale for computing similarity ourselves (FR-1, FR-2) and for building recommendations only from likes, subscriptions and playlists (FR-3).
 - FR-4 can analyse those three sources only. Watch history belongs in the out-of-scope list in SRS 1.4.
+- FR-4.3 can use `playlistItems.list` on the user's liked-videos playlist to obtain the date each liked video was added. This is distinct from watch history, which remains inaccessible.
 - FR-2 should use a subscriber band, not exact counts.
 - Period comparisons in FR-4 must not treat view counts from before and after the counting changes as equivalent.
 - The similarity score must still work when tags are missing, using title and description alone.
 
 ## Links
 - Related notes: [[srs-conventions]], [[youtube-quota-costs]]
-- Issues / PRs: #8
+- Issues / PRs: #21

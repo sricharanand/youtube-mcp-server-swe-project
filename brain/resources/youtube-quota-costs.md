@@ -22,12 +22,13 @@ In June 2026 YouTube split the Data API quota into separate buckets. By default 
 - **These are Defaults.** Our project's real allocation has to be checked in the Google Cloud Console.
 
 ## How this applies to our project
-- SRS constraint C-2 was written from the brief's "10,000 units per day". B has to decide whether to restate it per bucket.
-- The 100 searches per day are shared by all users and all test runs of the project. FR-1.2 and FR-2 should use few `search.list` calls per request and cache results.
+- SRS constraint C-2 records the project's daily quota: 100 `search.list` calls in a separate bucket and 10,000 units in the shared bucket for other methods.
+- The project adopts an application-level cap of **3 `search.list` calls per request**. This is a project design decision, not a YouTube-imposed limit.
+- The 100 searches per day are shared by all users and all test runs of the project. FR-1.2, FR-2.2, FR-3.3 and FR-5.10 enforce the three-call cap; caching and cheaper candidate-pool methods help conserve quota.
 - Cheaper ways to build candidate pools are a channel's uploads through `playlistItems.list` and batched `videos.list` lookups (check the reference for the maximum IDs per call).
 - The pre-flight budget check (TQ-6) must price a playlist creation, for example the 1,550-unit case, before the first write call.
-- Open questions for Appendix C: our actual quotas (owner B), and the maximum number of searches per request (owner A with B).
+- The three-call cap is recorded in Appendix C as TBD-2, now closed.
 
 ## Links
 - Related notes: [[srs-conventions]], [[youtube-api-missing-endpoints]]
-- Issues / PRs: #8
+- Issues / PRs: #21
