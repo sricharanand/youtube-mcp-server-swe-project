@@ -11,5 +11,5 @@
 2026-11-09 | ingest | Sricharan Anand | added research note ([[youtube-api-resources-and-fields]]) | PR #14
 2026-11-09 | ingest | Thrissha Arcot | added prompt injection and confirmation research note ([[prompt-injection-and-confirmation]]) | PR #15
 2026-11-09 | ingest | Thrissha Arcot | added YouTube API Services Developer Policies research note ([[youtube-api-services-terms]]) | PR #16
-2026-11-26 | ingest | Thapan | added Spike S2 SDK research note ([[mcp-sdk-v2-notes]]) | PR #TBD
-2026-11-26 | manual | Thapan | added ADR-0005 input notes ([[adr-0005-notes]]) | PR #TBD
+2026-11-26 | ingest | Thapan | added Spike S2 SDK research note ([[mcp-sdk-v2-notes]]) | PR #22
+2026-11-26 | manual | Thapan | added ADR-0005 input notes ([[adr-0005-notes]]) | PR #22
