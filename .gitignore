@@ -15,3 +15,25 @@ token.json
 Thumbs.db
 .vscode/
 .idea/
+# Python build, env and tool caches
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+.hypothesis/
+.benchmarks/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local runtime data (cache, quota ledger, preview tokens)
+*.db
+*.db-wal
+*.db-shm
