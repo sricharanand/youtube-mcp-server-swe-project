@@ -13,6 +13,8 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
+from ytintel.server.errors import tool_boundary
+
 log = logging.getLogger(__name__)  # MCPServer points the root logger at stderr
 
 mcp = MCPServer("ytintel", instructions="TODO: one sentence on when to use these tools.")
@@ -38,15 +40,8 @@ def ok_result(summary: str, data: BaseModel) -> CallToolResult:
     )
 
 
-def error_result(code: str, **params: object) -> CallToolResult:
-    """IF-SW-5 / IF-UI-6: is_error=True, {code, message, next_step} in both channels.
-
-    TODO (#61): look up message + next_step for `code`; don't use ToolError (adds a prefix, no structured data).
-    """
-    raise NotImplementedError
-
-
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+@tool_boundary
 def get_quota_status(ctx: Context) -> Annotated[CallToolResult, QuotaStatus]:
     """Report today's YouTube quota use and when it resets. Costs no quota."""
     log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
