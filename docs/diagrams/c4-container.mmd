@@ -1,0 +1,27 @@
+%% C4 level 2 (containers) for the YouTube Video Intelligence MCP Server.
+%% Source for docs/architecture.md section 3. Keep the copy there in sync.
+flowchart LR
+    user(["Learner<br/>(authorised user)"])
+
+    subgraph laptop["User's computer"]
+        client["AI client<br/>Claude Desktop / VS Code + Copilot"]
+        server["ytintel MCP server<br/>Python 3.11+, stdio process"]
+        db[("SQLite database<br/>metadata cache, quota ledger,<br/>pending previews")]
+        keyring[("OS keyring<br/>OAuth tokens")]
+        browser["Default web browser"]
+    end
+
+    subgraph google["Google services (HTTPS, TLS 1.2+)"]
+        oauth["Google OAuth 2.0<br/>consent, token, revoke"]
+        yt["YouTube Data API v3"]
+    end
+
+    user -- "asks in natural language" --> client
+    client -- "MCP: JSON-RPC 2.0 over stdio" --> server
+    server -- "reads and writes" --> db
+    server -- "loads and saves tokens" --> keyring
+    server -- "opens consent page" --> browser
+    browser -- "user signs in" --> oauth
+    browser -- "redirect to 127.0.0.1 (temporary port)" --> server
+    server -- "token exchange, refresh, revoke" --> oauth
+    server -- "reads (API key or OAuth),<br/>2 write methods only" --> yt
