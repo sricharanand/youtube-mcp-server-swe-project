@@ -3,7 +3,7 @@ Thapan K, Thrissha Arcot, Sricharan Anand
 
 ## Development
 
-Needs [uv](https://docs.astral.sh/uv/). uv installs the pinned Python (3.12) for you.
+Needs [uv](https://docs.astral.sh/uv/). The package supports Python 3.11 and newer; uv installs 3.12 (`.python-version`), which dev and CI use, for you.
 
 ```sh
 uv sync                      # create .venv from uv.lock

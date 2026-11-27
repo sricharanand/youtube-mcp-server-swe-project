@@ -7,10 +7,11 @@ IF-COM-1: nothing in this module (or anything it imports) may print at import ti
 import logging
 from typing import Annotated
 
+from pydantic import BaseModel
+
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
-from pydantic import BaseModel
 
 log = logging.getLogger(__name__)  # MCPServer points the root logger at stderr
 
@@ -27,7 +28,9 @@ class QuotaStatus(BaseModel):
 
 
 def ok_result(summary: str, data: BaseModel) -> CallToolResult:
-    """IF-UI-1: text = summary + newline + JSON; structured_content = same data."""
+    """IF-UI-1: text = summary + newline + JSON; structured_content = same data.
+
+    """
     text = f"{summary}\n{data.model_dump_json()}"
     return CallToolResult(
         content=[TextContent(type="text", text=text)],
@@ -38,8 +41,7 @@ def ok_result(summary: str, data: BaseModel) -> CallToolResult:
 def error_result(code: str, **params: object) -> CallToolResult:
     """IF-SW-5 / IF-UI-6: is_error=True, {code, message, next_step} in both channels.
 
-    TODO (#61): look up message + next_step for `code`; don't use ToolError
-    (adds a prefix, no structured data).
+    TODO (#61): look up message + next_step for `code`; don't use ToolError (adds a prefix, no structured data).
     """
     raise NotImplementedError
 

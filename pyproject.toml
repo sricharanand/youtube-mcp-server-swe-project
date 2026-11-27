@@ -8,7 +8,7 @@ authors = [
     { name = "Thrissha Arcot" },
     { name = "Sricharan Anand" },
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = [
     "cryptography==50.0.2",
     "google-api-python-client==2.202.0",
@@ -16,7 +16,7 @@ dependencies = [
     "google-auth-oauthlib==1.5.0",
     "keyring==25.7.0",
     "mcp==2.3.0",
-    "numpy==2.5.5",
+    "numpy==2.4.6",
     "platformdirs==4.14.8",
     "pydantic==2.14.4",
 ]
@@ -34,9 +34,14 @@ module-name = "ytintel"
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py311"
 src = ["src", "tests"]
-extend-exclude = ["brain"]  # notes, not code: never reformat code blocks in them
+extend-exclude = [
+    "brain",  # notes, not code: never reformat code blocks in them
+    # TEMPORARY: left as on main so #97 can edit it without conflicts; #97 removes this line.
+    "src/ytintel/server/app.py",
+]
+force-exclude = true  # also apply excludes to files pre-commit passes by name
 
 [tool.ruff.lint]
 select = [
@@ -57,7 +62,7 @@ select = [
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.11"
 mypy_path = "src"
 packages = ["ytintel"]
 warn_unused_configs = true
@@ -74,6 +79,7 @@ strict = true
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
+pythonpath = ["src"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 markers = [
     "req(*ids): SRS requirement IDs this test verifies (05 §2, SE-5)",
