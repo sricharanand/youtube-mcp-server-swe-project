@@ -31,6 +31,7 @@ This note lists the YouTube Data API resources, parameters, and fields that our 
 - **Playlist items:** `snippet.publishedAt` is the date the item was added to the playlist. This applies to ordinary playlist items and items in the user's liked-videos playlist.
 - **Subscriptions:** `snippet.publishedAt` is the date the subscription was created.
 - **Likes:** `videos.list` with `myRating=like` returns liked videos but does not provide their like date. To obtain the activity date, retrieve the user's liked-videos playlist with `playlistItems.list` and use each item's `snippet.publishedAt`. This is the date added to the playlist; do not describe it as a guaranteed exact timestamp of the Like action.
+- **Unconfirmed (TBD-7, spike S3 #28):** playlistItems.list on the liked-videos playlist returns snippet.publishedAt, which is believed to be the date the video was added to that playlist, not necessarily the time of the like. Confirm with a test call before relying on it.
 
 ### Playlists
 - **`playlists.insert`** costs 50 units and needs OAuth 2.0. The body must have `snippet.title`. `status.privacyStatus` can be `public`, `unlisted`, or `private`, and the official example creates a private playlist. A client library generated from Google's API description lists `youtube` and `youtube.force-ssl` as accepted scopes. Confirm this in the Authorization section of the reference.
@@ -61,6 +62,6 @@ This note lists the YouTube Data API resources, parameters, and fields that our 
 
 ## Links
 - Related notes: [[youtube-quota-costs]], [[youtube-api-missing-endpoints]], [[iso-8601-durations]], [[srs-conventions]]
-- Issues / PRs: #21
+- Issues / PRs: #14, #21
 - Other official sources: channels (https://developers.google.com/youtube/data/reference/rest/v3/channels), videos.list (https://developers.google.com/youtube/data/reference/rest/v3/videos/list), playlists.insert (https://developers.google.com/youtube/data/reference/rest/v3/playlists/insert), playlistItems (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems), subscriptions (https://developers.google.com/youtube/data/reference/rest/v3/subscriptions), and errors (https://developers.google.com/youtube/data/reference/rest/v3/errors)
 - Third-party, weaker: the accepted-scopes listing in a generated client library (https://github.com/timothypratley/happygapi/blob/c713e0a9fd36cf4cba1ddfd70681933018c75c3c/src/happygapi/youtube/playlists.clj)

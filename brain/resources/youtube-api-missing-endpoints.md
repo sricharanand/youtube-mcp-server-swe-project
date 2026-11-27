@@ -32,4 +32,4 @@ The YouTube Data API v3 does not offer the signals a recommender would normally 
 
 ## Links
 - Related notes: [[srs-conventions]], [[youtube-quota-costs]]
-- Issues / PRs: #21
+- Issues / PRs: #8, #21

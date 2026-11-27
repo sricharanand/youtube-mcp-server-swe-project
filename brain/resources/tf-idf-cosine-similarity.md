@@ -54,4 +54,4 @@ For the seed D1, the ranking is D2 (0.100) first and D3 (0) second. The score fo
 
 ## Links
 - Related notes: [[youtube-api-missing-endpoints]], [[srs-conventions]]
-- Issues / PRs: #21
+- Issues / PRs: #14, #21

@@ -31,4 +31,4 @@ In June 2026 YouTube split the Data API quota into separate buckets. By default 
 
 ## Links
 - Related notes: [[srs-conventions]], [[youtube-api-missing-endpoints]]
-- Issues / PRs: #21
+- Issues / PRs: #8, #21
