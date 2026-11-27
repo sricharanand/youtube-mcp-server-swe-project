@@ -19,9 +19,13 @@ Run locally against a fake client with the token exchange blocked (Windows, Pyth
 - The default `authorization_prompt_message` is written with `print()` to **stdout**. Passing `None` writes nothing.
 - A custom object whose `.format(url=...)` captures the URL and returns `""` still writes a newline to stdout.
 - `timeout_seconds` defaults to `None` (no timeout). With a value it raises `WSGITimeoutError`, a subclass of `AttributeError`.
+- Catch it by name (`from google_auth_oauthlib.flow import WSGITimeoutError`), never as `AttributeError`, which would also swallow real bugs.
+- With `host="127.0.0.1"` and `port=0`, the listening socket is bound to 127.0.0.1 and the redirect URI uses 127.0.0.1.
 - A callback with the wrong `state` raises `MismatchingStateError`.
 - The authorization URL carries `code_challenge_method=S256` (PKCE is on by default).
 - The logger `google_auth_oauthlib.flow` records `GET /?code=...` at INFO. `MCPServer` sends root INFO logs to stderr, so the code would reach the client's log file.
+- With the token endpoint faked and every logger at DEBUG, `requests_oauthlib.oauth2_session` records the authorization code, access token and refresh token at DEBUG.
+- In the same run, `oauthlib` and `google.auth` logged none of the planted values. Token refresh was **not** exercised.
 
 Read in the library source, not run:
 
@@ -30,8 +34,8 @@ Read in the library source, not run:
 
 ## How this applies to our project
 - Call with `host="127.0.0.1"`, `port=0`, `authorization_prompt_message=None`, `timeout_seconds=300`.
-- Set `google_auth_oauthlib.flow` to WARNING or redact it before any sign-in (`SEC-6`), and test for a planted code.
-- `IF-UI-7` AC-2 needs the URL when no browser opens. Candidate: capture it with the object above inside `contextlib.redirect_stdout(sys.stderr)`. Check this against the MCP transport before relying on it.
+- Before any sign-in, set the loggers `google_auth_oauthlib`, `requests_oauthlib`, `oauthlib` and `google.auth` to WARNING, whatever the app's log level, and redact as a backstop (`SEC-6`). Test with a planted code and planted tokens.
+- `IF-UI-7` AC-2 needs the URL when no browser opens. Candidate: capture it with the object above inside `contextlib.redirect_stdout(sys.stderr)`. Check this against the MCP transport before relying on it: `redirect_stdout` replaces `sys.stdout` for the whole process, so it also affects other threads, including anything writing responses while sign-in waits.
 - Add a test that fails on any non-JSON-RPC stdout line during sign-in (`IF-COM-1`).
 
 ## Open
@@ -40,4 +44,4 @@ Read in the library source, not run:
 
 ## Links
 - Related notes: [[youtube-oauth-installed-app]], [[mcp-sdk-v2-notes]]
-- Issues / PRs: Task #5 (Spike S1)
+- Issues / PRs: #26, #102

@@ -29,8 +29,15 @@ Do the tasks assigned to me in Sricharan's message: repo skeleton, CI, spikes S1
 - `ruff format` rewrote a code block in a brain note; reverted, and `brain/` is now excluded from ruff.
 - A commit from `main` picked up `__pycache__` files; amended before pushing.
 
+## Follow-up after review (2026-11-27)
+- Claude Code (Claude Sonnet 5.5) addressed the review comments on #99, #101 and #102.
+- Python floor lowered to 3.11 as the team asked (dev and CI stay on 3.12); numpy pinned to 2.4.6 for this.
+- Pre-commit hooks now run and pass.
+- Config loader: fixed refusal of the default dirs when the home folder is a git repository.
+- Re-ran S1 offline to check the bind address and which loggers see secrets.
+
 ## Decisions the AI made that need review
-- Python 3.12.
+- Python 3.12 for dev and CI.
 - Several Markdown lint rules are off so that existing notes pass.
 
 ## Links
