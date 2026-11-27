@@ -1,0 +1,24 @@
+name: Feature / task
+description: A piece of planned work tied to SRS requirements
+labels: ["type:feat"]
+body:
+  - type: input
+    id: srs
+    attributes:
+      label: SRS requirement IDs
+      placeholder: FR-1.1, SEC-2
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What needs to be done
+    validations:
+      required: true
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      description: Copy the Given/When/Then lines from the SRS
+    validations:
+      required: true
