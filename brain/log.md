@@ -13,4 +13,4 @@
 2026-11-09 | ingest | Thrissha Arcot | added YouTube API Services Developer Policies research note ([[youtube-api-services-terms]]) | PR #16
 2026-11-26 | ingest | Thapan | added Spike S2 SDK research note ([[mcp-sdk-v2-notes]]) | PR #22
 2026-11-26 | manual | Thapan | added ADR-0005 input notes ([[adr-0005-notes]]) | PR #22
-2026-11-27 | manual | Thapan | fixed frontmatter and broken links found by validate_brain ([[srs-conventions]], [[mcp-sdk-v2-notes]], [[second-brain-pattern]]) | PR #TBD
+2026-11-27 | manual | Thapan | fixed frontmatter and broken links found by validate_brain ([[srs-conventions]], [[mcp-sdk-v2-notes]], [[second-brain-pattern]]) | PR #107
