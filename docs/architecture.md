@@ -154,11 +154,222 @@ The other tools follow the same path. Only `create_playlist` adds the gate descr
 | Storage | `adapters/storage/` | IF-SW-7, IF-SW-8, DATA-1…DATA-6, LEG-2 |
 | Logging | `observability/logging.py` | IF-COM-1 (stderr only), QA-OBS-1, SEC-6 |
 
+### 4.2 Domain model and ports (the frozen contract)
+
+Source: [`diagrams/class.mmd`](diagrams/class.mmd). This is the contract every ring codes against (`domain/models.py` and `ports/`, task #13). YouTube text is always `Untrusted` (SEC-5), and `YouTubeProvider` has exactly two write methods and no update or delete (SAFE-1, BR-5). Supporting types (IDs, activity items, engagement counts, `OAuthGrant`) are left out to keep the diagram readable.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Untrusted {
+        +text: str
+    }
+    class Video {
+        +id: VideoId
+        +title: Untrusted
+        +description: Untrusted
+        +tags: tuple~Untrusted~
+        +channel_id: ChannelId
+        +channel_title: Untrusted
+        +category_id: CategoryId
+        +duration_seconds: int
+        +published_at: datetime
+        +language: str | None
+        +is_public: bool
+        +age_restricted: bool
+        +live_status: LiveStatus
+    }
+    class Channel {
+        +id: ChannelId
+        +title: Untrusted
+        +description: Untrusted
+        +keywords: tuple~Untrusted~
+        +subscriber_count: int | None
+        +video_count: int
+    }
+    class RankedVideo {
+        +video: Video
+        +score: float
+        +features: VideoFeatureScores
+    }
+    class VideoFeatureScores {
+        +text: float
+        +category: float
+        +duration: float
+        +channel_overlap: float
+    }
+    class RankedChannel {
+        +channel: Channel
+        +score: float
+        +features: ChannelFeatureScores
+    }
+    class ChannelFeatureScores {
+        +text: float
+        +category_mix: float
+        +subscriber_band: float
+    }
+    class Recommendation {
+        +video: Video
+        +score: float
+        +reason: str
+    }
+    class EngagementReport {
+        +current: EngagementMetrics
+        +comparison: EngagementMetrics | None
+    }
+    class PlaylistConstraints {
+        +topic: str
+        +total_minutes: int
+        +max_video_minutes: int
+        +language: str
+        +candidate_video_ids: tuple~VideoId~ | None
+    }
+    class Proposal {
+        +videos: tuple~Video~
+        +total_seconds: int
+        +target_seconds: int
+        +within_tolerance: bool
+        +shortfall_seconds: int
+        +excluded_count: int
+    }
+    class PendingPreview {
+        +token_hash: str
+        +video_ids: tuple~VideoId~
+        +default_title: str
+        +created_at: datetime
+        +expires_at: datetime
+        +status: TokenStatus
+    }
+    class TokenStatus {
+        <<enumeration>>
+        ISSUED
+        USED
+        REPLACED
+        EXPIRED
+    }
+    class CostEstimate {
+        +searches: int
+        +units: int
+    }
+    class QuotaUsage {
+        +searches_used: int
+        +units_used: int
+        +resets_at: datetime
+        +searches_remaining() int
+        +units_remaining() int
+    }
+
+    class YouTubeProvider {
+        <<interface>>
+        +search_videos(query) list~VideoId~
+        +search_channels(query) list~ChannelId~
+        +get_videos(ids) list~Video~
+        +get_channels(ids) list~Channel~
+        +resolve_handle(handle) ChannelId | None
+        +my_channel_id() ChannelId | None
+        +liked_videos() list~ActivityItem~
+        +subscriptions() list~Subscription~
+        +insert_playlist(title, description) PlaylistId
+        +insert_playlist_item(playlist_id, video_id, position) None
+    }
+    class QuotaLedger {
+        <<interface>>
+        +usage(now) QuotaUsage
+        +try_reserve(estimate, tool, now) bool
+        +record(entry) None
+        +purge(now) int
+    }
+    class PreviewStore {
+        <<interface>>
+        +save(preview) None
+        +get(token_hash) PendingPreview | None
+        +consume(token_hash, now) bool
+        +purge(now) int
+    }
+    class MetadataCache {
+        <<interface>>
+        +get_videos(ids, now) dict
+        +put_videos(videos, now) None
+        +purge(now) int
+    }
+    class CredentialStore {
+        <<interface>>
+        +load() OAuthGrant | None
+        +save(grant) None
+        +delete() None
+    }
+    class Clock {
+        <<interface>>
+        +now() datetime
+    }
+
+    Video *-- Untrusted
+    Channel *-- Untrusted
+    RankedVideo o-- Video
+    RankedVideo *-- VideoFeatureScores
+    RankedChannel o-- Channel
+    RankedChannel *-- ChannelFeatureScores
+    Recommendation o-- Video
+    Proposal o-- Video
+    PendingPreview --> TokenStatus
+    YouTubeProvider ..> Video : returns
+    YouTubeProvider ..> Channel : returns
+    QuotaLedger ..> CostEstimate : checks
+    QuotaLedger ..> QuotaUsage : returns
+    PreviewStore ..> PendingPreview : stores
+```
+
 ## 5. Key runtime flows
 
 ### 5.1 Read tools
 
 All six read tools follow the five steps in section 4. Tools that read the user's own data (`recommend_videos`, `analyse_engagement`) also need a read-only OAuth token. With no token, or an expired one, they return `AUTH_REQUIRED` and make 0 data calls (AUTH-4). That data is kept in memory for the one call and is never cached or logged (DATA-3).
+
+The sequence below shows `find_similar_videos` (FR-1) step by step, including the three ways it stops early with 0 or few API calls. Source: [`diagrams/fr1-sequence.mmd`](diagrams/fr1-sequence.mmd).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as AI client
+    participant S as server/
+    participant V as services/
+    participant Q as QuotaLedger
+    participant P as YouTubeProvider
+    participant D as domain/
+
+    C->>S: tools/call find_similar_videos(video, limit)
+    S->>S: validate input (FR-1.1, SEC-2)
+    alt malformed reference or limit outside 1 to 50
+        S-->>C: INVALID_INPUT, 0 API calls (FR-1.6)
+    end
+    S->>V: similar_videos(video_id, limit)
+    V->>D: estimate cost (at most 3 searches, about 5 units)
+    V->>Q: try_reserve(estimate)
+    alt not enough quota left
+        Q-->>V: false
+        V-->>S: QUOTA_INSUFFICIENT
+        S-->>C: error with reset time, 0 API calls (AUTH-7)
+    end
+    V->>P: get_videos([seed])
+    Note over P: adapter checks the 24 h cache first,<br/>records every call in the ledger
+    alt seed private or deleted
+        P-->>V: []
+        V-->>S: RESOURCE_UNAVAILABLE
+        S-->>C: error, try a different video (FR-1.6)
+    end
+    V->>D: build up to 3 queries from title keywords, tags, channel
+    loop at most 3 times (FR-1.2)
+        V->>P: search_videos(query)
+    end
+    V->>P: get_videos(candidate ids)
+    V->>D: exclude seed, private, deleted, age-restricted (FR-1.5)
+    V->>D: score and rank: 4 features, 0.25 each (FR-1.3)
+    D-->>V: top N RankedVideo
+    V-->>S: ranked results
+    S->>S: build envelope: summary from numbers only,<br/>YouTube text under untrusted (IF-UI-1, SEC-5)
+    S-->>C: result with overall and 4 feature scores (FR-1.4)
+```
 
 ### 5.2 Write flow: `create_playlist`
 
@@ -221,6 +432,31 @@ The steps run in this order, and **every check runs before the first write**:
 ### 5.3 Confirmation token states
 
 A token is accepted only while **Issued**. It becomes **Used** after step 7, **Replaced** when the same user asks for a new preview, or **Expired** after 10 minutes. All three are rejected, and every token row is deleted 24 hours after it leaves Issued (DATA-4). The state diagram is in [`diagrams/token-state.mmd`](diagrams/token-state.mmd) (SRS Figure B.4).
+
+### 5.4 Playlist solver (`preview_playlist`)
+
+Source: [`diagrams/solver-activity.mmd`](diagrams/solver-activity.mmd). The solver filters the pool, looks for the most relevant set within 5% of the requested total, and otherwise returns the closest set with its shortfall (FR-5.2, FR-5.6, FR-5.9). With `candidate_video_ids` it skips searching entirely (ADR-0009).
+
+```mermaid
+flowchart TD
+    start(["preview_playlist(topic, total_minutes,<br/>max_video_minutes, language,<br/>candidate_video_ids?)"]) --> ids{"candidate_video_ids<br/>given?"}
+    ids -- "yes (ADR-0009)" --> fetch1["videos.list for the IDs<br/>0 searches, 1 unit"]
+    ids -- no --> search["Build the pool from the topic<br/>at most 3 search.list calls (FR-5.10)"]
+    search --> fetch2["videos.list for the pool"]
+    fetch1 --> filter
+    fetch2 --> filter["Filter: drop private, deleted,<br/>age-restricted, live or upcoming (FR-1.5);<br/>drop longer than max_video_minutes<br/>or not in the language (FR-5.9)"]
+    filter --> any{"Any video left?"}
+    any -- no --> none(["'0 videos qualified'<br/>no proposal, no token"])
+    any -- yes --> rank["Rank the pool by relevance to the topic<br/>(TF-IDF cosine similarity)"]
+    rank --> solve["Search for the most relevant set whose<br/>total is within 5% of total_minutes (FR-5.2)"]
+    solve --> found{"Set within 5%<br/>exists?"}
+    found -- yes --> ok["Proposal: within_tolerance = true,<br/>shortfall = 0"]
+    found -- no --> closest["Take the set whose total is<br/>closest to the target (FR-5.6)"]
+    closest --> short["Proposal: within_tolerance = false,<br/>shortfall = target minus total, in minutes"]
+    ok --> token
+    short --> token["Issue the confirmation token,<br/>store its hash and the video order<br/>(replaces any older preview, BR-4)"]
+    token --> done(["Preview rows, total, shortfall,<br/>'Nothing has been created yet.'"])
+```
 
 ## 6. Deployment
 
