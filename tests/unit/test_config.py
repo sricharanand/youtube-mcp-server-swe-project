@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from ytintel import config
 from ytintel.config import ConfigError, load_settings
 
 
@@ -83,3 +84,43 @@ def test_existing_client_secret_is_returned(tmp_path: Path) -> None:
 def test_bad_config_file_raises_config_error(tmp_path: Path, toml: str) -> None:
     with pytest.raises(ConfigError):
         load_settings(_env(tmp_path, toml))
+
+
+def _dotfiles_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A home folder that is itself a git repository, with the app's default dirs inside it."""
+    home = (tmp_path / "home").resolve()
+    (home / ".git").mkdir(parents=True)
+    monkeypatch.setattr(Path, "home", lambda: home)
+    monkeypatch.setattr(config, "default_config_file", lambda: home / ".config/ytintel/config.toml")
+    monkeypatch.setattr(config, "default_data_dir", lambda: home / ".local/share/ytintel")
+    return home
+
+
+@pytest.mark.req("SEC-7")
+def test_default_dirs_work_when_home_is_a_git_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = _dotfiles_home(tmp_path, monkeypatch)
+    secret = home / ".config/ytintel/client.json"
+    secret.parent.mkdir(parents=True)
+    secret.write_text("{}", encoding="utf-8")
+
+    settings = load_settings({"YTINTEL_CLIENT_SECRET_PATH": str(secret)})
+
+    assert settings.data_dir == home / ".local/share/ytintel"
+    assert settings.require_client_secret() == secret
+
+
+@pytest.mark.req("SEC-7")
+@pytest.mark.parametrize("inside", ["elsewhere", "project/.git"])
+def test_other_paths_in_a_git_home_are_still_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inside: str
+) -> None:
+    home = _dotfiles_home(tmp_path, monkeypatch)
+    target = home / "elsewhere"
+    if inside == "project/.git":  # a repository nested inside the app's own data dir
+        target = home / ".local/share/ytintel/project"
+        (target / ".git").mkdir(parents=True)
+    with pytest.raises(ConfigError) as err:
+        load_settings({"YTINTEL_DATA_DIR": str(target)})
+    assert err.value.setting == "data_dir"

@@ -6,6 +6,9 @@ Load order, later wins: built-in defaults -> ``config.toml`` in the user config 
 Secrets and local data never live in the repository: any configured path that
 resolves inside a git working tree is refused, and the API key is a ``SecretStr``
 so it never shows up in a repr, log line or traceback (SEC-6).
+
+One exception: if the home folder itself is a git repository (dotfiles), the app's own
+default config and data directories inside it are still allowed.
 """
 
 from __future__ import annotations
@@ -125,9 +128,17 @@ def _git_worktree_containing(path: Path) -> Path | None:
     return None
 
 
+def _in_app_dir_of_git_home(path: Path, repo: Path) -> bool:
+    """True for the app's own default dirs when the only repository is the home folder."""
+    if repo != Path.home().resolve():
+        return False
+    app_dirs = (default_config_file().parent, default_data_dir())
+    return any(path.is_relative_to(d.resolve()) for d in app_dirs)
+
+
 def _refuse_inside_repo(setting: str, path: Path) -> None:
     repo = _git_worktree_containing(path)
-    if repo is not None:
+    if repo is not None and not _in_app_dir_of_git_home(path, repo):
         raise ConfigError(
             f"{setting} points inside the git repository at {repo}; "
             "secrets and local data must stay out of the repo.",
