@@ -6,8 +6,12 @@ Entry point to the team's second brain (PARA structure).
 - [[srs-conventions]] - ID scheme, requirement record, wording rules for the SRS
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
 
+## Projects
+- [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise
+
 ## Resources
 - [[mcp-architecture-overview]] - MCP host/client/server model, stateless discovery, primitives (spec 2026-07-28)
+- [[mcp-sdk-v2-notes]] - MCP Python SDK v2 (mcp==2.3.0) findings from Spike S2: results, errors, elicitation, stdio
 - [[second-brain-pattern]] - PARA folders and the ingest/refine/query loop
 - [[youtube-api-missing-endpoints]] - what the YouTube API cannot provide
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)

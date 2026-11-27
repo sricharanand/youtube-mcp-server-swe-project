@@ -1,0 +1,30 @@
+name: Defect
+description: Something is broken
+labels: ["type:defect"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["S1 - blocks demo", "S2 - major", "S3 - minor", "S4 - cosmetic"]
+    validations:
+      required: true
+  - type: input
+    id: srs
+    attributes:
+      label: Failing requirement ID
+      placeholder: FR-5.3
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true

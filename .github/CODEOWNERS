@@ -1,0 +1,9 @@
+/src/ytintel/server/                 @SapphireGaze21
+/src/ytintel/server/confirmation.py  @SapphireGaze21 @Thrissha-Arcot
+/src/ytintel/services/playlist_create.py @SapphireGaze21 @Thrissha-Arcot
+/src/ytintel/adapters/               @Thrissha-Arcot
+/src/ytintel/adapters/auth/          @Thrissha-Arcot @SapphireGaze21
+/src/ytintel/domain/                 @sricharanand
+/.github/                            @sricharanand @Thrissha-Arcot
+/skills/                             @SapphireGaze21 @sricharanand
+/brain/                              @SapphireGaze21 @Thrissha-Arcot @sricharanand
