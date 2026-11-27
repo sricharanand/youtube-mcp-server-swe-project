@@ -16,3 +16,4 @@
 2026-11-27 | manual | Thapan | fixed frontmatter and broken links found by validate_brain ([[srs-conventions]], [[mcp-sdk-v2-notes]], [[second-brain-pattern]]) | PR #107
 2026-11-27 | manual | Thrissha Arcot | added Spike S1 note ([[oauth-on-stdio-spike]]) | PR #102
 2026-11-27 | manual | Thrissha Arcot | added ai-session note ([[ai-session-repo-skeleton-and-ci]]) | PR #102
+2026-11-28 | manual | Thapan | added ai-session note ([[ai-session-mcp-layer-d0-d3]]) | PR #109
