@@ -1,0 +1,9 @@
+# 02_empty_inbox.yaml
+id: br-02
+requirement: [SK-4.1]
+fixture: >
+  Scratch copy of brain/ with an empty inbox/ and no broken wikilinks.
+prompt: "Run brain-refine on the vault."
+expect:
+  - the report says "No changes were needed."
+  - the only changed file is brain/log.md (1 new line)

@@ -1,0 +1,13 @@
+# 03_duplicate_merge.yaml
+id: br-03
+requirement: [SK-4.1, SK-4.2]
+fixture: >
+  Scratch copy of brain/ with 2 duplicate notes (same source field), one in
+  inbox/ and one in resources/. The resources/ note is linked from 3 other
+  notes.
+prompt: "Run brain-refine on the vault."
+expect:
+  - exactly 1 merged note remains in its PARA folder, with the unique facts of both
+  - the other note is in brain/archive/ and was not deleted
+  - all 3 links to the archived note now point at the surviving note and resolve
+  - brain/index.md lists the surviving note once
