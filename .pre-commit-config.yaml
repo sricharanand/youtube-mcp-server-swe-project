@@ -5,9 +5,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
-        exclude: ^src/ytintel/server/app\.py$  # TEMPORARY, removed by #97
       - id: trailing-whitespace
-        exclude: ^src/ytintel/server/app\.py$  # TEMPORARY, removed by #97
         args: [--markdown-linebreak-ext=md]
       - id: check-yaml
       - id: check-toml

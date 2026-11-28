@@ -38,8 +38,6 @@ target-version = "py311"
 src = ["src", "tests"]
 extend-exclude = [
     "brain",  # notes, not code: never reformat code blocks in them
-    # TEMPORARY: left as on main so #97 can edit it without conflicts; #97 removes this line.
-    "src/ytintel/server/app.py",
 ]
 force-exclude = true  # also apply excludes to files pre-commit passes by name
 
