@@ -74,7 +74,9 @@ def step_tests(test_paths: list[str]) -> StepResult:
             "--frozen",
             "pytest",
             "-q",
-            "--disable-socket",
+            # Loopback only, so no test can reach YouTube (SK-1.1). Not --disable-socket:
+            # on Windows that also blocks the loopback socket asyncio opens for itself.
+            "--allow-hosts=127.0.0.1,::1",
             "--allow-unix-socket",
             *test_paths,
         ]
