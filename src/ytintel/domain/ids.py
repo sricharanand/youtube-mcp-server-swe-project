@@ -18,9 +18,7 @@ _HANDLE = re.compile(r"[A-Za-z0-9._-]{3,30}")
 _USERNAME = re.compile(r"[A-Za-z0-9._-]{1,100}")
 
 # Exact host matches only: "youtube.com.evil.com" must not pass.
-_YOUTUBE_HOSTS = frozenset(
-    {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
-)
+_YOUTUBE_HOSTS = frozenset({"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"})
 _SHORT_HOST = "youtu.be"
 
 
