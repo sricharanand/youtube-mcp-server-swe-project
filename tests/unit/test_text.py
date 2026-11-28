@@ -40,7 +40,12 @@ def test_description_limited_to_1000_chars():
 
 @pytest.mark.req("FR-1.7")
 def test_tag_bigrams():
-    assert tag_tokens(["linear algebra", "python"]) == ["linear", "algebra", "linear_algebra", "python"]
+    assert tag_tokens(["linear algebra", "python"]) == [
+        "linear",
+        "algebra",
+        "linear_algebra",
+        "python",
+    ]
     assert tag_tokens([]) == []
 
 
