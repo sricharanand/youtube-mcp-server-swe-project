@@ -17,3 +17,4 @@
 2026-11-09 | manual | Sricharan Anand | modified research note ([[tf-idf-cosine-similarity]]) | PR #21
 2026-11-26 | ingest | Thapan | added Spike S2 SDK research note ([[mcp-sdk-v2-notes]]) | PR #22
 2026-11-26 | manual | Thapan | added ADR-0005 input notes ([[adr-0005-notes]]) | PR #22
+2026-11-27 | manual | Thapan | fixed frontmatter and broken links found by validate_brain ([[srs-conventions]], [[mcp-sdk-v2-notes]], [[second-brain-pattern]]) | PR #107

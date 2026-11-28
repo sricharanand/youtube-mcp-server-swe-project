@@ -3,6 +3,9 @@ title: SRS Conventions
 type: area-note
 author: Sricharan Anand
 status: proposed
+created: 2026-11-08
+source: team
+requirements: []
 ---
 
 # SRS Conventions
@@ -37,7 +40,7 @@ Every requirement has these fields:
 - **Priority:** High, Medium or Low (see section 3)
 - **Acceptance criteria:** Given/When/Then, with numbers wherever possible. At least 2 per requirement: one happy path, one edge case.
 - **Verification method:** Test, Demonstration, Inspection or Analysis
-- **Source note:** a [[wikilink]] to at least one brain note
+- **Source note:** a `[[wikilink]]` to at least one brain note
 - **Status:** Proposed, Approved, Implemented or Verified
 
 ## 3. Priority Rule
@@ -79,3 +82,7 @@ A reviewer checks that each requirement:
 - Log every significant AI session as an `ai-session` note: goal, what worked, what failed.
 - A human reviews every AI-drafted change, and the author must be able to explain it.
 - Never paste API keys, tokens or OAuth client secrets into an AI tool.
+
+## Links
+
+- Related notes: [[ai-session-srs-planning]], [[second-brain-pattern]]
