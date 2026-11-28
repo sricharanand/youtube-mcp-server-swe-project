@@ -2,7 +2,8 @@
 
 Implemented by GoogleYouTubeProvider (live) and FixtureYouTubeProvider (tests, TQ-5).
 The adapter wraps every method with quota metering, caching, retry and error mapping, so
-services never see Google JSON or HTTP errors.
+services never see Google JSON or HTTP errors. Caching applies only to public metadata and
+is skipped when a caller passes cacheable=False (DATA-2, DATA-3).
 
 Rules for implementers:
 - Only the API methods of SRS 3.3 (IF-SW-6). Public reads use the API key (AUTH-5);
@@ -48,16 +49,27 @@ class YouTubeProvider(Protocol):
         """search.list type=channel. Costs 1 call from the search bucket."""
         ...
 
-    def get_videos(self, ids: Sequence[VideoId]) -> list[Video]:
-        """videos.list, up to 50 IDs per call, 1 unit per call. Unknown IDs are left out."""
+    def get_videos(self, ids: Sequence[VideoId], *, cacheable: bool = True) -> list[Video]:
+        """videos.list, up to 50 IDs per call, 1 unit per call. Unknown IDs are left out.
+
+        Pass cacheable=False for IDs taken from the user's own activity (FR-3, FR-4):
+        the adapter then neither reads nor writes the cache for them (DATA-2, DATA-3).
+        """
         ...
 
-    def get_channels(self, ids: Sequence[ChannelId]) -> list[Channel]:
-        """channels.list by ID, up to 50 per call, 1 unit per call. Unknown IDs are left out."""
+    def get_channels(self, ids: Sequence[ChannelId], *, cacheable: bool = True) -> list[Channel]:
+        """channels.list by ID, up to 50 per call, 1 unit per call. Unknown IDs are left out.
+
+        cacheable=False as for get_videos (DATA-2, DATA-3).
+        """
         ...
 
     def resolve_handle(self, handle: str) -> ChannelId | None:
         """channels.list forHandle, 1 unit. None if no channel has this handle."""
+        ...
+
+    def resolve_username(self, username: str) -> ChannelId | None:
+        """channels.list forUsername (legacy /user/ URLs), 1 unit. None if no such user."""
         ...
 
     def get_categories(self, region_code: str = "US") -> list[VideoCategory]:

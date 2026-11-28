@@ -1,11 +1,13 @@
 """Guards on the frozen contracts (#13)."""
 
 import dataclasses
+import inspect
 
 import pytest
 
 from ytintel.domain import models
 from ytintel.ports.credentials import OAuthGrant
+from ytintel.ports.quota import QuotaLedger
 from ytintel.ports.youtube import YouTubeProvider
 
 WRITE_METHODS = {"insert_playlist", "insert_playlist_item"}
@@ -46,3 +48,18 @@ def test_oauth_grant_repr_hides_tokens():
     )
     assert "fake-refresh" not in repr(grant)
     assert "fake-access" not in repr(grant)
+
+
+@pytest.mark.req("AUTH-7")
+def test_quota_reservations_can_be_matched_and_released():
+    assert inspect.signature(QuotaLedger.try_reserve).return_annotation == "ReservationId | None"
+    assert "reservation" in inspect.signature(QuotaLedger.record).parameters
+    assert "release" in _public_methods(QuotaLedger)
+
+
+@pytest.mark.req("DATA-2", "DATA-3")
+def test_metadata_lookups_can_opt_out_of_the_cache():
+    for name in ("get_videos", "get_channels"):
+        param = inspect.signature(getattr(YouTubeProvider, name)).parameters["cacheable"]
+        assert param.kind is inspect.Parameter.KEYWORD_ONLY
+        assert param.default is True

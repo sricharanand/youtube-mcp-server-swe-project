@@ -29,6 +29,9 @@ PlaylistId = NewType("PlaylistId", str)
 
 CategoryId = NewType("CategoryId", str)
 
+ReservationId = NewType("ReservationId", str)
+"""Opaque handle for one QuotaLedger reservation; only the ledger creates them."""
+
 
 # --------------------------------------------------------------------------- untrusted text
 
@@ -95,7 +98,9 @@ class ActivityItem:
     """A video in the user's liked-videos list or one of their playlists."""
 
     video_id: VideoId
-    added_at: datetime  # playlistItem snippet.publishedAt; serves as the like date (TBD-7)
+    # playlistItem snippet.publishedAt. Assumed to be the like date: UNCONFIRMED until
+    # spike S3 (#28, TBD-7) closes.
+    added_at: datetime
 
 
 @dataclass(frozen=True, slots=True)
