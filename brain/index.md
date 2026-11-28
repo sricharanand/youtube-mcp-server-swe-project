@@ -7,6 +7,7 @@ Entry point to the team's second brain (PARA structure).
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
 - [[ai-session-repo-skeleton-and-ci]] - AI session record: repo skeleton, CI, config loader and Spike S1
 - [[ai-session-mcp-layer-d0-d3]] - AI session record: MCP layer, contracts, local-check, validators and diagrams
+- [[ai-session-d3-integration-and-server-layer]] - AI session record: integration fixes, reviews, envelope, input models, troubleshooting, walking skeleton
 
 ## Projects
 - [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise
@@ -14,6 +15,7 @@ Entry point to the team's second brain (PARA structure).
 ## Resources
 - [[mcp-architecture-overview]] - MCP host/client/server model, stateless discovery, primitives (spec 2026-07-28)
 - [[mcp-sdk-v2-notes]] - MCP Python SDK v2 (mcp==2.3.0) findings from Spike S2: results, errors, elicitation, stdio
+- [[mcp-sdk-argument-validation]] - SDK argument checks bypass our INVALID_INPUT; middleware runs first; client tolerates stray stdout
 - [[second-brain-pattern]] - PARA folders and the ingest/refine/query loop
 - [[youtube-api-missing-endpoints]] - what the YouTube API cannot provide
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)
