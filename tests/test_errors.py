@@ -11,7 +11,7 @@ from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.messages import MESSAGES
 
-FAKE_SECRET = "ya29.FAKE-access-token-do-not-leak"
+FAKE_SECRET = "ya29.FAKE-access-token-do-not-leak"  # noqa: S105 - deliberate fake for leak tests
 
 
 @pytest.mark.req("QA-USE-1")
@@ -97,7 +97,9 @@ def test_known_error_becomes_its_code_with_details():
     async def quota_tool() -> str:
         """Always out of quota."""
         raise YtIntelError(
-            ErrorCode.QUOTA_INSUFFICIENT, case="estimate_over", details={"reset_at": "2026-11-27T08:00:00Z"}
+            ErrorCode.QUOTA_INSUFFICIENT,
+            case="estimate_over",
+            details={"reset_at": "2026-11-27T08:00:00Z"},
         )
 
     result = _call(server, "quota_tool")

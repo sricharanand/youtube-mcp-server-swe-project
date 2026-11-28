@@ -80,7 +80,7 @@ def tool_boundary(fn: Callable[..., Any]) -> Callable[..., Any]:
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
             try:
                 return await fn(*args, **kwargs)
-            except Exception as err:  # noqa: BLE001 - the boundary must catch everything
+            except Exception as err:  # the boundary must catch everything
                 return _handle(fn.__name__, err)
 
         return async_wrapper
@@ -89,7 +89,7 @@ def tool_boundary(fn: Callable[..., Any]) -> Callable[..., Any]:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return fn(*args, **kwargs)
-        except Exception as err:  # noqa: BLE001 - the boundary must catch everything
+        except Exception as err:  # the boundary must catch everything
             return _handle(fn.__name__, err)
 
     return wrapper

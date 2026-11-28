@@ -7,11 +7,10 @@ IF-COM-1: nothing in this module (or anything it imports) may print at import ti
 import logging
 from typing import Annotated
 
-from pydantic import BaseModel
-
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from pydantic import BaseModel
 
 from ytintel.server.errors import tool_boundary
 
@@ -30,9 +29,7 @@ class QuotaStatus(BaseModel):
 
 
 def ok_result(summary: str, data: BaseModel) -> CallToolResult:
-    """IF-UI-1: text = summary + newline + JSON; structured_content = same data.
-
-    """
+    """IF-UI-1: text = summary + newline + JSON; structured_content = same data."""
     text = f"{summary}\n{data.model_dump_json()}"
     return CallToolResult(
         content=[TextContent(type="text", text=text)],
