@@ -20,6 +20,7 @@ therefore send arguments through parse_arguments() first.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from datetime import date
 from typing import Annotated, Any
@@ -44,6 +45,8 @@ MAX_REFERENCE_LENGTH = 2048  # a URL; the real format check is in domain/ids.py
 MAX_CANDIDATE_IDS = 50  # ADR-0009, counted before duplicates are removed
 MAX_TITLE_LENGTH = 150  # YouTube's limit for playlist titles
 MAX_TOKEN_LENGTH = 128  # well above secrets.token_urlsafe(32); the store decides validity
+
+_DATE_TEXT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 Limit = Annotated[int, Strict(), Field(ge=1, le=MAX_LIMIT)]
 PositiveMinutes = Annotated[int, Strict(), Field(gt=0)]
@@ -90,6 +93,14 @@ class PeriodInput(_Input):
     start: date
     end: date
 
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def _plain_date_text(cls, value: Any) -> Any:
+        """Only "YYYY-MM-DD" text: no datetimes, and no numbers read as days since 1970."""
+        if not isinstance(value, str) or not _DATE_TEXT.fullmatch(value):
+            raise ValueError("expected a date as YYYY-MM-DD")
+        return value
+
     @model_validator(mode="after")
     def _start_not_after_end(self) -> PeriodInput:
         if self.start > self.end:
@@ -98,7 +109,11 @@ class PeriodInput(_Input):
 
 
 class AnalyseEngagementInput(_Input):
-    """FR-4. No period means the last 12 months (FR-4.1); the service fills it in."""
+    """FR-4. No period means the last 12 months (FR-4.1); the service fills it in.
+
+    That holds with a comparison too: compare_period alone compares the last 12 months
+    with compare_period (FR-4.5).
+    """
 
     period: PeriodInput | None = None
     compare_period: PeriodInput | None = None
@@ -195,7 +210,12 @@ def parse_arguments(tool: str, arguments: Mapping[str, Any] | None) -> _Input:
 
 def _invalid_input(exc: ValidationError) -> YtIntelError:
     error = exc.errors(include_input=False, include_url=False)[0]
-    field = _field_name(error["loc"])
+    if error["type"] == "extra_forbidden":
+        # The client chose the unknown name, so it is never repeated back: name the
+        # object it was sent to instead.
+        field = _field_name(error["loc"][:-1]) if len(error["loc"]) > 1 else "arguments"
+    else:
+        field = _field_name(error["loc"])
     details: dict[str, object] = {"field": field}
     ctx = error.get("ctx") or {}
     limit = next((ctx[key] for key in _LIMIT_KEYS if key in ctx), None)
