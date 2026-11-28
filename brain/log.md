@@ -17,3 +17,5 @@
 2026-11-27 | manual | Thrissha Arcot | added Spike S1 note ([[oauth-on-stdio-spike]]) | PR #102
 2026-11-27 | manual | Thrissha Arcot | added ai-session note ([[ai-session-repo-skeleton-and-ci]]) | PR #102
 2026-11-28 | manual | Thapan | added ai-session note ([[ai-session-mcp-layer-d0-d3]]) | PR #109
+2026-11-28 | ingest | Thapan | added SDK argument-validation research note ([[mcp-sdk-argument-validation]]) | PR #TBD
+2026-11-28 | manual | Thapan | added ai-session note ([[ai-session-d3-integration-and-server-layer]]) | PR #TBD
