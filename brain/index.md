@@ -6,6 +6,7 @@ Entry point to the team's second brain (PARA structure).
 - [[srs-conventions]] - ID scheme, requirement record, wording rules for the SRS
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
 - [[ai-session-repo-skeleton-and-ci]] - AI session record: repo skeleton, CI, config loader and Spike S1
+- [[ai-session-mcp-layer-d0-d3]] - AI session record: MCP layer, contracts, local-check, validators and diagrams
 
 ## Projects
 - [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise
