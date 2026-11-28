@@ -1,0 +1,137 @@
+# CI for every PR and every push to main (05 §6.1).
+# Job ids double as the required-check names on the main ruleset, so rename with care.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1" # never re-resolve: CI uses exactly what uv.lock says
+  FORCE_COLOR: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Lockfile matches pyproject
+        run: uv lock --check
+      - run: uv sync --locked
+      - name: ruff check
+        run: uv run ruff check . --output-format=github
+      - name: ruff format
+        run: uv run ruff format --check .
+      - name: mypy (strict for domain/ and ports/)
+        run: uv run mypy
+      - name: import contracts
+        run: uv run lint-imports
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      # Hermetic (TQ-5, C-6): pytest-socket fails any test that opens a network socket.
+      # Unix sockets stay allowed because asyncio uses a socketpair internally.
+      # A test that really needs loopback (IF-COM-3) opts in with @pytest.mark.enable_socket.
+      - name: pytest (network blocked)
+        env:
+          COVERAGE_FILE: coverage.data
+        run: >-
+          uv run pytest
+          --disable-socket --allow-unix-socket
+          --cov --cov-report=term --cov-report=xml
+          --junitxml=junit.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results
+          path: |
+            coverage.data
+            coverage.xml
+            junit.xml
+          retention-days: 14
+
+  coverage-gates:
+    # QA-MAINT-1: >= 80% line coverage on the similarity, duration and constraint modules.
+    # A module that doesn't exist yet is skipped with a notice, so the gate tightens itself
+    # automatically as the domain code lands.
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-results
+      - name: Per-module coverage >= 80%
+        env:
+          COVERAGE_FILE: coverage.data
+        run: |
+          status=0
+          for mod in tfidf video_scoring channel_scoring durations playlist_solver; do
+            path="src/ytintel/domain/${mod}.py"
+            if [ ! -f "$path" ]; then
+              echo "::notice title=coverage gate::${path} not written yet, skipped"
+              continue
+            fi
+            echo "== ${path}"
+            uv run coverage report --include="*/ytintel/domain/${mod}.py" --fail-under=80 || status=1
+          done
+          exit $status
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Offline: checks relative links and anchors between our own files, deterministically.
+      # [[wikilinks]] in brain/ are checked by validate_brain.py (#3), not here.
+      - name: Link check (internal links)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments './**/*.md'
+          fail: true
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Markdown lint
+        run: git ls-files -z '*.md' ':!brain/_templates/**' | xargs -0 uv run pymarkdown --config .pymarkdown.json scan
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan every commit in the PR, not just the tip
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
