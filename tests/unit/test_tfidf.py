@@ -15,8 +15,8 @@ DOCS = [
 @pytest.mark.req("FR-1.3")
 def test_idf_is_smoothed():
     idf = build_idf(DOCS)
-    assert idf["python"] == pytest.approx(math.log(5 / 3) + 1)   # df = 2
-    assert idf["loop"] == pytest.approx(math.log(5 / 2) + 1)     # df = 1
+    assert idf["python"] == pytest.approx(math.log(5 / 3) + 1)  # df = 2
+    assert idf["loop"] == pytest.approx(math.log(5 / 2) + 1)  # df = 1
 
 
 @pytest.mark.req("FR-1.3")
