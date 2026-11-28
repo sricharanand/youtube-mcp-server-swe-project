@@ -86,6 +86,15 @@ def test_summary_parts_must_not_be_a_bare_string():
         build_result("Found 1 video.", _results("A title"))  # type: ignore[arg-type]
 
 
+@pytest.mark.req("SEC-5", "SEC-6")
+def test_malformed_sentence_is_not_echoed_in_the_error():
+    bad = f"Top: {INJECTION}\nnow"
+    with pytest.raises(ValueError) as err:
+        build_result(["Found 1 video.", bad], _results("A title"))
+    assert INJECTION not in str(err.value)
+    assert "part 2" in str(err.value)
+
+
 # --------------------------------------------------------------------------- SEC-5
 
 

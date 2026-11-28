@@ -46,8 +46,10 @@ _PLAYLIST_ID = re.compile(r"[A-Za-z0-9_-]{2,64}")
 def build_result(summary_parts: Sequence[str], structured: BaseModel) -> CallToolResult:
     """Build a successful tool result (IF-UI-1).
 
-    ``summary_parts`` holds 1 to 3 sentences, each ending in ".", "!" or "?". They are
-    joined with spaces. ``structured`` is the tool's output model.
+    ``summary_parts`` holds 1 to 3 parts, one sentence each, each ending in ".", "!" or
+    "?". They are joined with spaces. The count is of parts: the text inside a part is not
+    parsed, so callers must not put two sentences in one part. ``structured`` is the
+    tool's output model.
 
     Raises ValueError if the summary breaks IF-UI-1 or contains untrusted text (SEC-5).
     """
@@ -66,10 +68,11 @@ def _summary(parts: Sequence[str]) -> str:
         raise TypeError("summary_parts must be a sequence of sentences, not one string")
     sentences = [part.strip() for part in parts]
     if not 1 <= len(sentences) <= MAX_SENTENCES:
-        raise ValueError(f"a summary has 1 to {MAX_SENTENCES} sentences, got {len(sentences)}")
-    for sentence in sentences:
+        raise ValueError(f"a summary has 1 to {MAX_SENTENCES} parts, got {len(sentences)}")
+    for position, sentence in enumerate(sentences, start=1):
         if not sentence or "\n" in sentence or not sentence.endswith(_SENTENCE_END):
-            raise ValueError(f"not a single sentence: {sentence!r}")
+            # Position only: the text itself may hold untrusted content (SEC-5, SEC-6).
+            raise ValueError(f"summary part {position} is not a single sentence")
     return " ".join(sentences)
 
 
