@@ -13,7 +13,7 @@ An example, with made-up values:
   "code": "QUOTA_INSUFFICIENT",
   "message": "This request needs more YouTube quota than is left today.",
   "next_step": "Try after the reset time or ask for less",
-  "details": {"requested": 550, "remaining": 300, "reset_at": "2026-11-29T08:00:00Z"}
+  "details": {"requested": 551, "remaining": 300, "reset_at": "2026-11-29T08:00:00Z"}
 }
 ```
 
@@ -89,7 +89,7 @@ Finding similar videos or channels and previewing a playlist don't need a sign-i
 
 **Why it happens:** Before any YouTube call, the server estimates what the request will cost and refuses it if that's more than what's left today (AUTH-7, FR-5.8). Nothing was spent on the refused request. The details show what was `requested`, what is `remaining` and when the quota resets (`reset_at`).
 
-The daily allowance has two parts: 100 searches and 10,000 units for everything else. Finding videos for a playlist uses up to 3 searches. Creating a playlist costs 50 units, plus 50 units for each video added, so a 10-video playlist costs 550 units.
+The daily allowance has two parts: 100 searches and 10,000 units for everything else. Finding videos for a playlist uses up to 3 searches. Creating a playlist costs 1 unit to check your channel, 50 units for the playlist and 50 units for each video added, so a 10-video playlist costs 551 units.
 
 **How to fix it:** Ask for less, for example a shorter playlist or fewer results, or try again after the reset (see [When does my quota reset?](#when-does-my-quota-reset)). You can ask "how much quota is left?" at any time. Checking costs no quota.
 
@@ -130,9 +130,11 @@ The server never retries a **write**. If adding a video fails after the playlist
 
 **You see:** "Something unexpected went wrong inside the server." Next step: "Try again later".
 
-**Why it happens:** A bug in the server. The details of the failure are written to the server's log (standard error), never to the answer.
+**Why it happens:** Usually a bug in the server. The details of the failure are written to the server's log (standard error), never to the answer.
 
-**How to fix it:** Try again. If it keeps happening, report it to the team with what you asked, the time, and the matching lines from your AI client's MCP server log. The log shouldn't contain tokens or keys (SEC-6), but check it before sharing.
+One known cause that isn't a bug: the server isn't set up yet. Finding similar videos or channels and previewing a playlist need a YouTube API key, and signing in needs the OAuth client file from Google Cloud. If either is missing, the server currently reports `INTERNAL_ERROR`.
+
+**How to fix it:** First check the configuration: `youtube_api_key` and `client_secret_path` in `config.toml` in the app's config folder, or the environment variables `YTINTEL_YOUTUBE_API_KEY` and `YTINTEL_CLIENT_SECRET_PATH`. Keep both outside any git repository; the server refuses paths inside one. Otherwise, try again. If it keeps happening, report it to the team with what you asked, the time, and the matching lines from your AI client's MCP server log. The log shouldn't contain tokens or keys (SEC-6), but check it before sharing.
 
 ## Signed out after 7 days
 
