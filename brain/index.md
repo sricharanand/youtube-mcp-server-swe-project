@@ -5,6 +5,7 @@ Entry point to the team's second brain (PARA structure).
 ## Areas
 - [[srs-conventions]] - ID scheme, requirement record, wording rules for the SRS
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
+- [[ai-session-2026-11-27-domain-core]] - AI session record: repo setup, PR reviews, first domain files, brain-refine skill, ADRs
 
 ## Projects
 - [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise

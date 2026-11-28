@@ -39,4 +39,4 @@ requirements: [KB-7, KB-9, FR-1.1, FR-1.6, FR-2.1, FR-2.6, FR-1.7, FR-1.3, FR-2.
 
 ## Links
 - Related notes: [[second-brain-pattern]], [[tf-idf-cosine-similarity]], [[youtube-api-resources-and-fields]]
-- Issues / PRs: #35 (ADR issue), #98 (ADR-0009), #21, #99, #100, #101, #102, plus issues #55, #56, #57, #58, and #37 for the files above
+- Issues / PRs: #35 (ADR issue), #98 (ADR-0009), #21, #99, #100, #101, #102, plus issues #55, #56, #57, #58, and #37 for the files 
