@@ -22,3 +22,5 @@
 2026-11-29 | manual | Thrissha Arcot | added ai-session note ([[ai-session-platform-adapters]]) | PR #135
 2026-11-29 | ingest | Thrissha Arcot | added spike S4/S5 findings from live API calls ([[youtube-api-error-reasons]]) | PR #135
 2026-11-29 | manual | Thrissha Arcot | recorded the real consent round trip in [[oauth-on-stdio-spike]] | PR #135
+2026-11-29 | query | Thrissha Arcot | drafted ADR-0004 input from the vault ([[adr-0004-notes]]) | PR #135
+2026-11-29 | manual | Thrissha Arcot | corrected the playlist worked example to include the channel check ([[youtube-quota-costs]]) | PR #135

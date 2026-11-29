@@ -12,6 +12,7 @@ Entry point to the team's second brain (PARA structure).
 
 ## Projects
 - [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise
+- [[adr-0004-notes]] - input for ADR-0004: confirmation token, hashed, single-use, 10 minutes
 
 ## Resources
 - [[mcp-architecture-overview]] - MCP host/client/server model, stateless discovery, primitives (spec 2026-07-28)
