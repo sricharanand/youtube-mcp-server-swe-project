@@ -14,8 +14,8 @@ into an ID is domain/ids.py's job (FR-1.1, FR-2.1).
 
 Why not rely on the SDK alone: MCPServer validates arguments against the tool signature
 before our code runs. On failure it answers "Error executing tool X: ..." with pydantic's
-text, including the rejected value, not our INVALID_INPUT. Tool registration (#62) must
-therefore send arguments through parse_arguments() first.
+text, including the rejected value, not our INVALID_INPUT. So the middleware in
+server/tools.py sends every call through parse_arguments() first.
 """
 
 from __future__ import annotations
