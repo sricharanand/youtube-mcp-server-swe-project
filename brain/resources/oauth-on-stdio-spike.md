@@ -38,9 +38,33 @@ Read in the library source, not run:
 - `IF-UI-7` AC-2 needs the URL when no browser opens. Candidate: capture it with the object above inside `contextlib.redirect_stdout(sys.stderr)`. Check this against the MCP transport before relying on it: `redirect_stdout` replaces `sys.stdout` for the whole process, so it also affects other threads, including anything writing responses while sign-in waits.
 - Add a test that fails on any non-JSON-RPC stdout line during sign-in (`IF-COM-1`).
 
+## Real consent round trip, 29 November
+
+Run against live Google with our own OAuth client, through our `LoopbackReceiver` rather
+than `run_local_server`, with file descriptor 1 captured for the whole flow:
+
+- **0 bytes reached stdout** during the entire sign-in, so `IF-COM-1` holds. This is the
+  measurement the whole design rests on, and it is now made rather than assumed.
+- **51.9 seconds** from the browser opening to credentials in hand, at an unhurried pace
+  with the account already signed in to Google. A first-time user picking an account,
+  reading the "Google hasn't verified this app" screen and ticking two permissions will
+  take longer.
+- Asking for both scopes at once produced **one consent screen** granting both
+  `youtube.readonly` and `youtube.force-ssl`, confirming `AUTH-3` and the decision in
+  ADR-0006 to ask once rather than twice.
+- With the sign-in loggers at DEBUG, 7 log lines were written and **none** contained the
+  authorization code, the refresh token or the client secret. `repr()` of the stored
+  grant shows only the scopes.
+- Only the refresh token and the granted scopes are stored; no access token.
+
 ## Open
-- Do Claude Desktop and VS Code time out a tool call that waits about 2 minutes? If so, return `AUTH_REQUIRED` at once and finish sign-in in a background thread (plan risk R1).
-- Real consent round trip with a test account.
+- **The 52-second measurement makes the client timeout the live risk (plan risk R1).** A
+  tool call that blocks for the length of a consent screen is at the mercy of the client's
+  tool timeout, and if the client gives up mid-consent the user is left having granted
+  access to a call that already failed. Still to try in Claude Desktop and VS Code. The
+  safe answer, if either times out: never block on sign-in, return `AUTH_REQUIRED` with
+  `details.sign_in_url` straight away and let the user call the tool again, which is what
+  already happens when no browser can be opened.
 
 ## Links
 - Related notes: [[youtube-oauth-installed-app]], [[mcp-sdk-v2-notes]]
