@@ -1,0 +1,28 @@
+%% Activity view of create_playlist: every check runs before the first write.
+%% Source for docs/architecture.md section 5.2. Keep the copy there in sync.
+flowchart TD
+    start(["create_playlist(token, title?)"]) --> s1{"1. Input shape valid?"}
+    s1 -- no --> e1["INVALID_INPUT<br/>0 API calls"]
+    s1 -- yes --> s2{"2. Token hash found,<br/>issued, not used,<br/>not replaced, under 10 min?"}
+    s2 -- no --> e2["CONFIRMATION_INVALID<br/>0 writes"]
+    s2 -- yes --> s3{"3. Client supports<br/>elicitation?"}
+    s3 -- yes --> ask{"User accepts<br/>count, total, title?"}
+    ask -- no --> e3["Declined: nothing created<br/>0 writes"]
+    ask -- yes --> s4
+    s3 -- no --> s4{"4. Write scope granted?"}
+    s4 -- no --> consent["One incremental consent<br/>readonly + force-ssl"]
+    consent --> s4b{"Granted now?"}
+    s4b -- no --> e4["INSUFFICIENT_SCOPE<br/>0 writes"]
+    s4b -- yes --> s5
+    s4 -- yes --> s5{"5. Quota left for<br/>1 + 50 + 50 x n units?"}
+    s5 -- no --> e5["QUOTA_INSUFFICIENT<br/>0 API calls"]
+    s5 -- yes --> s6{"6. Account has a<br/>YouTube channel?"}
+    s6 -- no --> e6["NO_CHANNEL<br/>token stays valid"]
+    s6 -- yes --> s7{"7. Atomic consume:<br/>exactly 1 row updated?"}
+    s7 -- no --> e7["CONFIRMATION_INVALID<br/>lost a race, 0 writes"]
+    s7 -- yes --> w1["8a. playlists.insert<br/>privacy = private"]
+    w1 --> w2["8b. playlistItems.insert<br/>in preview order"]
+    w2 --> more{"Item failed?"}
+    more -- "yes: stop, no retry, no delete" --> done
+    more -- "no, more items" --> w2
+    more -- "no, all added" --> done(["9. Return link,<br/>k of n added, failed IDs"])

@@ -1,0 +1,32 @@
+%% Deployment view: where each piece runs at run time.
+%% Source for docs/architecture.md section 6. Keep the copy there in sync.
+flowchart LR
+    subgraph laptop["User's computer: Windows, macOS or Linux"]
+        client["AI client process<br/>Claude Desktop or VS Code"]
+        subgraph serverproc["Child process started by the client"]
+            server["python -m ytintel<br/>stdin: requests, stdout: JSON-RPC only,<br/>stderr: JSON logs"]
+            port["Loopback listener 127.0.0.1:random<br/>open only during sign-in,<br/>closes after 1 reply or 5 min"]
+        end
+        subgraph storage["Local storage (never in the repo)"]
+            cfg["Config folder<br/>config.toml, API key,<br/>client_secret.json"]
+            data[("Data folder<br/>ytintel.db, SQLite WAL")]
+            keyring[("OS keyring<br/>OAuth tokens")]
+        end
+        browser["Default browser"]
+    end
+
+    subgraph cloud["Google (internet, HTTPS)"]
+        accounts["accounts.google.com<br/>oauth2.googleapis.com"]
+        api["www.googleapis.com/youtube/v3"]
+    end
+
+    client -- "spawns, then talks over stdio" --> server
+    server -- "reads settings" --> cfg
+    server -- "cache, ledger, previews" --> data
+    server -- "load / save tokens" --> keyring
+    server -- "opens consent URL" --> browser
+    browser -- "user signs in" --> accounts
+    browser -- "redirect: auth code + state" --> port
+    port -- "hands code to" --> server
+    server -- "token exchange, refresh, revoke" --> accounts
+    server -- "API calls" --> api

@@ -1,0 +1,130 @@
+[project]
+name = "youtube-intel-mcp"
+version = "0.0.0"
+description = "MCP server for researching YouTube by objective metadata and building time-boxed learning playlists."
+readme = "README.md"
+authors = [
+    { name = "Thapan K" },
+    { name = "Thrissha Arcot" },
+    { name = "Sricharan Anand" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography==50.0.2",
+    "google-api-python-client==2.202.0",
+    "google-auth==2.63.1",
+    "google-auth-oauthlib==1.5.0",
+    "keyring==25.7.0",
+    "mcp==2.3.0",
+    "numpy==2.4.6",
+    "platformdirs==4.14.8",
+    "pydantic==2.14.4",
+]
+
+[project.scripts]
+ytintel-mcp = "ytintel.server.app:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ytintel"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = [
+    "brain",  # notes, not code: never reformat code blocks in them
+]
+force-exclude = true  # also apply excludes to files pre-commit passes by name
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "S",        # bandit (security)
+    "T20",      # print() — stdout is reserved for JSON-RPC (IF-COM-1)
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]   # assert is how pytest works
+"scripts/**" = ["T20"]  # scripts are CLI tools and may print
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["ytintel"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+
+# Pure core and contracts are held to --strict (QA-MAINT-1, 03 §0.1).
+[[tool.mypy.overrides]]
+module = ["ytintel.domain.*", "ytintel.ports.*"]
+strict = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = [
+    "req(*ids): SRS requirement IDs this test verifies (05 §2, SE-5)",
+]
+
+[tool.coverage.run]
+source = ["ytintel"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# ---------------------------------------------------------------- import-linter
+[tool.importlinter]
+root_package = "ytintel"
+
+[[tool.importlinter.contracts]]
+name = "domain is pure: imports nothing else from ytintel"
+type = "forbidden"
+source_modules = ["ytintel.domain"]
+forbidden_modules = [
+    "ytintel.ports",
+    "ytintel.services",
+    "ytintel.adapters",
+    "ytintel.server",
+    "ytintel.observability",
+]
+
+[[tool.importlinter.contracts]]
+name = "services depend on ports, never on adapters or server"
+type = "forbidden"
+source_modules = ["ytintel.services"]
+forbidden_modules = ["ytintel.adapters", "ytintel.server"]
+
+[dependency-groups]
+dev = [
+    "hypothesis==6.170.17",
+    "import-linter==2.17",
+    "jsonschema==4.26.0",
+    "mypy==2.4.1",
+    "pre-commit==4.7.0",
+    "pymarkdownlnt==0.9.42",
+    "pytest==9.2.0",
+    "pytest-benchmark==5.3.1",
+    "pytest-cov==7.1.0",
+    "pytest-socket==0.8.1",
+    "ruff==0.17.6",
+    "scikit-learn==1.9.1",
+]

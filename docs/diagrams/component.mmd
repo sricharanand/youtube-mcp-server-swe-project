@@ -1,0 +1,42 @@
+%% Component view: hexagonal (ports and adapters) layout of src/ytintel/.
+%% Arrows mean "depends on / imports". Every arrow points inward.
+%% Source for docs/architecture.md section 4. Keep the copy there in sync.
+flowchart TB
+    client["AI client"]
+
+    subgraph driving["Driving side"]
+        server["server/<br/>tool handlers, input models,<br/>result envelope, errors,<br/>confirmation gate, skill resources"]
+    end
+
+    services["services/<br/>one use case per tool:<br/>preflight, fetch via ports,<br/>call domain, return result"]
+
+    subgraph core["Core (no I/O)"]
+        domain["domain/<br/>models, ids, durations, text,<br/>TF-IDF, scoring, recommender,<br/>engagement, playlist solver,<br/>cost model"]
+        ports["ports/<br/>YouTubeProvider, QuotaLedger,<br/>MetadataCache, PreviewStore,<br/>CredentialStore, Clock"]
+    end
+
+    subgraph driven["Driven side"]
+        adapters["adapters/<br/>Google + Fixture providers,<br/>metering, retry, error map,<br/>OAuth, keyring, SQLite repos"]
+    end
+
+    container["container.py<br/>composition root"]
+
+    ext_yt["YouTube Data API v3"]
+    ext_oauth["Google OAuth 2.0"]
+    ext_db[("SQLite")]
+    ext_kr[("OS keyring")]
+
+    client -- "tools/call over stdio" --> server
+    server --> services
+    server --> domain
+    services --> domain
+    services --> ports
+    adapters -. "implements" .-> ports
+    adapters --> domain
+    container -. "wires adapters into services" .-> services
+    container -.-> adapters
+    container -.-> server
+    adapters --> ext_yt
+    adapters --> ext_oauth
+    adapters --> ext_db
+    adapters --> ext_kr

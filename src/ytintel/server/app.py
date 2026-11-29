@@ -7,11 +7,13 @@ IF-COM-1: nothing in this module (or anything it imports) may print at import ti
 import logging
 from typing import Annotated
 
-from pydantic import BaseModel
-
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
-from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from mcp.types import CallToolResult, ToolAnnotations
+from pydantic import BaseModel
+
+from ytintel.server.envelope import build_result
+from ytintel.server.errors import tool_boundary
 
 log = logging.getLogger(__name__)  # MCPServer points the root logger at stderr
 
@@ -27,26 +29,8 @@ class QuotaStatus(BaseModel):
     resets_at: str
 
 
-def ok_result(summary: str, data: BaseModel) -> CallToolResult:
-    """IF-UI-1: text = summary + newline + JSON; structured_content = same data.
-
-    """
-    text = f"{summary}\n{data.model_dump_json()}"
-    return CallToolResult(
-        content=[TextContent(type="text", text=text)],
-        structured_content=data.model_dump(),
-    )
-
-
-def error_result(code: str, **params: object) -> CallToolResult:
-    """IF-SW-5 / IF-UI-6: is_error=True, {code, message, next_step} in both channels.
-
-    TODO (#61): look up message + next_step for `code`; don't use ToolError (adds a prefix, no structured data).
-    """
-    raise NotImplementedError
-
-
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+@tool_boundary
 def get_quota_status(ctx: Context) -> Annotated[CallToolResult, QuotaStatus]:
     """Report today's YouTube quota use and when it resets. Costs no quota."""
     log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
@@ -57,7 +41,7 @@ def get_quota_status(ctx: Context) -> Annotated[CallToolResult, QuotaStatus]:
         units_remaining=10_000,
         resets_at="2026-11-26T08:00:00Z",
     )
-    return ok_result("Placeholder quota status (spike, not real data).", status)
+    return build_result(["Placeholder quota status (spike, not real data)."], status)
 
 
 def register_skill_resources(server: MCPServer) -> None:

@@ -45,5 +45,5 @@ A second brain is a folder of Markdown notes (an Obsidian vault) that an AI agen
 - The course brief cites "How I Built My Second Brain with Obsidian + Claude Code" but gives no link; replace the second source above with that article once we have the URL.
 
 ## Links
-- Related notes: [[mcp-architecture-overview]], [[agent-skills-format]], [[srs-conventions]]
+- Related notes: [[mcp-architecture-overview]], [[srs-conventions]]
 - Issues / PRs: #

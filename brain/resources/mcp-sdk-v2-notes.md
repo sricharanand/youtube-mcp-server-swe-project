@@ -92,5 +92,5 @@ Verified over a real stdio subprocess:
 
 ## Links
 
-- Related: [[mcp-architecture-overview]], [[prompt-injection-and-confirmation]], [[adr-0005-notes]], [[agent-skills-format]]
+- Related: [[mcp-architecture-overview]], [[prompt-injection-and-confirmation]], [[adr-0005-notes]]
 - Issues/PRs: Task #6 (Spike S2), #60 result envelope, #61 error results, #62 registration, #69 skills as resources, #17 walking skeleton; ADR-0005, ADR-0010

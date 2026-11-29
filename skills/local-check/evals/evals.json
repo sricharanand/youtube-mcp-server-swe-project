@@ -1,0 +1,35 @@
+{
+  "skill": "local-check",
+  "requirements": ["SK-1.1", "SK-1.2", "SK-6.3"],
+  "how_to_run": "uv run python scripts/run_local_check_evals.py",
+  "cases": [
+    {
+      "id": "LC-1",
+      "name": "happy path",
+      "args": [],
+      "env_unset": [],
+      "expected": {"overall": "PASS", "build": "PASS", "tests": "PASS", "server": "PASS", "tool": "PASS"}
+    },
+    {
+      "id": "LC-2",
+      "name": "a test fails: later steps are skipped, not run (SK-1.2)",
+      "args": ["--test-path", "skills/local-check/evals/fixtures/test_always_fails.py"],
+      "env_unset": [],
+      "expected": {"overall": "FAIL", "build": "PASS", "tests": "FAIL", "server": "SKIPPED", "tool": "SKIPPED"}
+    },
+    {
+      "id": "LC-3",
+      "name": "server won't start: tool step skipped, 0 YouTube calls (SK-1.1 AC-2)",
+      "args": ["--server-command", "python -c 'import sys; sys.exit(3)'"],
+      "env_unset": [],
+      "expected": {"overall": "FAIL", "build": "PASS", "tests": "PASS", "server": "FAIL", "tool": "SKIPPED"}
+    },
+    {
+      "id": "LC-4",
+      "name": "no API key or config: still passes, because get_quota_status needs neither",
+      "args": [],
+      "env_unset": ["YTINTEL_YOUTUBE_API_KEY", "YTINTEL_CONFIG_FILE", "YTINTEL_CLIENT_SECRET_PATH"],
+      "expected": {"overall": "PASS", "build": "PASS", "tests": "PASS", "server": "PASS", "tool": "PASS"}
+    }
+  ]
+}

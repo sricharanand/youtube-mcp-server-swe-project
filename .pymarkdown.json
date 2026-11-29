@@ -1,0 +1,42 @@
+{
+  "extensions": {
+    "front-matter": {
+      "enabled": true
+    },
+    "markdown-tables": {
+      "enabled": true
+    }
+  },
+  "plugins": {
+    "md013": {
+      "enabled": false
+    },
+    "md022": {
+      "enabled": false
+    },
+    "md025": {
+      "enabled": false
+    },
+    "md032": {
+      "enabled": false
+    },
+    "md033": {
+      "enabled": false
+    },
+    "md034": {
+      "enabled": false
+    },
+    "md036": {
+      "enabled": false
+    },
+    "md041": {
+      "enabled": false
+    },
+    "md058": {
+      "enabled": false
+    },
+    "md060": {
+      "enabled": false
+    }
+  }
+}
