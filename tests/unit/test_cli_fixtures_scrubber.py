@@ -12,7 +12,7 @@ from ytintel.adapters.youtube.fixture_provider import FixtureYouTubeProvider
 from ytintel.config import Settings
 from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.domain.models import Scope, VideoId
-from ytintel.ports.credentials import OAuthGrant
+from ytintel.ports.credentials import CredentialStore, OAuthGrant
 
 ROOT = Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -154,3 +154,67 @@ def test_recorder_refuses_to_start_over_budget(capsys) -> None:
     argv = ["similar-videos", "--video", "x", "--budget-searches", "2", "--budget-units", "50"]
     assert record_fixtures.main(argv) == 1
     assert "Over budget" in capsys.readouterr().out
+
+
+@pytest.mark.req("AUTH-2")
+def test_status_says_what_is_stored_without_revealing_it(tmp_path: Path, capsys) -> None:
+    grant = OAuthGrant("1//planted", None, None, frozenset({Scope.READONLY}))
+    assert cli.status(MemoryStore(grant, [])) == 0
+    out = capsys.readouterr().out
+    assert "read your YouTube data" in out
+    assert "create playlists" not in out  # read-only grant
+    assert "7 days" in out
+    assert "1//planted" not in out
+
+
+@pytest.mark.req("AUTH-2")
+def test_status_when_signed_out_points_at_login(capsys) -> None:
+    assert cli.status(MemoryStore(None, [])) == 0
+    assert "ytintel auth login" in capsys.readouterr().out
+
+
+@pytest.mark.req("AUTH-2")
+def test_status_reports_write_access_when_granted(capsys) -> None:
+    both = frozenset({Scope.READONLY, Scope.FORCE_SSL})
+    assert cli.status(MemoryStore(OAuthGrant("1//x", None, None, both), [])) == 0
+    assert "create playlists" in capsys.readouterr().out
+
+
+@pytest.mark.req("AUTH-2")
+@pytest.mark.parametrize(
+    ("stored", "write", "expected"),
+    [
+        (frozenset({Scope.READONLY}), False, "Already signed in"),
+        (frozenset({Scope.READONLY, Scope.FORCE_SSL}), True, "Already signed in"),
+    ],
+)
+def test_login_does_nothing_when_the_scope_is_already_held(
+    tmp_path: Path, capsys, monkeypatch, stored, write, expected
+) -> None:
+    def no_sign_in(*_a: object, **_k: object) -> object:
+        pytest.fail("login must not start a consent flow when the scope is already held")
+
+    monkeypatch.setattr(cli, "GoogleAuth", no_sign_in)
+    store = MemoryStore(OAuthGrant("1//x", None, None, stored), [])
+    assert cli.login(settings(tmp_path), store, write=write) == 0
+    assert expected in capsys.readouterr().out
+
+
+@pytest.mark.req("AUTH-2")
+def test_login_asks_for_write_access_only_when_requested(tmp_path: Path, capsys, monkeypatch):
+    asked: list[Scope] = []
+    store = MemoryStore(None, [])
+
+    class FakeAuth:
+        def __init__(self, store_: CredentialStore, _path: object) -> None:
+            self._store = store_
+
+        def credentials_for(self, scope: Scope) -> None:
+            asked.append(scope)
+            self._store.save(OAuthGrant("1//new", None, None, frozenset({scope})))
+
+    monkeypatch.setattr(cli, "GoogleAuth", FakeAuth)
+    assert cli.login(settings(tmp_path), store, write=True) == 0
+    assert asked == [Scope.FORCE_SSL]
+    out = capsys.readouterr().out
+    assert "create playlists" in out and "1//new" not in out
