@@ -1,0 +1,1262 @@
+{
+  "items": [
+    {
+      "id": "kjBOesZCoqc",
+      "snippet": {
+        "publishedAt": "2016-08-05T01:01:44Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Essence of linear algebra preview",
+        "description": "Home page: https://fixture.invalid/link\nThis introduces the \"Essence of linear algebra\" series, aimed at animating the geometric intuitions underlying many of the topics taught in a standard linear algebra course.\nError corrections: \n- At one point I mistakenly allude to calculators using the Taylor expansion of sine for its computations, when in reality most use CORDIC (or something like it).\n- Around 30 seconds in, there is a typo in how the determinant is written, which should be ad - bc\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\nThanks to these viewers for their contributions to translations\nFrench: @fixture\nHebrew: Omer Tuchfeld\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT5M9S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "fNk_zzaMoSs",
+      "snippet": {
+        "publishedAt": "2016-08-06T00:05:49Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Vectors | Chapter 1, Essence of linear algebra",
+        "description": "Beginning the linear algebra series with the basics.\nHelp fund future projects: https://fixture.invalid/link\n\nMusic: https://fixture.invalid/link\n\nThanks to Elo Marie Viennot and Ambros Gleixner from HTW Berlin (www.htw-berlin.de) for contributing German translations and dubbing.\n\nThanks also to these viewers for their contributions to the subtitles\nArabic: @fixture, Hazem\nBengali: Md Rasheduzzaman\nCzech: @fixture\nGreek: Nikolaos Tsagkas\nHebrew: Omer Tuchfeld\nItalian: mattiacolucci\nSpanish: Juan Carlos Largo\nThai: own doggoV\u25cf\u1d25\u25cfV\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT9M52S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "Rep34MitL3s",
+      "snippet": {
+        "publishedAt": "2025-08-27T18:42:00Z",
+        "channelId": "UCfixture000000000000002",
+        "title": "Summarizing How HARD Every Linear Algebra and Differential Equations Topic Is",
+        "description": "",
+        "channelTitle": "Fixture channel 2",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT1M23S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "kYB8IZa5AuE",
+      "snippet": {
+        "publishedAt": "2016-08-07T21:39:19Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Linear transformations and matrices | Chapter 3, Essence of linear algebra",
+        "description": "Quite possibly the most important idea for understanding linear algebra.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nSpanish: Juan Carlos Largo\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT10M59S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "k7RM-ot2NWY",
+      "snippet": {
+        "publishedAt": "2016-08-06T23:49:28Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Linear combinations, span, and basis vectors | Chapter 2, Essence of linear algebra",
+        "description": "The fundamental concepts of span, linear combinations, linear dependence, and bases.\nHelp fund future projects: https://fixture.invalid/link\n\nThanks to Elo Marie Viennot and Ambros Gleixner from HTW Berlin (www.htw-berlin.de) for contributing German translations and dubbing.\n\nThanks to these viewers for their contributions to translations\nArabic: @fixture, Hazem\nHebrew: Omer Tuchfeld\nSpanish: Juan Carlos Largo\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT9M59S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "HhiteGViCOk",
+      "snippet": {
+        "publishedAt": "2026-10-13T17:56:25Z",
+        "channelId": "UCfixture000000000000003",
+        "title": "Linear Algebra: The Most Useful Class Ever",
+        "description": "*\ud83d\uddfd Apply to My School of Quantitative Finance*\nhttps://fixture.invalid/link\n\n*\ud83c\udfdb\ufe0f Accredited Investors Seeking Capital Management Solutions*\nhttps://fixture.invalid/link\n\n*\ud83d\udcc8 Interactive Brokers for Algorithmic Trading*\nhttps://fixture.invalid/link\n\n*\ud83d\udc7e Join the Quant Guild Discord server here*\nhttps://fixture.invalid/link\n\n@fixture Video Title: The ULTIMATE Quant Math Class Tier List\n\n\ud83d\udd17 Watch the full video: https://fixture.invalid/link\n\n#shorts #short #finance #statistics #maths #trading #investing #stocks #finance #fyp #finance #foryoupage",
+        "channelTitle": "Fixture channel 3",
+        "categoryId": "28",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT16S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "rHLEWRxRGiM",
+      "snippet": {
+        "publishedAt": "2016-08-09T22:01:39Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Three-dimensional linear transformations | Chapter 5, Essence of linear algebra",
+        "description": "What do 3d linear transformations look like?\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT4M46S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "QL4_4GAWvPs",
+      "snippet": {
+        "publishedAt": "2025-06-20T14:00:54Z",
+        "channelId": "UCfixture000000000000004",
+        "title": "ALL of linear algebra in 7 minutes.",
+        "description": "This is your complete crash course on Linear Algebra \u2014 from vectors and matrices to eigenvalues and transformations. Whether you're a student, self-learner, or just curious about how linear algebra works, this short video gives you the core concepts in a fast, easy-to-follow way.\n\n\ud83d\udcda Topics covered:\n0:00 Vectors & Linear Combinations\n0:55 Matrices\n2:09 Row Reduction\n3:32 Independence, Basis, and Dimension\n4:19 Linear Transformation\n5:02 Determinants & Inverses\n5:54 Eigenvectors & Eigenvalues\n\nThis is a high-level overview, not a deep dive \u2014 but it's a great place to start (or review). Perfect for test prep, review, or quick understanding!\n\nThanks to gregorian calendar's \"ALL of calculus 3 in 8 minutes.\" video for inspiring this.\n\n\ud83d\udd14 Don\u2019t forget to subscribe for more math & science explainers!\n\n#math #linearalgebra #matrices #eigenvalues #vectors #LinearAlgebra #MathExplained #Vectors #Matrices #Eigenvalues #GaussianElimination #LinearTransformations #CrashCourseMath #MathTutorial #MatrixMath",
+        "channelTitle": "Fixture channel 4",
+        "tags": [
+          "linear algebra",
+          "all of linear algebra",
+          "linear algebra full course",
+          "learn linear algebra",
+          "linear algebra explained",
+          "vectors and matrices",
+          "row reduction",
+          "gaussian elimination",
+          "matrix transformations",
+          "linear algebra crash course",
+          "eigenvectors",
+          "eigenvalues",
+          "basis and dimension",
+          "linear combinations",
+          "matrix rank",
+          "determinant",
+          "inverse matrix",
+          "vector space",
+          "linear transformations",
+          "college algebra",
+          "math tutorial",
+          "math explained",
+          "math for beginners",
+          "high school math",
+          "matrix math"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT7M3S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "XkY2DOUCWMU",
+      "snippet": {
+        "publishedAt": "2016-08-08T22:20:43Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Matrix multiplication as composition | Chapter 4, Essence of linear algebra",
+        "description": "Multiplying two matrices represents applying one transformation after another.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nSpanish: Juan Carlos Largo\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT10M4S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "ggWYkes-n6E",
+      "snippet": {
+        "publishedAt": "2016-05-06T20:08:33Z",
+        "channelId": "UCfixture000000000000005",
+        "title": "The Big Picture of Linear Algebra",
+        "description": "MIT RES.18-009 Learn Differential Equations: Up Close with Gilbert Strang and Cleve Moler, Fall 2015\nView the complete course: https://fixture.invalid/link\nInstructor: Gilbert Strang\n\nA matrix produces four subspaces: column space, row space (same dimension), the space of vectors perpendicular to all rows (the nullspace), and the space of vectors perpendicular to all columns.\n\nLicense: Creative Commons BY-NC-SA\nMore information at https://fixture.invalid/link\nMore courses at https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 5",
+        "tags": [
+          "column space",
+          "linear algebra",
+          "res-18-009-learn-differential-equations-up-close-with-gilbert-strang-and-cleve-moler-fall-2015",
+          "row spaces",
+          "subspace",
+          "vector space",
+          "vector subspace"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT15M57S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "iv3cQh-fzyg",
+      "snippet": {
+        "publishedAt": "2020-11-12T22:40:17Z",
+        "channelId": "UCfixture000000000000006",
+        "title": "[Hindi dub] Essence of linear algebra \u0939\u093f\u0902\u0926\u0940",
+        "description": "\u0939\u094b\u092e \u092a\u0947\u091c: https://fixture.invalid/link\n\u0938\u094d\u091f\u0948\u0923\u094d\u0921\u0930\u094d\u0921 \u0932\u0940\u0928\u093f\u092f\u0930 \u0905\u0932\u091c\u0947\u092c\u094d\u0930\u093e \u0915\u094b\u0930\u094d\u0938 \u0915\u0947 \u091f\u0949\u092a\u093f\u0915\u094d\u0938 \u092e\u0947\u0902 \u091c\u094b \u0905\u0902\u0921\u0930\u0932\u093e\u0907\u0902\u0917 intuitions \u0939\u094b\u0924\u0940 \u0939\u0948\u0902, \u0907\u0938\n'\u090f\u0938\u0947\u0902\u0938 \u0911\u092b \u0932\u0940\u0928\u093f\u092f\u0930 \u0905\u0932\u091c\u0947\u092c\u094d\u0930\u093e' \u0938\u0940\u0930\u0940\u095b \u092e\u0947\u0902 \u0909\u0928 \u0938\u092c intuitions \u0915\u094b \u090f\u0928\u093f\u092e\u0947\u091f \u0915\u0930\u0928\u093e \u0938\u093f\u0916\u093e\u092f\u093e \u091c\u093e\u090f\u0917\u093e |\n\nError corrections: \n- At one point I mistakenly allude to calculators using the Taylor expansion of sine for its computations, when in reality most use CORDIC (or something like it).\n- Around 30 seconds in, there is a typo in how the determinant is written, which should be ad - bc\n\n\u092a\u0942\u0930\u0940 \u0938\u0940\u0930\u0940\u095b: https://fixture.invalid/link\n\n\u092d\u0935\u093f\u0937\u094d\u092f \u092e\u0947\u0902 \u0910\u0938\u0940 \u0938\u0940\u0930\u0940\u095b \u0915\u094b \u092b\u0902\u0921\u093f\u0902\u0917 \u092e\u093f\u0932\u0940 \u0939\u0948 \u090f\u0915 \u0915\u092e\u094d\u092f\u0941\u0928\u093f\u091f\u0940 \u0938\u0947, Patreon \u0915\u0947 \u095b\u0930\u093f\u092f\u0947, \u091c\u0939\u093e\u0902 \u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0928\u0947 \u0935\u093e\u0932\u0947 \u0932\u094b\u0917 \u091c\u0932\u094d\u0926\u0940 \u0926\u0947\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u092f\u0947 \u0938\u0940\u0930\u0940\u095b \u091c\u092c \u092f\u0947 \u092c\u0928 \u0930\u0939\u0940 \u0939\u094b\u0924\u0940 \u0939\u0948 |\nhttps://fixture.invalid/link\n\n\u0938\u0902\u0917\u0940\u0924: https://fixture.invalid/link\n\n----------\n\n3blue1brown  \u090f\u0915 \u092e\u0948\u0925 \u0915\u0940 \u090f\u0928\u0940\u092e\u0947\u0936\u0928 \u0935\u093e\u0932\u093e \u091a\u0948\u0928\u0932 \u0939\u0948 | \u0914\u0930 \u0906\u092a\u0915\u094b \u092a\u0924\u093e \u0939\u0948 \u092f\u0942\u091f\u094d\u092f\u0942\u092c \u092a\u0947 \u0915\u0948\u0938\u0947 \u0939\u094b\u0924\u093e \u0939\u0948, \u0905\u0917\u0930 \u0906\u092a \u0905\u092a\u0921\u0947\u091f\u0947\u0921 \u0930\u0939\u0928\u093e \u091a\u093e\u0939\u094b \u0928\u090f \u0935\u0940\u0921\u093f\u092f\u094b\u095b \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902, \u0924\u094b \u0938\u092c\u094d\u0938\u0915\u094d\u0930\u093e\u0907\u092c \u0915\u0930\u094b, \u092c\u0947\u0932 \u0906\u0907\u0915\u0949\u0928 \u092a\u0947 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u093e \u0924\u093e\u0915\u093f \u0906\u092a\u0915\u0947 \u092a\u093e\u0938 \u0928\u094b\u091f\u093f\u092b\u093f\u0915\u0947\u0936\u0928\u094d\u0938 \u0906 \u091c\u093e\u090f\u0902 (\u0905\u0917\u0930 \u0906\u092a \u091a\u093e\u0939\u0947\u0902) |\n\n\u0905\u0917\u0930 \u0906\u092a \u0928\u090f \u0939\u094b \u0907\u0938 \u091a\u0948\u0928\u0932 \u092a\u0947 \u0914\u0930 \u095b\u094d\u092f\u093e\u0926\u093e \u0926\u0947\u0916\u0928\u093e \u091a\u093e\u0939\u094b, \u0924\u094b \u0936\u0941\u0930\u0941\u0935\u093e\u0924 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0905\u091a\u094d\u091b\u0940 \u091a\u0940\u095b \u0939\u0948 \u092f\u0947 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f : https://fixture.invalid/link\n\n\u0915\u0908 \u0938\u094b\u0936\u093f\u092f\u0932 \u092e\u0940\u0921\u093f\u092f\u093e \u0935\u093e\u0932\u0940 \u091a\u0940\u095b\u0947\u0902 :\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 6",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "hi",
+        "defaultAudioLanguage": "hi"
+      },
+      "contentDetails": {
+        "duration": "PT6M39S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "PFDu9oVAE-g",
+      "snippet": {
+        "publishedAt": "2016-09-15T18:22:14Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra",
+        "description": "A visual understanding of eigenvectors, eigenvalues, and the usefulness of an eigenbasis.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nA solution to the puzzle at the end:\nhttps://fixture.invalid/link\n\nTypo: At 12:27, \"more that a line full\" should be \"more than a line full\".\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT17M16S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "Ip3X9LOh2dk",
+      "snippet": {
+        "publishedAt": "2016-08-10T22:31:18Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "The determinant | Chapter 6, Essence of linear algebra",
+        "description": "The determinant measures how much volumes change during a transformation.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT10M3S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "KQ_HqtEQF1w",
+      "snippet": {
+        "publishedAt": "2023-04-12T17:05:09Z",
+        "channelId": "UCfixture000000000000007",
+        "title": "Proof Based Linear Algebra Book",
+        "description": "Proof Based Linear Algebra Book\n\nHere it is: https://fixture.invalid/link\nUseful Math Supplies https://fixture.invalid/link\nMy Recording Gear https://fixture.invalid/link\n(these are my affiliate links)\n\n***********Math, Physics, and Computer Science Books***********\nEpic Math Book List https://fixture.invalid/link\nPre-algebra, Algebra, and Geometry https://fixture.invalid/link\nCollege Algebra, Precalculus, and Trigonometry https://fixture.invalid/link\nProbability and Statistics https://fixture.invalid/link\nDiscrete Mathematics https://fixture.invalid/link\nProof Writing https://fixture.invalid/link\nCalculus https://fixture.invalid/link\nDifferential Equations Books https://fixture.invalid/link\nPartial Differential Equations Books https://fixture.invalid/link\nLinear Algebra https://fixture.invalid/link\nAbstract Algebra Books https://fixture.invalid/link\nReal Analysis/Advanced Calculus https://fixture.invalid/link\nComplex Analysis https://fixture.invalid/link\nNumber Theory https://fixture.invalid/link\nGraph Theory https://fixture.invalid/link\nTopology https://fixture.invalid/link\nGraduate Level Books https://fixture.invalid/link\nComputer Science https://fixture.invalid/link\nPhysics https://fixture.invalid/link\nThese are my affiliate links. As an Amazon Associate I earn from qualifying purchases.\n\n\nIf you enjoyed this video please consider liking, sharing, and subscribing.\n\nUdemy Courses Via My Website: https://fixture.invalid/link \n\nFree Homework Help : https://fixture.invalid/link\n\nMy FaceBook Page: https://fixture.invalid/link\n\nMy Instagram: https://fixture.invalid/link\n\nMy TikTok: https://fixture.invalid/link\n\n\nThere are several ways that you can help support my channel:)\n\nConsider becoming a member of the channel: https://fixture.invalid/link\nMy GoFundMe Page: https://fixture.invalid/link\nMy Patreon Page: https://fixture.invalid/link\nDonate via PayPal: https://fixture.invalid/link\n\n************Udemy Courses(Please Use These Links If You Sign Up!)*************\nAbstract Algebra Course\nhttps://fixture.invalid/link\n\nAdvanced Calculus Course\nhttps://fixture.invalid/link\n\nCalculus 1 Course\nhttps://fixture.invalid/link\n\nCalculus 2 Course\nhttps://fixture.invalid/link\n\nCalculus 3 Course\nhttps://fixture.invalid/link\n\nCalculus 1 Lectures with Assignments and a Final Exam\nhttps://fixture.invalid/link\n\nCalculus Integration Insanity\nhttps://fixture.invalid/link\n\nDifferential Equations Course\nhttps://fixture.invalid/link\n\nDifferential Equations Lectures Course (Includes Assignments + Final Exam)\nhttps://fixture.invalid/link\n\nCollege Algebra Course\nhttps://fixture.invalid/link\n\nHow to Write Proofs with Sets Course\nhttps://fixture.invalid/link\n\nHow to Write Proofs with Functions Course\nhttps://fixture.invalid/link\n\nTrigonometry 1 Course\nhttps://fixture.invalid/link\n\nTrigonometry 2 Course\nhttps://fixture.invalid/link\n\nStatistics with StatCrunch Course\nhttps://fixture.invalid/link\n\nMath Graduate Programs, Applying, Advice, Motivation\nhttps://fixture.invalid/link\n\nDaily Devotionals for Motivation with The Math Sorcerer\nhttps://fixture.invalid/link\n\nThank you:)",
+        "channelTitle": "Fixture channel 7",
+        "tags": [
+          "linear algebra",
+          "friedberg"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT24S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "uQhTuRlWMxw",
+      "snippet": {
+        "publishedAt": "2016-08-15T22:00:22Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Inverse matrices, column space and null space | Chapter 7, Essence of linear algebra",
+        "description": "How to think about linear systems of equations geometrically.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT12M9S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "osEADxaIKIc",
+      "snippet": {
+        "publishedAt": "2019-11-27T01:20:00Z",
+        "channelId": "UCfixture000000000000008",
+        "title": "Gilbert Strang: Linear Algebra vs Calculus",
+        "description": "Full episode with Gilbert Strang (Nov 2019): https://fixture.invalid/link\nNew clips channel (Lex Clips): https://fixture.invalid/link\nOnce it reaches 20,000 subscribers, I'll start posting the clips there instead. \n(more links below)\n\nFor now, new full episodes are released once or twice a week and 1-2 new clips or a new non-podcast video is released on all other days.\n\nClip from full episode: https://fixture.invalid/link If you enjoy these clips, subscribe to the new clips channel (Lex Clips): https://fixture.invalid/link Once it reaches 20,000 subscribers, I'll start posting the clips there instead. For now, new full episodes are released once or twice a week and 1-2 new clips or a new non-podcast video is released on all other days.\n(more links below)\n\nPodcast full episodes playlist:\nhttps://fixture.invalid/link\n\nPodcasts clips playlist:\nhttps://fixture.invalid/link\n\nPodcast website:\nhttps://fixture.invalid/link\n\nPodcast on Apple Podcasts (iTunes):\nhttps://fixture.invalid/link\n\nPodcast on Spotify:\nhttps://fixture.invalid/link\n\nPodcast RSS:\nhttps://fixture.invalid/link\n\nGilbert Strang is a professor of mathematics at MIT and perhaps one of the most famous and impactful teachers of math in the world. His MIT OpenCourseWare lectures on linear algebra have been viewed millions of times.\n\nSubscribe to this YouTube channel or connect on:\n- Twitter: https://fixture.invalid/link\n- LinkedIn: https://fixture.invalid/link\n- Facebook: https://fixture.invalid/link\n- Instagram: https://fixture.invalid/link\n- Medium: https://fixture.invalid/link\n- Support on Patreon: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 8",
+        "tags": [
+          "calculus",
+          "linear algebra",
+          "mit ocw",
+          "mit",
+          "mit opencourseware",
+          "introduction to linear algebra",
+          "gilbert strang",
+          "artificial intelligence",
+          "ai",
+          "ai podcast",
+          "artificial intelligence podcast",
+          "lex clips",
+          "lex fridman",
+          "lex podcast",
+          "lex mit",
+          "lex ai",
+          "mit ai",
+          "ai podcast clips",
+          "ai clips"
+        ],
+        "categoryId": "28",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT2M14S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "P2LTAUO1TdA",
+      "snippet": {
+        "publishedAt": "2016-09-11T17:56:20Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Change of basis | Chapter 13, Essence of linear algebra",
+        "description": "How do you translate back and forth between coordinate systems that use different basis vectors?\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nVietnamese: @fixture",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT12M51S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "LyGKycYT2v0",
+      "snippet": {
+        "publishedAt": "2016-08-24T19:20:58Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Dot products and duality | Chapter 9, Essence of linear algebra",
+        "description": "Why the formula for dot products matches their geometric intuition.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nDot products are a nice geometric tool for understanding projection.  But now that we know about linear transformations, we can get a deeper feel for what's going on with the dot product, and the connection between its numerical computation and its geometric interpretation.\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT14M12S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "5d1WM0o95Dg",
+      "snippet": {
+        "publishedAt": "2026-09-16T19:37:17Z",
+        "channelId": "UCfixture000000000000009",
+        "title": "Why Is Linear Algebra So Weird?",
+        "description": "Why Is Linear Algebra So Weird?",
+        "channelTitle": "Fixture channel 9",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT1M37S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "eu6i7WJeinw",
+      "snippet": {
+        "publishedAt": "2016-09-01T03:54:15Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Cross products | Chapter 10, Essence of linear algebra",
+        "description": "This covers the main geometric intuition behind the 2d and 3d cross products.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\n*Note, in all the computations here, I list the coordinates of the vectors as columns of a matrix, but many textbooks put them in the rows of a matrix instead.  It makes no difference for the result, since the determinant is unchanged after a transpose, but given how I've framed most of this series I think it is more intuitive to go with a column-centric approach.\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT8M54S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "mASbibLvEGg",
+      "snippet": {
+        "publishedAt": "2026-11-18T19:05:38Z",
+        "channelId": "UCfixture000000000000010",
+        "title": "the BASICS of linear algebra on GTA6 #mathematics #maths",
+        "description": "",
+        "channelTitle": "Fixture channel 10",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT1M25S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "FB11EeUc4O0",
+      "snippet": {
+        "publishedAt": "2023-01-13T01:55:37Z",
+        "channelId": "UCfixture000000000000007",
+        "title": "This Will Help You With Linear Algebra",
+        "description": "In this video I will briefly show you one of my math books. This book is great for people who want to learn linear algebra. It is called Elementary Linear Algebra and it was written by Howard Anton.\n\nHere it is: https://fixture.invalid/link\nUseful Math Supplies https://fixture.invalid/link\nMy Recording Gear https://fixture.invalid/link\n(these are my affiliate links)\n\n***********Math, Physics, and Computer Science Books***********\nEpic Math Book List https://fixture.invalid/link\nPre-algebra, Algebra, and Geometry https://fixture.invalid/link\nCollege Algebra, Precalculus, and Trigonometry https://fixture.invalid/link\nProbability and Statistics https://fixture.invalid/link\nDiscrete Mathematics https://fixture.invalid/link\nProof Writing https://fixture.invalid/link\nCalculus https://fixture.invalid/link\nDifferential Equations Books https://fixture.invalid/link\nPartial Differential Equations Books https://fixture.invalid/link\nLinear Algebra https://fixture.invalid/link\nAbstract Algebra Books https://fixture.invalid/link\nReal Analysis/Advanced Calculus https://fixture.invalid/link\nComplex Analysis https://fixture.invalid/link\nNumber Theory https://fixture.invalid/link\nGraph Theory https://fixture.invalid/link\nTopology https://fixture.invalid/link\nGraduate Level Books https://fixture.invalid/link\nComputer Science https://fixture.invalid/link\nPhysics https://fixture.invalid/link\nThese are my affiliate links. As an Amazon Associate I earn from qualifying purchases.\n\n\nIf you enjoyed this video please consider liking, sharing, and subscribing.\n\nUdemy Courses Via My Website: https://fixture.invalid/link \n\nFree Homework Help : https://fixture.invalid/link\n\nMy FaceBook Page: https://fixture.invalid/link\n\n\nThere are several ways that you can help support my channel:)\n\nConsider becoming a member of the channel: https://fixture.invalid/link\nMy GoFundMe Page: https://fixture.invalid/link\nMy Patreon Page: https://fixture.invalid/link\nDonate via PayPal: https://fixture.invalid/link\n\n************Udemy Courses(Please Use These Links If You Sign Up!)*************\nAbstract Algebra Course\nhttps://fixture.invalid/link\n\nAdvanced Calculus Course\nhttps://fixture.invalid/link\n\nCalculus 1 Course\nhttps://fixture.invalid/link\n\nCalculus 2 Course\nhttps://fixture.invalid/link\n\nCalculus 3 Course\nhttps://fixture.invalid/link\n\nCalculus 1 Lectures with Assignments and a Final Exam\nhttps://fixture.invalid/link\n\nCalculus Integration Insanity\nhttps://fixture.invalid/link\n\nDifferential Equations Course\nhttps://fixture.invalid/link\n\nDifferential Equations Lectures Course (Includes Assignments + Final Exam)\nhttps://fixture.invalid/link\n\nCollege Algebra Course\nhttps://fixture.invalid/link\n\nHow to Write Proofs with Sets Course\nhttps://fixture.invalid/link\n\nHow to Write Proofs with Functions Course\nhttps://fixture.invalid/link\n\nTrigonometry 1 Course\nhttps://fixture.invalid/link\n\nTrigonometry 2 Course\nhttps://fixture.invalid/link\n\nStatistics with StatCrunch Course\nhttps://fixture.invalid/link\n\nMath Graduate Programs, Applying, Advice, Motivation\nhttps://fixture.invalid/link\n\nDaily Devotionals for Motivation with The Math Sorcerer\nhttps://fixture.invalid/link\n\nThank you:)",
+        "channelTitle": "Fixture channel 7",
+        "tags": [
+          "linear algebra",
+          "math book"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT52S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "7UJ4CFRGd-U",
+      "snippet": {
+        "publishedAt": "2019-08-19T11:25:37Z",
+        "channelId": "UCfixture000000000000005",
+        "title": "An Interview with Gilbert Strang on Teaching Linear Algebra",
+        "description": "MIT 18.06SC Linear Algebra, Fall 2011\nInstructor: Gilbert Strang, Sarah Hansen\nView the complete course: https://fixture.invalid/link\nYouTube Playlist: https://fixture.invalid/link\n\nIn this video, Professor Gilbert Strang shares how he infuses linear algebra with a sense of humanity as a way to engage students in learning mathematics.\n\nLicense: Creative Commons BY-NC-SA\nMore information at https://fixture.invalid/link\nMore courses at https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 5",
+        "tags": [
+          "18-06-linear-algebra-spring-2010",
+          "18-06sc-linear-algebra-fall-2011"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT7M34S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "v8VSDg_WQlA",
+      "snippet": {
+        "publishedAt": "2016-08-16T21:59:23Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Nonsquare matrices as transformations between dimensions | Chapter 8, Essence of linear algebra",
+        "description": "A brief footnote on the geometric interpretation of non-square matrices.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT4M27S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "5oZ84mlt7tM",
+      "snippet": {
+        "publishedAt": "2025-10-14T08:01:15Z",
+        "channelId": "UCfixture000000000000011",
+        "title": "Give Me 30 min, I will make Linear Algebra Click Forever",
+        "description": "*Don't like the Sound Effect?:* https://fixture.invalid/link\r\n*Text:* https://fixture.invalid/link\r\n\r\n0:00:00 - Introduction\r\n0:01:19 - Vectors & The Dot Product\r\n0:06:50 - Linear Systems Ax=b & Gaussian Elimination\r\n0:12:30 - Vector Spaces, Span, & Basis\r\n0:18:15 - Linear Transformations\r\n0:23:24 - Determinants\r\n0:28:57 - Conclusion\r\n\r\n*Social media:*\r\nX: https://fixture.invalid/link\r\nLinkedIn: https://fixture.invalid/link\r\nGithub: https://fixture.invalid/link\r\nDiscord: https://fixture.invalid/link\r\nMedium: https://fixture.invalid/link\r\nSubstack: https://fixture.invalid/link\r\n\r\n*About Me:*\r\n\ud83d\udc4b I'm Zach, an AI researcher at Microsoft Research AI Frontiers. I currently work on LLM Agents & Systems. This is my personal channel, where I share tutorials on building LLM systems. My hope is that these tutorials become training data for future LLM agents, so they can design better systems for humanity long after I die. Previous: PhD @ Columbia University, Microsoft Gray Systems Lab, Databricks, Google PhD Fellowship.",
+        "channelTitle": "Fixture channel 11",
+        "categoryId": "28",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT29M57S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "Wc3KK4KoF68",
+      "snippet": {
+        "publishedAt": "2025-07-04T11:38:12Z",
+        "channelId": "UCfixture000000000000012",
+        "title": "Linear algebra backbone of machine learning || Mathifytutorial || Mathify  #maths #basicproblems",
+        "description": "Linear algebra backbone of machine learning || Mathifytutorial || Mathify  #maths #basicproblems",
+        "channelTitle": "Fixture channel 12",
+        "tags": [
+          "Geometry",
+          "Compass",
+          "Slope",
+          "Polygon",
+          "Circles",
+          "Ellipse",
+          "PythagoreanTheorem",
+          "DataScience",
+          "BigData",
+          "ArtificialIntelligence",
+          "MathConcepts",
+          "Matrices",
+          "StandardDeviation",
+          "PrimeNumbers",
+          "Mathifytutorial",
+          "Mathify",
+          "Algebra basics",
+          "Solving algebraic equations",
+          "Quadratic equations",
+          "Factoring polynomials",
+          "Linear equations",
+          "Algebra word problems",
+          "Systems of equations",
+          "Simplifying algebraic expressions",
+          "Graphing linear equations",
+          "Khan Academy",
+          "3Blue1Brown",
+          "Numberphile",
+          "PatrickJMT",
+          "blackpenredpen",
+          "Math Antics",
+          "Eddie Woo"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en-US",
+        "defaultAudioLanguage": "zxx"
+      },
+      "contentDetails": {
+        "duration": "PT41S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "-1Znu3emVIs",
+      "snippet": {
+        "publishedAt": "2026-05-17T12:30:00Z",
+        "channelId": "UCfixture000000000000013",
+        "title": "Everything About Linear Algebra in 10 minutes",
+        "description": "Your support makes all the difference! By joining my Patreon, you\u2019ll help sustain and grow the content you love\n\nwww.patreon.com/BrainStation\n\nNaive Bayes:\nhttps://fixture.invalid/link\n\nKMeans:\nhttps://fixture.invalid/link\n\nLinear Algebra | Matrices | Matrix Multiplication | Determinants | AI/ML complete roadmap in 2026 | Neural Networks | Decision Tree | Random Forest | SVM | Regression | Classification | BASIC Math Calculus \u2013 AREA of a Triangle - Understand Simple Calculus with just Basic Math! Calculus | Integration | Double Integral | Derivative | You should learn this trick | Slope | Tangent | AI | Artificial Intelligence | Machine Learning | Linear Algebra | Python | Numpy | Tensorflow | Pytorch | Statistics | Probability | Bayes Theorem | Markov Chain | Find Square root of a Number | Math Olympiad | Harvard University Entrance Exam | Hard Geometry Exam Question | Only 1% of Students Got this Math Question Correct | Math Tricks\n\nIf you're reading this, drop a comment using the word \"I will take AI's Job\". Have an amazing day, you all are awesome!",
+        "channelTitle": "Fixture channel 13",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT10M12S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "jBsC34PxzoM",
+      "snippet": {
+        "publishedAt": "2019-03-17T04:35:22Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Cramer's rule, explained geometrically | Chapter 12, Essence of linear algebra",
+        "description": "This rule seems random to many students, but it has a beautiful reason for being true.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\n\n----\n\nIf you want to contribute translated subtitles or to help review those that have already been made by others and need approval, you can click the gear icon in the video and go to subtitles/cc, then \"add subtitles/cc\".  I really appreciate those who do this, as it helps make the lessons accessible to more people.\n\nMusic by Vincent Rubinetti.\nDownload the music on Bandcamp:\nhttps://fixture.invalid/link\n\nStream the music on Spotify:\nhttps://fixture.invalid/link\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted on new videos, subscribe: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nReddit: https://fixture.invalid/link\nInstagram: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT12M12S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "rjVY7HXN6qA",
+      "snippet": {
+        "publishedAt": "2024-05-22T17:56:07Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "In the vector space of all advice...",
+        "description": "A link to the full video is on the screen, or here for reference: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "tags": [
+          "Mathematics",
+          "three blue one brown",
+          "3 blue 1 brown",
+          "3b1b",
+          "3brown1blue",
+          "3 brown 1 blue",
+          "three brown one blue"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT57S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "TgKwz5Ikpc8",
+      "snippet": {
+        "publishedAt": "2016-09-24T19:29:09Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Abstract vector spaces | Chapter 16, Essence of linear algebra",
+        "description": "This is really the reason linear algebra is so powerful.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nRussian: e-p-h\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT16M46S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "BaM7OCEm3G0",
+      "snippet": {
+        "publishedAt": "2016-09-01T03:54:15Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Cross products in the light of linear transformations | Chapter 11, Essence of linear algebra",
+        "description": "Why the formula for cross products matches the geometric intuition.\nHelp fund future projects: https://fixture.invalid/link\nAn equally valuable form of support is to simply share some of the videos.\nHome page: https://fixture.invalid/link\n\nFor anyone who wants to understand the cross-product more deeply, this video shows how it relates to a certain linear transformation via duality.  This perspective gives a very elegant explanation of why the traditional computation of a dot product corresponds to its geometric interpretation.\n\nMinor error at 1:44, the third line of the matrix should read \"v1 * w2 - w1 * v2\"\n\n*Note, in all the computations here, I list the coordinates of the vectors as columns of a matrix, but many textbooks put them in the rows of a matrix instead.  It makes no difference for the result since the determinant is unchanged after a transpose, but given how I've framed most of this series I think it is more intuitive to go with a column-centric approach.\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\n\nThanks to these viewers for their contributions to translations\nHebrew: Omer Tuchfeld\nVietnamese: @fixture\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT13M10S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "owjMz24RT3g",
+      "snippet": {
+        "publishedAt": "2026-11-23T14:14:46Z",
+        "channelId": "UCfixture000000000000014",
+        "title": "Finally Understand Vectors! | Essence of Linear Algebra",
+        "description": "Finally Understand Vectors! | Essence of Linear Algebra\n\nWhat are vectors, and why are they so important in mathematics? In this first chapter of Essence of Linear Algebra, we'll explore the fundamental concept of vectors and build an intuitive understanding of one of the most important foundations of linear algebra.\n\nWhether you're a beginner, a university student, or simply interested in understanding mathematics more deeply, this lesson will help you see vectors from a new perspective.\n\nIn this lesson, you'll discover:\n\n- What vectors are and how they work\n- The geometric meaning of vectors\n- Vectors as quantities with magnitude and direction\n- How to visualize vectors in 2D and 3D space\n- Why vectors are essential to understanding linear algebra\n- The mathematical intuition behind vector representation\n\nWhy Learn Linear Algebra?\n\nLinear algebra is one of the most important branches of mathematics, with applications in physics, engineering, computer science, machine learning, artificial intelligence, computer graphics, and data science.\n\nUnderstanding vectors is the first step toward mastering more advanced mathematical concepts.\n\nStart Your Linear Algebra Journey!\n\nIf you want to understand mathematics beyond memorizing formulas, this series will help you build a stronger mathematical intuition, one concept at a time.\n\nIf you find this lesson helpful, give the video a like and subscribe for more educational content.\n\n\ud83d\udcac What do you find most challenging about understanding vectors? Share your thoughts in the comments!\n\n#LinearAlgebra #Vectors #EssenceOfLinearAlgebra #MathForBeginners #Mathematics",
+        "channelTitle": "Fixture channel 14",
+        "tags": [
+          "vectors",
+          "what are vectors",
+          "vectors explained",
+          "essence of linear algebra",
+          "linear algebra for beginners",
+          "introduction to linear algebra",
+          "vector mathematics",
+          "vector geometry",
+          "understanding vectors",
+          "math for beginners",
+          "mathematics",
+          "linear algebra course",
+          "vector basics",
+          "vectors in 2d and 3d",
+          "learn linear algebra",
+          "mathematical intuition"
+        ],
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT8M48S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "FcIWLiDhZ14",
+      "snippet": {
+        "publishedAt": "2026-01-04T06:05:04Z",
+        "channelId": "UCfixture000000000000015",
+        "title": "Essence of Linear Algebra: Understanding Vectors",
+        "description": "Vectors are the fundamental building blocks of linear algebra.\n\nIn this video, we explore vectors from three perspectives:\n- The physicist\u2019s view: arrows in space\n- The computer scientist\u2019s view: ordered lists of numbers\n- The mathematician\u2019s view: abstract objects\n\nWe explain how vectors connect geometric intuition with numerical representation using coordinate systems. You\u2019ll also learn the core operations that define vector behavior:\n- Vector addition\n- Scalar multiplication\n\nThis chapter lays the foundation for understanding linear algebra concepts used in machine learning, graphics, physics, and data science.\n\n#LinearAlgebra\n#Vectors\n#MathExplained\n#MachineLearningMath\n#Education",
+        "channelTitle": "Fixture channel 15",
+        "tags": [
+          "all of linear algebra",
+          "all of linear algebra explained in 10 minutes",
+          "linear algebra",
+          "getting started with linear algebra",
+          "linear algebra full course",
+          "linear algebra crash course",
+          "linear algebra for machine learning",
+          "linear algebra explained",
+          "image linear algebra",
+          "learn linear algebra",
+          "linear algebra explained in 10 minutes",
+          "linear algebra basics",
+          "vector algebra",
+          "properties of vectors",
+          "scalar product of two vectors class 11",
+          "linear independence"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en-US",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT6M41S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "VyWM21ft0KE",
+      "snippet": {
+        "publishedAt": "2026-05-23T14:30:36Z",
+        "channelId": "UCfixture000000000000016",
+        "title": "The Language of Linear Algebra I Wish I Had Learned First",
+        "description": "Free Sample PDF:\nhttps://fixture.invalid/link\n\nFull PDF if you are serious about learning Linear Algebra:\nhttps://fixture.invalid/link\n\nBecome a member to support us:\nhttps://fixture.invalid/link\n\nVisit our site to sign up with your email:\nhttps://fixture.invalid/link\n\nCheck out this course on Linear Algebra:\nhttps://fixture.invalid/link",
+        "channelTitle": "Fixture channel 16",
+        "tags": [
+          "physics",
+          "mathematics",
+          "maths",
+          "math",
+          "3blue1brown",
+          "linear algebra",
+          "course on linear algebra",
+          "linear algebra intuitively",
+          "vectors",
+          "vector space",
+          "what is a span in linear algebra"
+        ],
+        "categoryId": "28",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT13M27S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "KgSpRiH0MhY",
+      "snippet": {
+        "publishedAt": "2026-10-26T19:40:26Z",
+        "channelId": "UCfixture000000000000017",
+        "title": "The Only Linear Algebra Video You Need to Watch \ud83e\udde0 #math #shorts #education",
+        "description": "Calc III or Linear Algebra: which one was harder? \ud83d\udc47\n\nA matrix is a way to move space.\n\u2192 Where two arrows land = the matrix\n\u2192 How much area grows = the determinant\n\u2192 Arrows that don't turn = eigenvectors\n\nSave this for your final \ud83d\udccc\n\nLearn math visually: https://fixture.invalid/link\n\nlinear algebra explained, matrix transformation, determinant, eigenvectors, eigenvalues, linear algebra final\n\n#linearalgebra #math #calculus #engineering #stem",
+        "channelTitle": "Fixture channel 17",
+        "tags": [
+          "math"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT58S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "8yYR4sc5Sy8",
+      "snippet": {
+        "publishedAt": "2026-04-16T16:59:45Z",
+        "channelId": "UCfixture000000000000018",
+        "title": "Calculus vs Linear Algebra Epic Battle.",
+        "description": "An awesome battle between calculus and Linear algebra ... who wins?\n\n#calculus #linearalgebra",
+        "channelTitle": "Fixture channel 18",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT54S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "aQDDlS2cj0c",
+      "snippet": {
+        "publishedAt": "2025-07-20T19:50:29Z",
+        "channelId": "UCfixture000000000000019",
+        "title": "There is algebra, linear algebra, and abstract algebra. These are not the same. #algebra #math",
+        "description": "",
+        "channelTitle": "Fixture channel 19",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT7S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "UIvhBCp8qT0",
+      "snippet": {
+        "publishedAt": "2020-11-12T22:43:33Z",
+        "channelId": "UCfixture000000000000006",
+        "title": "[Hindi dub] Vectors, what even are they? Essence of linear algebra, chapter 1 \u0939\u093f\u0902\u0926\u0940",
+        "description": "\u0939\u094b\u092e \u092a\u0947\u091c: https://fixture.invalid/link\n\u0932\u0940\u0928\u093f\u092f\u0930 \u0905\u0932\u091c\u0947\u092c\u094d\u0930\u093e \u092a\u0947 \u091a\u0948\u092a\u094d\u091f\u0930\u094d\u0938 \u0936\u0941\u0930\u0942 \u0915\u0930 \u0930\u0939\u093e \u0939\u0942\u0901, \u092e\u0948\u0902 \u091a\u093e\u0939\u0924\u093e \u0939\u0942\u0901 \u0939\u092e\u093e\u0930\u0940 \u0938\u092e\u091d \u090f\u0915 \u091c\u0948\u0938\u0940 \u0939\u094b \u0907\u0938\u0915\u094b \u0932\u0947 \u0915\u0947 \u0915\u093f \u0935\u0947\u0915\u094d\u091f\u0930\u094d\u0938 \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902 \u0938\u094b\u091a\u0928\u093e \u0915\u0948\u0938\u0947 \u0939\u0948 |\n\nTypo correction: At 9:05, the screen shows\n[x1, y1] + [x2, y2] = [x1+y1, x2+y2]. \nOf course, this should actually be \n[x1, y1] + [x2, y2] = [x1+x2, y1+y2].\n\n\u092a\u0942\u0930\u0940 \u0938\u0940\u0930\u0940\u095b: https://fixture.invalid/link\n\n\u092d\u0935\u093f\u0937\u094d\u092f \u092e\u0947\u0902 \u0910\u0938\u0940 \u0938\u0940\u0930\u0940\u095b \u0915\u094b \u092b\u0902\u0921\u093f\u0902\u0917 \u092e\u093f\u0932\u0940 \u0939\u0948 \u090f\u0915 \u0915\u092e\u094d\u092f\u0941\u0928\u093f\u091f\u0940 \u0938\u0947, Patreon \u0915\u0947 \u095b\u0930\u093f\u092f\u0947, \u091c\u0939\u093e\u0902 \u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0928\u0947 \u0935\u093e\u0932\u0947 \u0932\u094b\u0917 \u091c\u0932\u094d\u0926\u0940 \u0926\u0947\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u092f\u0947 \u0938\u0940\u0930\u0940\u095b \u091c\u092c \u092f\u0947 \u092c\u0928 \u0930\u0939\u0940 \u0939\u094b\u0924\u0940 \u0939\u0948 |\nhttps://fixture.invalid/link\n\n\u0938\u0902\u0917\u0940\u0924: https://fixture.invalid/link\n\n----------\n\n3blue1brown  \u090f\u0915 \u092e\u0948\u0925 \u0915\u0940 \u090f\u0928\u0940\u092e\u0947\u0936\u0928 \u0935\u093e\u0932\u093e \u091a\u0948\u0928\u0932 \u0939\u0948 | \u0914\u0930 \u0906\u092a\u0915\u094b \u092a\u0924\u093e \u0939\u0948 \u092f\u0942\u091f\u094d\u092f\u0942\u092c \u092a\u0947 \u0915\u0948\u0938\u0947 \u0939\u094b\u0924\u093e \u0939\u0948, \u0905\u0917\u0930 \u0906\u092a \u0905\u092a\u0921\u0947\u091f\u0947\u0921 \u0930\u0939\u0928\u093e \u091a\u093e\u0939\u094b \u0928\u090f \u0935\u0940\u0921\u093f\u092f\u094b\u095b \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902, \u0924\u094b \u0938\u092c\u094d\u0938\u0915\u094d\u0930\u093e\u0907\u092c \u0915\u0930\u094b, \u092c\u0947\u0932 \u0906\u0907\u0915\u0949\u0928 \u092a\u0947 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u093e \u0924\u093e\u0915\u093f \u0906\u092a\u0915\u0947 \u092a\u093e\u0938 \u0928\u094b\u091f\u093f\u092b\u093f\u0915\u0947\u0936\u0928\u094d\u0938 \u0906 \u091c\u093e\u090f\u0902 (\u0905\u0917\u0930 \u0906\u092a \u091a\u093e\u0939\u0947\u0902) |\n\n\u0905\u0917\u0930 \u0906\u092a \u0928\u090f \u0939\u094b \u0907\u0938 \u091a\u0948\u0928\u0932 \u092a\u0947 \u0914\u0930 \u095b\u094d\u092f\u093e\u0926\u093e \u0926\u0947\u0916\u0928\u093e \u091a\u093e\u0939\u094b, \u0924\u094b \u0936\u0941\u0930\u0941\u0935\u093e\u0924 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0905\u091a\u094d\u091b\u0940 \u091a\u0940\u095b \u0939\u0948 \u092f\u0947 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f : https://fixture.invalid/link\n\n\u0915\u0908 \u0938\u094b\u0936\u093f\u092f\u0932 \u092e\u0940\u0921\u093f\u092f\u093e \u0935\u093e\u0932\u0940 \u091a\u0940\u095b\u0947\u0902 :\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 6",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "hi",
+        "defaultAudioLanguage": "hi"
+      },
+      "contentDetails": {
+        "duration": "PT13M3S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "-KKxtHwxKhE",
+      "snippet": {
+        "publishedAt": "2026-03-19T11:00:00Z",
+        "channelId": "UCfixture000000000000020",
+        "title": "How Linear Algebra Powers Machine Learning (ML)",
+        "description": "Ready to become a certified watsonx Data Scientist? Register now and use code IBMTechYT20 for 20% off of your exam \u2192 https://fixture.invalid/link\n\nLearn more about Linear Algebra for Machine Learning here \u2192 https://fixture.invalid/link\n\nHow do machines learn to recognize cats and dogs in images? \ud83d\udc3e Fangfang Lee explains how linear algebra powers machine learning, from vectors and matrices to SVD and cosine similarity. Learn how these concepts transform raw data into actionable intelligence for AI and neural networks!\n\nAI news moves fast. Sign up for a monthly newsletter for AI updates from IBM \u2192 https://fixture.invalid/link\n\n#machinelearning #linearalgebra #aiconcepts",
+        "channelTitle": "Fixture channel 20",
+        "tags": [
+          "IBM",
+          "IBM Cloud"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT11M19S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "br7tS1t2SFE",
+      "snippet": {
+        "publishedAt": "2015-06-17T20:01:45Z",
+        "channelId": "UCfixture000000000000021",
+        "title": "Vector intro for linear algebra | Vectors and spaces | Linear Algebra | Khan Academy",
+        "description": "Practice this lesson yourself on KhanAcademy.org right now: https://fixture.invalid/link\n\nWatch the next lesson: https://fixture.invalid/link\n\nLinear Algebra on Khan Academy: Have you ever wondered what the difference is between speed and velocity? Ever try to visualize in four dimensions or six or seven? Linear algebra describes things in two dimensions, but many of the concepts can be extended into three, four or more. Linear algebra implies two dimensional reasoning, however, the concepts covered in linear algebra provide the basis for multi-dimensional representations of mathematical reasoning. Matrices, vectors, vector spaces, transformations, eigenvectors/values all help us to visualize and understand multi dimensional concepts. This is an advanced course normally taken by science or engineering majors after taking at least two semesters of calculus (although calculus really isn't a prereq) so don't confuse this with regular high school algebra.\n\nAbout Khan Academy: Khan Academy offers practice exercises, instructional videos, and a personalized learning dashboard that empower learners to study at their own pace in and outside of the classroom. We tackle math, science, computer programming, history, art history, economics, and more. Our math missions guide learners from kindergarten to calculus using state-of-the-art, adaptive technology that identifies strengths and learning gaps. We've also partnered with institutions like NASA, The Museum of Modern Art, The California Academy of Sciences, and MIT to offer specialized content.\n\nFor free. For everyone. Forever. #YouCanLearnAnything\n\nSubscribe to KhanAcademy\u2019s Linear Algebra channel:: https://fixture.invalid/link\nSubscribe to KhanAcademy: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 21",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT5M49S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "E8YQPBHLUrY",
+      "snippet": {
+        "publishedAt": "2025-05-30T07:00:06Z",
+        "channelId": "UCfixture000000000000022",
+        "title": "All Of Linear Algebra Explained In 10 Minutes",
+        "description": "To try everything Brilliant has to offer\u2014free\u2014for a full 30 days, visit https://fixture.invalid/link . You\u2019ll also get 20% off an annual premium subscription. \n\nTHIS VIDEO IS SPONSORED BY BRILLIANT.ORG\n\nGet your friends out of the doom scrolling and support a guy:\nShare the video & Join the Discord Server! \nhttps://fixture.invalid/link\n\nThe entirety of linear algebra (not really) explained in 10 minutes. THANKS SO MUCH FOR THE SUPPORT over the past year and a bit. I gtg tho, do other stuff for a while, but I will come back dw.\n\nTimeline: \n0:00 - Intro \n0:15 - Scalars \n0:32 - Vectors \n1:30 - Matricies  \n2:00 - Gaussian Elimination \n2:45 - Linear Transformation \n4:35 - Brilliant \n5:40 - Rotation Matrix\n5:54 - Images Of Transformations\n7:05 - Identity Matrix\n8:02 - Determinant\n9:06 - Outro",
+        "channelTitle": "Fixture channel 22",
+        "tags": [
+          "science",
+          "memes",
+          "mathematics",
+          "explained for gen z",
+          "calculus explained for gen z",
+          "linear algebra explained",
+          "linear algebra",
+          "linear algebra explained in 10 minutes",
+          "All Of Linear Algebra Explained In 10 Minutes",
+          "vectors",
+          "matricies",
+          "matrix",
+          "scalars explained",
+          "vectors explained",
+          "matrix explained maths",
+          "vectors explained simple",
+          "what is a vector",
+          "linear transformations",
+          "matrix transformations",
+          "matrix algebra",
+          "what is the image of a matrix",
+          "image linear algebra",
+          "dot product explained",
+          "scalar"
+        ],
+        "categoryId": "24",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT10M15S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "csgNflj69-Y",
+      "snippet": {
+        "publishedAt": "2018-09-19T15:25:14Z",
+        "channelId": "UCfixture000000000000023",
+        "title": "Introduction to Linear Algebra: Systems of Linear Equations",
+        "description": "With calculus well behind us, it's time to enter the next major topic in any study of mathematics. Linear Algebra! The name doesn't sound very intimidating, but there are some pretty abstract concepts in this subject. Let's start nice and easy simply by learning about what this subject covers and some basic terminology.\n\nWatch the whole Mathematics playlist: https://fixture.invalid/link\n\nClassical Physics Tutorials: https://fixture.invalid/link\nModern Physics Tutorials: https://fixture.invalid/link\nGeneral Chemistry Tutorials: https://fixture.invalid/link\nOrganic Chemistry Tutorials: https://fixture.invalid/link\nBiochemistry Tutorials: https://fixture.invalid/link\nBiology Tutorials: https://fixture.invalid/link\n\nEMAIL\u25ba someone@fixture.invalid\nPATREON\u25ba https://fixture.invalid/link\n\nCheck out \"Is This Wi-Fi Organic?\", my book on disarming pseudoscience!\nAmazon: https://fixture.invalid/link\nBookshop: https://fixture.invalid/link\n\rBarnes and Noble: https://fixture.invalid/link \nBook Depository: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 23",
+        "tags": [
+          "linear algebra",
+          "systems of linear equations",
+          "linear equations",
+          "coefficients",
+          "constants",
+          "two equations two unknowns",
+          "solution to the system",
+          "three-dimensional coordinates",
+          "intersecting planes",
+          "matrix notation"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT10M46S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "3nvbBEzfmE8",
+      "snippet": {
+        "publishedAt": "2023-01-03T23:02:33Z",
+        "channelId": "UCfixture000000000000024",
+        "title": "Ch 1: Why linear algebra? | Maths of Quantum Mechanics",
+        "description": "Hello!\n\nThis is the first chapter in my series \"Maths of Quantum Mechanics.\" In this episode, we'll go over why we should use linear algebra as the starting point for all quantum mechanics. \n\nIf you have any questions or comments, shoot me an email at:\nsomeone@fixture.invalid\nThanks!\n\n3Blue1Brown's \"Essence of Linear Algebra\":\nLink: https://fixture.invalid/link\n\nAnimations: \nAll animations created by me within Python, using Manim. To learn more about Manim and to support the community, visit here:\nLink: https://fixture.invalid/link\n\nMusic:\n--------------------------------------------------------------\n\u266a Astral 7 by Patricia Taxxon\nLink : https://fixture.invalid/link\n--------------------------------------------------------------",
+        "channelTitle": "Fixture channel 24",
+        "tags": [
+          "quantum mechanics",
+          "linear algebra",
+          "quantum math",
+          "physics",
+          "quantum physics"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT11M18S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "dLKGKyr1-dE",
+      "snippet": {
+        "publishedAt": "2025-07-04T04:13:38Z",
+        "channelId": "UCfixture000000000000025",
+        "title": "3D rotations #math #manim #linearalgebra",
+        "description": "",
+        "channelTitle": "Fixture channel 25",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT11S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "4csuTO7UTMo",
+      "snippet": {
+        "publishedAt": "2020-03-05T16:00:00Z",
+        "channelId": "UCfixture000000000000026",
+        "title": "Dear linear algebra students, This is what matrices (and matrix manipulation) really look like",
+        "description": "Sign up with brilliant and get 20% off your annual subscription: https://fixture.invalid/link\n\nSTEMerch Store: https://fixture.invalid/link\nSupport the Channel: https://fixture.invalid/link\nPayPal(one time donation): https://fixture.invalid/link\n\n\u25baFollow me\nInstagram: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\n\n3D Software Used\nRuniter (for the actual graphs): https://fixture.invalid/link\nGeogebra (used for vectors, & is free): https://fixture.invalid/link\n\nAnimations: Brainup Studios ( https://fixture.invalid/link )\n\n\u25baMy Setup:\nSpace Pictures: https://fixture.invalid/link\nMagnetic Floating Globe: https://fixture.invalid/link\nCamera: https://fixture.invalid/link\nMic: https://fixture.invalid/link\nTripod: https://fixture.invalid/link\nEquilibrium Tube: https://fixture.invalid/link\n\n\u25baCheck out the my Amazon Store: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 26",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT16M26S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "-Pq9RjYP7hE",
+      "snippet": {
+        "publishedAt": "2020-11-02T00:48:04Z",
+        "channelId": "UCfixture000000000000007",
+        "title": "Linear Algebra Book for Beginners!",
+        "description": "This is the book on amazon: https://fixture.invalid/link\n(note this is my affiliate link)\n\nBook Review #shorts: https://fixture.invalid/link\n\nFull Book Reviews: https://fixture.invalid/link\n\nIf you enjoyed this video please consider liking, sharing, and subscribing.\n\nUdemy Courses Via My Website: https://fixture.invalid/link \nMy FaceBook Page: https://fixture.invalid/link\n\nThere are several ways that you can help support my channel:)\n\nConsider becoming a member of the channel: https://fixture.invalid/link\nMy GoFundMe Page: https://fixture.invalid/link\nMy Patreon Page: https://fixture.invalid/link\nDonate via PayPal: https://fixture.invalid/link\n\n************Udemy Courses(Please Use These Links If You Sign Up!)*************\nAbstract Algebra Course\nhttps://fixture.invalid/link\n\nAdvanced Calculus Course\nhttps://fixture.invalid/link\n\nCalculus 1 Course\nhttps://fixture.invalid/link\n\nCalculus 2 Course\nhttps://fixture.invalid/link\n\nCalculus 3 Course\nhttps://fixture.invalid/link\n\nCalculus Integration Insanity\nhttps://fixture.invalid/link\n\nDifferential Equations Course\nhttps://fixture.invalid/link\n\nCollege Algebra Course\nhttps://fixture.invalid/link\n\nHow to Write Proofs with Sets Course\nhttps://fixture.invalid/link\n\nHow to Write Proofs with Functions Course\nhttps://fixture.invalid/link\n\nStatistics with StatCrunch Course\nhttps://fixture.invalid/link\n\nMath Graduate Programs, Applying, Advice, Motivation\nhttps://fixture.invalid/link\n\nDaily Devotionals for Motivation with The Math Sorcerer\nhttps://fixture.invalid/link\n\nThank you:)",
+        "channelTitle": "Fixture channel 7",
+        "tags": [
+          "linear algebra book",
+          "gilbert strang",
+          "math book",
+          "book review"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT30S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "RfkYtbrguvE",
+      "snippet": {
+        "publishedAt": "2025-05-24T23:00:33Z",
+        "channelId": "UCfixture000000000000027",
+        "title": "What Is Linear Algebra? The Math Behind AI, Graphics & More! \ud83e\udd16\ud83c\udfae #math #shorts #mathinreallife",
+        "description": "Discover the incredible world of Linear Algebra in our latest video, \"What Is Linear Algebra? The Math Behind AI, Graphics & More!\" \ud83e\udd16\ud83c\udfae From powering AI technologies to creating stunning 3D graphics, Linear Algebra is the backbone of modern digital experiences! \ud83d\udca5\ud83d\udcd0 \n\nJoin us as we explore how this essential math shapes everything from self-driving cars to Netflix recommendations. With engaging visuals and fast-paced narration, you'll learn how vectors and matrices influence the digital landscape in real-time! \ud83d\udcbb\ud83d\udd25 \n\nDon\u2019t forget to like and share this video to spread the knowledge! \n\n#LinearAlgebra #MathInTech #AI #3DGraphics #MachineLearning #Education #TechExplained",
+        "channelTitle": "Fixture channel 27",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT33S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "4WIWvNdgrW4",
+      "snippet": {
+        "publishedAt": "2025-07-09T16:04:26Z",
+        "channelId": "UCfixture000000000000028",
+        "title": "Matrix 3D Determinant - Visual meaning #maths #physics #shorts",
+        "description": "From 2D Area to 3D Volume\nIn a previous post, we saw how a 2\u00d72 matrix transforms the unit square into a parallelogram, with the determinant measuring the area scaling.\nNow we step into 3D.\nThis time, a 3\u00d73 matrix stretches, skews, and reshapes the unit cube into a new parallelepiped. The three column vectors define its edges, and the determinant tells us the volume of this transformed space.\nIn this case, the unit cube is expanded into a shape that holds exactly 3 units of volume.\nThe determinant still acts as a geometric lens \u2014 not just a number, but a way to measure how a linear transformation scales, orientates, or even collapses space in higher dimensions.\nLinear algebra isn\u2019t abstract \u2014 it\u2019s spatial, visual, and real.\n#mathematics #physics #maths #math",
+        "channelTitle": "Fixture channel 28",
+        "categoryId": "28",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT18S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "Aw8SNoKc_-c",
+      "snippet": {
+        "publishedAt": "2016-10-03T06:34:48Z",
+        "channelId": "UCfixture000000000000029",
+        "title": "Linear Algebra",
+        "description": "",
+        "channelTitle": "Fixture channel 29",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT17S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "id": "6P--y2YJG98",
+      "snippet": {
+        "publishedAt": "2023-05-11T07:32:58Z",
+        "channelId": "UCfixture000000000000030",
+        "title": "1.super fast Revision \ud83c\udf1f Linear Algebra\ud83d\udca5 dimension \ud83c\udf1fsubspace \ud83d\udca5basis",
+        "description": "linear algebra\ncsir ugc net \ngate\niit-jam\nPGT maths \niiscmaths\nimportant maths\ntricky maths\ndimension\nbasis\nsubspace\ndimension of ordred basis\ndimension of distinct basis \ndimension of r ordered basis",
+        "channelTitle": "Fixture channel 30",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT6S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    }
+  ]
+}

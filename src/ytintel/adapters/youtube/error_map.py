@@ -3,8 +3,18 @@
 Google's exception text contains the request URL, which carries the API key, so it is never
 logged or chained: only the status and reason words leave this module.
 
-TBD-12 (spike S4, #29) is still open: how Google reports rate limiting and 5xx errors has
-not been recorded from real responses yet. Revisit RETRYABLE_STATUS and _BY_REASON then.
+Recorded against the live API on 2026-11-29 (spike S4, #29), and noted in
+[[youtube-api-error-reasons]]:
+
+- An unknown video, channel ID, handle or username is **not** an error. The item is left
+  out of the response, so `videoNotFound` and friends below are defensive only.
+- A wrong or missing API key gives 400 `badRequest`, not 401 or 403.
+- A bad region code gives 400 `invalidRegionCode`.
+
+TBD-12 is still partly open: `quotaExceeded` and the rate-limit reasons can't be provoked
+without spending the day's 10,000 units, so those rows are still from the documentation.
+Until one is seen for real, a 403 that isn't in the table stays INTERNAL_ERROR rather than
+claiming a cause we haven't observed.
 """
 
 from __future__ import annotations
