@@ -11,11 +11,13 @@
           "type": "integer"
         },
         "video_id": {
+          "description": "11-character video ID",
           "pattern": "^[A-Za-z0-9_-]{11}$",
           "title": "Video Id",
           "type": "string"
         },
         "url": {
+          "description": "Full YouTube watch URL",
           "pattern": "^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}$",
           "title": "Url",
           "type": "string"

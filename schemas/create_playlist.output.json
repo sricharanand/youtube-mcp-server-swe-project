@@ -7,6 +7,7 @@
       "type": "string"
     },
     "url": {
+      "description": "Full YouTube playlist URL",
       "pattern": "^https://www\\.youtube\\.com/playlist\\?list=[A-Za-z0-9_-]+$",
       "title": "Url",
       "type": "string"
@@ -27,6 +28,7 @@
     },
     "added": {
       "items": {
+        "description": "11-character video ID",
         "pattern": "^[A-Za-z0-9_-]{11}$",
         "type": "string"
       },
@@ -36,6 +38,7 @@
     "failed": {
       "description": "Videos not added; writing stops at the first",
       "items": {
+        "description": "11-character video ID",
         "pattern": "^[A-Za-z0-9_-]{11}$",
         "type": "string"
       },

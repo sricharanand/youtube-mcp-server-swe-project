@@ -44,11 +44,13 @@
           "type": "integer"
         },
         "channel_id": {
+          "description": "Channel ID, UC plus 22 characters",
           "pattern": "^UC[A-Za-z0-9_-]{22}$",
           "title": "Channel Id",
           "type": "string"
         },
         "url": {
+          "description": "Full YouTube channel URL",
           "pattern": "^https://www\\.youtube\\.com/channel/UC[A-Za-z0-9_-]{22}$",
           "title": "Url",
           "type": "string"
@@ -97,6 +99,7 @@
   "additionalProperties": false,
   "properties": {
     "seed_channel_id": {
+      "description": "Channel ID, UC plus 22 characters",
       "pattern": "^UC[A-Za-z0-9_-]{22}$",
       "title": "Seed Channel Id",
       "type": "string"

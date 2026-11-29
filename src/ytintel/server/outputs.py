@@ -41,14 +41,27 @@ Timestamp = Annotated[
     str,
     Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", description="UTC"),
 ]
-VideoId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{11}$")]
-ChannelId = Annotated[str, Field(pattern=r"^UC[A-Za-z0-9_-]{22}$")]
-VideoUrl = Annotated[str, Field(pattern=r"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$")]
+
+
+def _text(pattern: str, description: str) -> Any:
+    return Field(pattern=pattern, description=description)
+
+
+VideoId = Annotated[str, _text(r"^[A-Za-z0-9_-]{11}$", "11-character video ID")]
+ChannelId = Annotated[str, _text(r"^UC[A-Za-z0-9_-]{22}$", "Channel ID, UC plus 22 characters")]
+VideoUrl = Annotated[
+    str,
+    _text(r"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$", "Full YouTube watch URL"),
+]
 ChannelUrl = Annotated[
-    str, Field(pattern=r"^https://www\.youtube\.com/channel/UC[A-Za-z0-9_-]{22}$")
+    str,
+    _text(r"^https://www\.youtube\.com/channel/UC[A-Za-z0-9_-]{22}$", "Full YouTube channel URL"),
 ]
 PlaylistUrl = Annotated[
-    str, Field(pattern=r"^https://www\.youtube\.com/playlist\?list=[A-Za-z0-9_-]+$")
+    str,
+    _text(
+        r"^https://www\.youtube\.com/playlist\?list=[A-Za-z0-9_-]+$", "Full YouTube playlist URL"
+    ),
 ]
 
 
