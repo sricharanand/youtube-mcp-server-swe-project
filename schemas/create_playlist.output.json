@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "playlist_id": {
+      "title": "Playlist Id",
+      "type": "string"
+    },
+    "url": {
+      "pattern": "^https://www\\.youtube\\.com/playlist\\?list=[A-Za-z0-9_-]+$",
+      "title": "Url",
+      "type": "string"
+    },
+    "visibility": {
+      "const": "private",
+      "title": "Visibility",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "requested": {
+      "minimum": 0,
+      "title": "Requested",
+      "type": "integer"
+    },
+    "added": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{11}$",
+        "type": "string"
+      },
+      "title": "Added",
+      "type": "array"
+    },
+    "failed": {
+      "description": "Videos not added; writing stops at the first",
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{11}$",
+        "type": "string"
+      },
+      "title": "Failed",
+      "type": "array"
+    }
+  },
+  "required": [
+    "playlist_id",
+    "url",
+    "visibility",
+    "title",
+    "requested",
+    "added",
+    "failed"
+  ],
+  "title": "create_playlist output",
+  "type": "object"
+}
