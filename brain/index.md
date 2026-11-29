@@ -8,6 +8,7 @@ Entry point to the team's second brain (PARA structure).
 - [[ai-session-repo-skeleton-and-ci]] - AI session record: repo skeleton, CI, config loader and Spike S1
 - [[ai-session-mcp-layer-d0-d3]] - AI session record: MCP layer, contracts, local-check, validators and diagrams
 - [[ai-session-d3-integration-and-server-layer]] - AI session record: integration fixes, reviews, envelope, input models, troubleshooting, walking skeleton
+- [[ai-session-2026-11-27-domain-core]] - AI session, 25-30 Nov 2026: repo setup, PR reviews, domain core, services
 
 ## Projects
 - [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise
