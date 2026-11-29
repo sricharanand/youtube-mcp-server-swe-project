@@ -26,7 +26,9 @@ from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase, FuncMetad
 from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import BaseModel
 
+from ytintel.domain import cost_model
 from ytintel.domain.errors import ErrorCode, YtIntelError
+from ytintel.domain.models import CostEstimate
 from ytintel.server.envelope import build_result
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import INPUT_MODELS, parse_arguments
@@ -44,7 +46,7 @@ class ToolSpec:
     description: str  # at most 2 sentences (IF-UI-8)
     annotations: ToolAnnotations
     handler: Handler
-    quota_cost: str  # worst case, for docs/tools.md; cost_model.py replaces it (AUTH-7)
+    cost_note: str  # anything the numbers alone don't say; the numbers come from cost_model
     errors: tuple[ErrorCode, ...]  # codes this tool can return (Table 4.6-A)
 
     @property
@@ -52,8 +54,41 @@ class ToolSpec:
         return INPUT_MODELS[self.name]
 
     @property
+    def quota_cost(self) -> str:
+        """What docs/tools.md publishes, built from cost_model so the two cannot disagree."""
+        return " ".join(part for part in (QUOTA_COSTS[self.name], self.cost_note) if part)
+
+    @property
     def output_model(self) -> type[BaseModel]:
         return OUTPUT_MODELS[self.name]
+
+
+# --------------------------------------------------------------------------- quota costs
+
+
+def _cost_text(estimate: CostEstimate) -> str:
+    """One sentence for the worst case pre-flight reserves before the first call."""
+    if estimate.searches == 0 and estimate.units == 0:
+        return "None."
+    searches = "" if estimate.searches == 0 else f"{estimate.searches} searches and "
+    return f"At most {searches}{estimate.units} units, reserved before the first call (AUTH-7)."
+
+
+QUOTA_COSTS: Mapping[str, str] = {
+    "find_similar_videos": _cost_text(cost_model.similar_videos()),
+    "find_similar_channels": _cost_text(cost_model.similar_channels()),
+    "recommend_videos": _cost_text(cost_model.recommend()),
+    "analyse_engagement": _cost_text(cost_model.engagement()),
+    "preview_playlist": _cost_text(cost_model.preview()),
+    "create_playlist": (
+        f"No searches. 1 unit to check the channel, {cost_model.PLAYLIST_WRITE_COST} for the"
+        f" playlist and {cost_model.PLAYLIST_WRITE_COST} per video:"
+        f" {cost_model.create_playlist(10).units} units for 10 videos."
+    ),
+    "get_quota_status": _cost_text(cost_model.quota_status()),
+}
+"""Table 3.3-A order. The numbers are cost_model's, so docs/tools.md cannot drift from
+what pre-flight actually reserves."""
 
 
 # --------------------------------------------------------------------------- handlers
@@ -105,7 +140,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
-        quota_cost="At most 3 searches and 10 units (PERF-2).",
+        cost_note="",
         errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
@@ -117,9 +152,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
-        quota_cost=(
-            "At most 3 searches (FR-2.2), plus 1 unit per channels.list or videos.list call."
-        ),
+        cost_note="",
         errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
@@ -131,10 +164,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
-        quota_cost=(
-            "At most 3 searches (FR-3.3), plus 1 unit"
-            " per page of activity and per videos.list call."
-        ),
+        cost_note="Needs the user's own activity, so it also needs a sign-in.",
         errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
@@ -147,9 +177,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
-        quota_cost=(
-            "No searches; 1 unit per page of activity and per videos.list or channels.list call."
-        ),
+        cost_note="Needs the user's own activity, so it also needs a sign-in.",
         errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
@@ -162,9 +190,8 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
-        quota_cost=(
-            "At most 3 searches (FR-5.10), plus 1 unit per videos.list call. With"
-            " candidate_video_ids: no searches and 1 unit (ADR-0009)."
+        cost_note=(
+            "With candidate_video_ids there is no search at all: 1 unit per 50 IDs (ADR-0009)."
         ),
         errors=_codes(*_CALLS_YOUTUBE),
     ),
@@ -183,9 +210,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             open_world_hint=True,
         ),
         handler=_not_wired,
-        quota_cost=(
-            "1 unit to check the channel, 50 for the playlist and 50 per video: 551 for 10 videos."
-        ),
+        cost_note="",
         errors=_codes(
             E.AUTH_REQUIRED,
             E.INSUFFICIENT_SCOPE,
@@ -203,7 +228,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
         handler=_get_quota_status,
-        quota_cost="None.",
+        cost_note="Reads the local ledger, never YouTube.",
         errors=_codes(),
     ),
 )
