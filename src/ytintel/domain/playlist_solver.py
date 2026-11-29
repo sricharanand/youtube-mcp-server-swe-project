@@ -116,9 +116,9 @@ def _rebuild(taken: Sequence[bytearray], durations: Sequence[int], total: int) -
 def solve(candidates: Sequence[Candidate], constraints: PlaylistConstraints) -> Proposal:
     """Propose a playlist for the constraints (FR-5.2, FR-5.6, FR-5.9).
 
-    An empty `videos` tuple means no video qualified. `shortfall_seconds` is how far the
-    total is from the target (0 inside the window); compare `total_seconds` with
-    `target_seconds` to see whether it is under or over.
+    An empty `videos` tuple means no video qualified. `shortfall_seconds` is signed, as in
+    the domain contract: 0 inside the window, otherwise `target_seconds - total_seconds`,
+    positive when the proposal is short of the target and negative when it is over.
     """
     if constraints.total_minutes <= 0:
         raise ValueError("total_minutes must be greater than 0")
@@ -188,6 +188,6 @@ def solve(candidates: Sequence[Candidate], constraints: PlaylistConstraints) -> 
         total_seconds=total,
         target_seconds=target,
         within_tolerance=within,
-        shortfall_seconds=0 if within else abs(target - total),
+        shortfall_seconds=0 if within else target - total,
         excluded_count=excluded,
     )

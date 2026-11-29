@@ -163,7 +163,7 @@ def test_closest_overshoot_when_nothing_fits_the_window():
     result = solve([cand(1, 20)], constraints(10, max_video=30))
     assert ids(result) == [vid(1)]
     assert result.total_seconds == 1200
-    assert result.shortfall_seconds == 600
+    assert result.shortfall_seconds == -600  # negative: over the target
     assert not result.within_tolerance
 
 
@@ -172,7 +172,19 @@ def test_every_video_longer_than_twice_the_target_returns_the_shortest():
     pool = [cand(1, 25, 0.9), cand(2, 22, 0.1), cand(3, 22, 0.8)]
     result = solve(pool, constraints(10, max_video=30))
     assert ids(result) == [vid(3)]  # 22 minutes is shortest; ties go to higher relevance
-    assert result.shortfall_seconds == 12 * 60
+    assert result.shortfall_seconds == -12 * 60
+
+
+@pytest.mark.req("FR-5.6")
+def test_shortfall_is_signed_positive_when_short_negative_when_over():
+    # Only totals above the 114..126 minute window are reachable: 130 and 140 minutes.
+    over = solve([cand(1, 130), cand(2, 140)], constraints(120, max_video=150))
+    assert over.total_seconds == 130 * 60
+    assert not over.within_tolerance
+    assert over.shortfall_seconds == -10 * 60
+    # Only totals below the window are reachable: 100 minutes.
+    short = solve([cand(1, 100)], constraints(120, max_video=150))
+    assert short.shortfall_seconds == 20 * 60
 
 
 @pytest.mark.req("FR-5.6")
