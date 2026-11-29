@@ -32,7 +32,7 @@ requirements: [KB-7, KB-9, FR-1.1, FR-1.2, FR-1.3, FR-1.4, FR-1.5, FR-1.6, FR-1.
 - A re-review of #21 found that the branch had rewritten a note and dropped sourced facts. The branch also carried about 21 stale commits. It was redone from a fresh branch off `main`, restoring the file from `origin/main` and re-adding only the intended lines.
 - The first solver returned the absolute value of the shortfall, but the contract says it is signed (0 within tolerance, else target minus total). A reviewer caught it, and two tests that had encoded the wrong value were changed.
 - `ruff` flagged `random.Random(...)` in the solver tests (S311). The three seeded generators are test data, so they carry `# noqa: S311`.
-- Mistakes in the AI's own guidance, each caught by running the work: a test used the default 20-minute video cap for 30-minute videos and returned an empty proposal; the AI told me to stack a branch on an older branch, which lacked a merged file and produced a stash conflict, so the branch was rebased onto `main` first; `SKILL.MD` and the eval filenames beginning with `# ` came from copy-paste and were found with `git ls-files`.
+- Mistakes in the AI's own guidance, each caught by running the work: a test used the default 20-minute video cap for 30-minute videos and returned an empty proposal; the AI told me to stack a branch on an older branch, which lacked a merged file and produced a stash conflict, so the branch was rebased onto `main` first; `SKILL.MD` and the eval filenames that started with a hash and a space come from copy-paste and were found with `git ls-files`.
 - The `brain-refine` evals are written but not yet run; a teammate is running them from a scratch copy of the vault.
 
 ## What I checked myself
