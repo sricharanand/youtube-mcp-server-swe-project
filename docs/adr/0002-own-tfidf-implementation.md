@@ -44,4 +44,3 @@ candidates). Every team member must be able to explain every merged line
   smoothing defaults, which makes behaviour harder to explain and test.
 - Dense vectors over a fixed vocabulary: no benefit at this corpus size and
   needs a global vocabulary.
-  

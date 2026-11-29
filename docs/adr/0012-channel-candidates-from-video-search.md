@@ -41,4 +41,3 @@ and tags, which would cost extra calls for every candidate channel.
 - search.list with type=channel, then fetch each channel's uploads and videos:
   at least 2 extra units for every candidate (up to 50), well over the 6-unit
   estimate, and it needs more search calls to get enough candidates.
-  
