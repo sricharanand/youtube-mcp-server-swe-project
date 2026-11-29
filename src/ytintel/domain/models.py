@@ -73,7 +73,8 @@ class Video:
 
 @dataclass(frozen=True, slots=True)
 class Channel:
-    """One channel, as returned by channels.list (snippet, statistics, brandingSettings)."""
+    """One channel, as returned by channels.list (snippet, statistics, brandingSettings,
+    contentDetails)."""
 
     id: ChannelId
     title: Untrusted
@@ -81,6 +82,7 @@ class Channel:
     keywords: tuple[Untrusted, ...]
     subscriber_count: int | None  # None when the channel hides it
     video_count: int
+    uploads_playlist_id: PlaylistId  # contentDetails.relatedPlaylists.uploads (Table 6.1-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,11 +157,14 @@ class RankedChannel:
 
 @dataclass(frozen=True, slots=True)
 class Recommendation:
-    """FR-3.4. `reason` is our own sentence, built from numbers and terms, never YouTube text."""
+    """FR-3.4. `reason` is a fixed sentence of our own, built only from numbers; it never
+    contains YouTube text (SEC-5). The terms that matched come from YouTube text, so they
+    go in `matched_terms` and are shown under `untrusted`."""
 
     video: Video
     score: float
     reason: str
+    matched_terms: tuple[Untrusted, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,6 +219,7 @@ class EngagementMetrics:
     top_categories: tuple[CategoryCount, ...]  # at most 5
     monthly_trend: tuple[MonthCount, ...]
     duration_histogram: dict[DurationBucket, int]
+    excluded_videos: int  # liked videos left out because they are deleted or private (FR-4.4)
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,13 +246,18 @@ class PlaylistConstraints:
 
 @dataclass(frozen=True, slots=True)
 class Proposal:
-    """The solver's answer (FR-5.2, FR-5.6). Videos are in playlist order."""
+    """The solver's answer (FR-5.2, FR-5.6). Videos are in playlist order.
+
+    Empty `videos` means no proposal could be built; there is nothing to preview.
+    """
 
     videos: tuple[Video, ...]
     total_seconds: int
     target_seconds: int
     within_tolerance: bool  # True if within 5% of the target
-    shortfall_seconds: int  # 0 when within tolerance; how far off the closest proposal is
+    # Signed. 0 when within tolerance, else target_seconds - total_seconds: positive when
+    # the closest set is short of the target, negative when it is over.
+    shortfall_seconds: int
     excluded_count: int  # candidates dropped by FR-1.5 / FR-5.9 filters
 
 

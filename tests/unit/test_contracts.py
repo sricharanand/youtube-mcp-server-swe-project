@@ -36,6 +36,14 @@ def test_youtube_text_fields_are_untrusted():
         types = {f.name: f.type for f in dataclasses.fields(cls)}
         for name in fields:
             assert types[name] == "Untrusted", f"{cls.__name__}.{name} must be Untrusted"
+    for cls, fields in [
+        (models.Video, {"tags"}),
+        (models.Channel, {"keywords"}),
+        (models.Recommendation, {"matched_terms"}),
+    ]:
+        types = {f.name: f.type for f in dataclasses.fields(cls)}
+        for name in fields:
+            assert types[name] == "tuple[Untrusted, ...]", f"{cls.__name__}.{name}"
 
 
 @pytest.mark.req("SEC-6")
