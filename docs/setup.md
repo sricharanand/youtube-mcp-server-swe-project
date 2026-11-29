@@ -37,7 +37,7 @@ The server talks to its client over standard input and output (stdio). Claude De
    ```
 
    - `command`: the full path to `uv`. Find it with `which uv` on macOS and Linux, or `where uv` on Windows. Claude Desktop doesn't always see your shell's `PATH`, so a bare `uv` may not be found.
-   - `--directory`: the full path to your clone. On Windows, write backslashes as `\\`, for example `"C:\\Users\\you\\youtube-mcp-server-swe-project"`.
+   - `--directory`: the full path to your clone. On Windows, write backslashes as `\\`, for example `"C:\\Users\\you\\youtube-mcp-server-swe-project"`. Spaces in a path are fine: keep the whole path as one string, with no extra quotes inside it.
    - If the file already has an `mcpServers` section, add the `ytintel` entry to it rather than a second section.
 3. Quit Claude Desktop completely and start it again. It reads the file only at startup.
 
