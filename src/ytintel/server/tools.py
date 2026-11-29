@@ -1,0 +1,218 @@
+"""The 7 tools: names, titles, descriptions, annotations and handlers (IF-SW-1, IF-SW-3, IF-UI-8).
+
+- TOOL_SPECS is in the order of SRS Table 3.3-A. MCPServer lists tools in the order they
+  were registered, so tools/list returns this order on every call (IF-SW-3).
+- Each tool's published input schema is its model from server/inputs.py, and the SDK's
+  own argument check uses the same model, so the two can't disagree (IF-SW-2).
+- validate_tool_call() is a server middleware. It runs before the SDK looks at a call and
+  answers an unknown tool name or bad arguments with our INVALID_INPUT, so the tool body
+  (and every API call behind it) never runs (IF-SW-1, SEC-2). Without it, the SDK answers
+  with its own text, which repeats the rejected value ([[mcp-sdk-argument-validation]]).
+
+Tools whose service isn't wired yet answer INTERNAL_ERROR (#72 to #75 wire them).
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, replace
+from typing import Any
+
+from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
+from mcp.server.mcpserver import Context
+from mcp.server.mcpserver.tools import Tool
+from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase, FuncMetadata
+from mcp.types import CallToolResult, ToolAnnotations
+from pydantic import BaseModel
+
+from ytintel.domain.errors import ErrorCode, YtIntelError
+from ytintel.server.envelope import build_result
+from ytintel.server.errors import error_result, tool_boundary
+from ytintel.server.inputs import INPUT_MODELS, parse_arguments
+from ytintel.server.outputs import QuotaStatus
+
+log = logging.getLogger(__name__)
+
+Handler = Callable[[Context, Any], CallToolResult]
+
+
+@dataclass(frozen=True, slots=True)
+class ToolSpec:
+    name: str
+    title: str
+    description: str  # at most 2 sentences (IF-UI-8)
+    annotations: ToolAnnotations
+    handler: Handler
+    output_model: type[BaseModel] | None = None
+
+    @property
+    def input_model(self) -> type[BaseModel]:
+        return INPUT_MODELS[self.name]
+
+
+# --------------------------------------------------------------------------- handlers
+
+
+def _not_wired(_ctx: Context, _args: Any) -> CallToolResult:
+    raise YtIntelError(ErrorCode.INTERNAL_ERROR, case="not_implemented")
+
+
+def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
+    log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
+    # TODO (#40): ask the quota service instead of placeholders.
+    status = QuotaStatus(
+        searches_used=0,
+        units_used=0,
+        units_remaining=10_000,
+        resets_at="2026-11-26T08:00:00Z",
+    )
+    return build_result(["Placeholder quota status (spike, not real data)."], status)
+
+
+# --------------------------------------------------------------------------- the 7 tools
+
+# Reads the user's own YouTube data or public YouTube data, and changes nothing.
+_READS_YOUTUBE = ToolAnnotations(read_only_hint=True, open_world_hint=True)
+
+TOOL_SPECS: tuple[ToolSpec, ...] = (
+    ToolSpec(
+        name="find_similar_videos",
+        title="Find similar videos",
+        description=(
+            "Find public YouTube videos similar to one video, given as a URL or an"
+            " 11-character video ID. Each result has an overall score and the 4 feature"
+            " scores behind it."
+        ),
+        annotations=_READS_YOUTUBE,
+        handler=_not_wired,
+    ),
+    ToolSpec(
+        name="find_similar_channels",
+        title="Find similar channels",
+        description=(
+            "Find YouTube channels similar to one channel, given as a URL, @handle or"
+            " channel ID. Each result has an overall score and the 3 feature scores behind it."
+        ),
+        annotations=_READS_YOUTUBE,
+        handler=_not_wired,
+    ),
+    ToolSpec(
+        name="recommend_videos",
+        title="Recommend videos",
+        description=(
+            "Recommend videos from the signed-in user's likes, subscriptions and playlists,"
+            " each with a reason. With too little activity, it asks for a topic instead."
+        ),
+        annotations=_READS_YOUTUBE,
+        handler=_not_wired,
+    ),
+    ToolSpec(
+        name="analyse_engagement",
+        title="Analyse engagement",
+        description=(
+            "Report the signed-in user's top channels and categories, monthly trend and"
+            " video-length mix for a period (default: the last 12 months). Optionally"
+            " compare it with a second period."
+        ),
+        annotations=_READS_YOUTUBE,
+        handler=_not_wired,
+    ),
+    ToolSpec(
+        name="preview_playlist",
+        title="Preview a playlist",
+        description=(
+            "Propose a playlist for a topic, total length, maximum video length and"
+            " language, and return it with a confirmation token. Nothing is created in"
+            " the user's account."
+        ),
+        annotations=_READS_YOUTUBE,
+        handler=_not_wired,
+    ),
+    ToolSpec(
+        name="create_playlist",
+        title="Create the previewed playlist",
+        description=(
+            "Create the latest previewed playlist as a private playlist; this changes the"
+            " user's YouTube account. Call it only after the user has confirmed the"
+            " preview, passing that preview's confirmation token."
+        ),
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,  # adds a playlist; never edits or deletes (SAFE-1)
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+        handler=_not_wired,
+    ),
+    ToolSpec(
+        name="get_quota_status",
+        title="Get quota status",
+        description=(
+            "Report today's YouTube API quota: searches and units used and left, and when"
+            " it resets. It costs no quota."
+        ),
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+        handler=_get_quota_status,
+        output_model=QuotaStatus,
+    ),
+)
+
+TOOLS_BY_NAME: Mapping[str, ToolSpec] = {spec.name: spec for spec in TOOL_SPECS}
+
+
+# --------------------------------------------------------------------------- registration
+
+
+def build_tool(spec: ToolSpec) -> Tool:
+    """One SDK Tool whose schema and argument check both come from spec.input_model."""
+    input_model = spec.input_model
+    # The SDK calls arg_model.model_validate() and then model_dump_one_level(); mixing
+    # ArgModelBase into our model gives it both with our fields and validators.
+    arg_model = type(f"{input_model.__name__}Arguments", (input_model, ArgModelBase), {})
+
+    def call(ctx: Context, **fields: Any) -> CallToolResult:
+        return spec.handler(ctx, input_model.model_validate(fields))
+
+    call.__name__ = spec.name  # tool_boundary logs failures under this name
+    return Tool(
+        fn=tool_boundary(call),
+        name=spec.name,
+        title=spec.title,
+        description=spec.description,
+        parameters=input_model.model_json_schema(),
+        fn_metadata=FuncMetadata(arg_model=arg_model, output_model=spec.output_model),
+        is_async=False,
+        context_kwarg="ctx",
+        annotations=spec.annotations,
+    )
+
+
+def build_tools() -> list[Tool]:
+    return [build_tool(spec) for spec in TOOL_SPECS]
+
+
+# --------------------------------------------------------------------------- middleware
+
+_ACCEPTED_TOOL = "one of the 7 tools from tools/list"
+
+
+async def validate_tool_call(
+    ctx: ServerRequestContext[Any, Any], call_next: CallNext
+) -> HandlerResult:
+    """Check every tools/call with our models before the SDK or a tool sees it."""
+    if ctx.method != "tools/call" or not isinstance(ctx.params, dict):
+        return await call_next(ctx)
+    name = ctx.params.get("name")
+    if not isinstance(name, str) or name not in TOOLS_BY_NAME:
+        # The client chose the name, so it isn't repeated back (SEC-6).
+        log.info("Rejected a call to an unknown tool")
+        return error_result(ErrorCode.INVALID_INPUT, {"field": "name", "accepted": _ACCEPTED_TOOL})
+    try:
+        arguments = parse_arguments(name, ctx.params.get("arguments"))
+    except YtIntelError as err:
+        log.info("Tool %s rejected its arguments: %s", name, err.details.get("field"))
+        return error_result(err.code, err.details)
+    # Hand on the checked values (trimmed text, duplicate IDs dropped), not the raw ones.
+    params = {**ctx.params, "arguments": arguments.model_dump(mode="json", exclude_unset=True)}
+    return await call_next(replace(ctx, params=params))

@@ -1,53 +1,36 @@
-"""MCP server entry point (Spike S2 draft — skeleton, bodies are TODO).
+"""MCP server entry point.
 
 Verified against mcp==2.3.0. See [[mcp-sdk-v2-notes]].
 IF-COM-1: nothing in this module (or anything it imports) may print at import time.
+The tools themselves are in server/tools.py.
 """
 
 import logging
-from typing import Annotated
 
 from mcp.server import MCPServer
-from mcp.server.mcpserver import Context
-from mcp.types import CallToolResult, ToolAnnotations
-from pydantic import BaseModel
 
-from ytintel.server.envelope import build_result
-from ytintel.server.errors import tool_boundary
+from ytintel.server.tools import build_tools, validate_tool_call
 
 log = logging.getLogger(__name__)  # MCPServer points the root logger at stderr
 
-mcp = MCPServer("ytintel", instructions="TODO: one sentence on when to use these tools.")
+INSTRUCTIONS = (
+    "Use these tools to research YouTube videos and channels by objective metadata, to"
+    " analyse the signed-in user's own activity, and to build a time-boxed playlist that is"
+    " created only after the user confirms its preview."
+)
 
-
-class QuotaStatus(BaseModel):
-    """Output model: becomes the tool's published output_schema (IF-SW-2)."""
-
-    searches_used: int
-    units_used: int
-    units_remaining: int
-    resets_at: str
-
-
-@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-@tool_boundary
-def get_quota_status(ctx: Context) -> Annotated[CallToolResult, QuotaStatus]:
-    """Report today's YouTube quota use and when it resets. Costs no quota."""
-    log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
-    # TODO (#17): ask the quota service instead of placeholders.
-    status = QuotaStatus(
-        searches_used=0,
-        units_used=0,
-        units_remaining=10_000,
-        resets_at="2026-11-26T08:00:00Z",
-    )
-    return build_result(["Placeholder quota status (spike, not real data)."], status)
+mcp = MCPServer(
+    "ytintel",
+    instructions=INSTRUCTIONS,
+    tools=build_tools(),
+    middleware=[validate_tool_call],
+)
 
 
 def register_skill_resources(server: MCPServer) -> None:
     """SK-6.4: expose skills/<name>/SKILL.md as read-only skill://<name>/SKILL.md.
 
-    TODO (#69): for each skill folder, server.add_resource(TextResource(uri=..., name=...,
+    TODO (#76): for each skill folder, server.add_resource(TextResource(uri=..., name=...,
     mime_type="text/markdown", text=...)). Read files at startup (SK-6.4 AC-2).
     """
 
