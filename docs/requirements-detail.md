@@ -26,7 +26,7 @@ SRS Table 4.6-A gives each code's trigger and next step, but no "what went wrong
 ### Rules
 
 - Messages and next steps are fixed strings with no values in them. Values the user needs (reset time, the field that failed, the accepted format) go in a separate `details` object, so the wording can be compared exactly.
-- `details` keys are allow-listed: `field`, `accepted`, `limit`, `reset_at`, `requested`, `remaining`, `video_id`, `channel_id`. Any other key is dropped. So is any value that looks like an email, OAuth token or API key (SEC-6).
+- `details` keys are allow-listed: `field`, `accepted`, `limit`, `reset_at`, `requested`, `remaining`, `video_id`, `channel_id`, `sign_in_url` (the consent link of IF-UI-7, when no browser opens). Any other key is dropped. So is any value that looks like an email, OAuth token or API key (SEC-6).
 - `case` (for example `expired` or `used` for CONFIRMATION_INVALID) is for logs and tests only and never reaches the user.
 
 ### Acceptance criteria

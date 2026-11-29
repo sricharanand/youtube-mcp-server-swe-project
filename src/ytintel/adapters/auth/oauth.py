@@ -1,0 +1,217 @@
+"""Sign-in, scope checks, refresh and sign-out (AUTH-1 to AUTH-4, IF-UI-7, LEG-4).
+
+- No stored sign-in: open Google's consent page and ask for read-only access only (AUTH-1).
+- Write access missing (stored or not): one request for read-only plus force-ssl; the
+  answer replaces the stored token (AUTH-2). Installed apps have no incremental
+  authorisation ([[youtube-oauth-installed-app]]).
+- The scopes Google actually granted are checked every time (AUTH-3).
+- A refresh that fails deletes the stored token and raises AUTH_REQUIRED with 0 data
+  calls (AUTH-4). The next request starts a fresh sign-in.
+- No browser: the error carries the sign-in link, and the listener keeps waiting for it in
+  the background (IF-UI-7).
+
+Open (#26): whether MCP clients give up on a tool call that waits for consent. If they do,
+the no-browser path below is the shape to use for every sign-in.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from collections.abc import Callable, Iterable
+from datetime import UTC
+from pathlib import Path
+from typing import Any
+
+from google.auth import exceptions as google_auth_errors
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+
+from ytintel.adapters.auth.loopback import LoopbackReceiver
+from ytintel.domain.errors import ErrorCode, YtIntelError
+from ytintel.domain.models import Scope
+from ytintel.observability.logging import register_secret
+from ytintel.ports.credentials import CredentialStore, OAuthGrant
+
+log = logging.getLogger(__name__)
+
+REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+TOKEN_URI = "https://oauth2.googleapis.com/token"  # noqa: S105 - a URL
+
+
+def _scopes(values: Iterable[str]) -> frozenset[Scope]:
+    known = {s.value: s for s in Scope}
+    return frozenset(known[v] for v in values if v in known)
+
+
+def _covers(granted: frozenset[Scope], needed: Scope) -> bool:
+    # force-ssl is read and write, so it also covers a read.
+    return needed in granted or (needed is Scope.READONLY and Scope.FORCE_SSL in granted)
+
+
+class GoogleAuth:
+    def __init__(
+        self,
+        store: CredentialStore,
+        client_secret_path: Callable[[], Path],
+        *,
+        receiver_factory: Callable[[], LoopbackReceiver] = LoopbackReceiver,
+        open_browser: Callable[[str], bool] = webbrowser.open,
+        flow_factory: Callable[..., Any] = InstalledAppFlow.from_client_secrets_file,
+        refresh: Callable[[Credentials], None] | None = None,
+    ) -> None:
+        self._store = store
+        self._client_secret_path = client_secret_path
+        self._receiver_factory = receiver_factory
+        self._open_browser = open_browser
+        self._flow_factory = flow_factory
+        self._refresh = refresh or (lambda creds: creds.refresh(Request()))
+        self._cached: Credentials | None = None
+        self._lock = threading.RLock()  # one sign-in or refresh at a time
+
+    # ----------------------------------------------------------- what the provider uses
+
+    def credentials_for(self, scope: Scope) -> Credentials:
+        with self._lock:
+            grant = self._store.load()
+            lacks_write = scope is Scope.FORCE_SSL and (
+                grant is None or Scope.FORCE_SSL not in grant.scopes
+            )
+            if lacks_write:
+                # One request for both, even when nothing is stored yet (AUTH-2).
+                grant = self.sign_in((Scope.READONLY, Scope.FORCE_SSL))
+            elif grant is None:
+                grant = self.sign_in((Scope.READONLY,))
+            if not _covers(grant.scopes, scope):
+                raise YtIntelError(ErrorCode.INSUFFICIENT_SCOPE, case="not_granted")
+            return self._fresh(grant)
+
+    def invalidate(self) -> None:
+        with self._lock:
+            self._cached = None
+            self._store.delete()
+
+    def _fresh(self, grant: OAuthGrant) -> Credentials:
+        creds = self._cached
+        if creds is None or creds.refresh_token != grant.refresh_token:
+            flow = self._flow_factory(
+                str(self._client_secret_path()), scopes=[s.value for s in grant.scopes]
+            )
+            config = flow.client_config
+            register_secret(config.get("client_secret", ""))
+            creds = Credentials(
+                token=None,
+                refresh_token=grant.refresh_token,
+                token_uri=config.get("token_uri", TOKEN_URI),
+                client_id=config["client_id"],
+                client_secret=config.get("client_secret"),
+                scopes=sorted(s.value for s in grant.scopes),
+            )
+        if not creds.valid:
+            try:
+                self._refresh(creds)
+            except google_auth_errors.RefreshError:
+                self.invalidate()
+                raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="refresh_failed") from None
+            except google_auth_errors.TransportError:
+                raise YtIntelError(ErrorCode.UPSTREAM_ERROR, case="network") from None
+        register_secret(creds.token or "")
+        self._cached = creds
+        return creds
+
+    # ----------------------------------------------------------- the consent flow
+
+    def sign_in(self, scopes: tuple[Scope, ...]) -> OAuthGrant:
+        """Open Google's consent page, wait up to 5 minutes, store what was granted."""
+        flow = self._flow_factory(str(self._client_secret_path()), scopes=[s.value for s in scopes])
+        receiver = self._receiver_factory()
+        try:
+            flow.redirect_uri = receiver.redirect_uri
+            url, state = flow.authorization_url(access_type="offline", prompt="consent")
+            register_secret(state)
+            try:
+                opened = self._open_browser(url)
+            except webbrowser.Error:
+                opened = False
+        except BaseException:
+            receiver.close()
+            raise
+        if not opened:
+            threading.Thread(
+                target=self._finish_quietly,
+                args=(flow, receiver, state, scopes),
+                name="ytintel-sign-in",
+                daemon=True,
+            ).start()
+            raise YtIntelError(
+                ErrorCode.AUTH_REQUIRED, case="no_browser", details={"sign_in_url": url}
+            )
+        return self._finish(flow, receiver, state, scopes)
+
+    def _finish_quietly(
+        self, flow: Any, receiver: LoopbackReceiver, state: str, scopes: tuple[Scope, ...]
+    ) -> None:
+        try:
+            self._finish(flow, receiver, state, scopes)
+        except YtIntelError as exc:
+            log.warning("Sign-in through the link did not finish: %s", exc)
+
+    def _finish(
+        self, flow: Any, receiver: LoopbackReceiver, state: str, scopes: tuple[Scope, ...]
+    ) -> OAuthGrant:
+        # Declining write access is a scope problem; declining sign-in itself is not.
+        refused = (
+            ErrorCode.INSUFFICIENT_SCOPE if Scope.FORCE_SSL in scopes else ErrorCode.AUTH_REQUIRED
+        )
+        params = receiver.wait()
+        if params is None:
+            raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="timeout")
+        if params.get("state") != state:
+            raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="state_mismatch")
+        code = params.get("code")
+        if not code:
+            raise YtIntelError(refused, case="declined")
+        register_secret(code)
+        # Without this, oauthlib raises when the user grants fewer scopes than asked;
+        # we want the grant so we can check it ourselves (AUTH-3).
+        os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"  # noqa: S105 - a flag, not a secret
+        try:
+            token = flow.fetch_token(code=code)
+        except Exception as exc:  # the library raises many types; none may leak the code
+            log.warning("Token exchange failed: %s", type(exc).__name__)
+            raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="exchange_failed") from None
+        creds = flow.credentials
+        raw = token.get("scope") or []
+        granted = _scopes(raw.split() if isinstance(raw, str) else raw)
+        if not creds.refresh_token:
+            raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="no_refresh_token")
+        expiry = creds.expiry.replace(tzinfo=UTC) if creds.expiry else None
+        grant = OAuthGrant(creds.refresh_token, creds.token, expiry, granted)
+        register_secret(creds.refresh_token)
+        register_secret(creds.token or "")
+        if not granted:
+            raise YtIntelError(refused, case="no_scopes")
+        self._cached = None
+        self._store.save(grant)
+        return grant
+
+
+def revoke(token: str, opener: Callable[..., Any] = urllib.request.urlopen) -> bool:
+    """Ask Google to revoke a token (LEG-4). False if Google could not be reached or said no."""
+    request = urllib.request.Request(
+        REVOKE_URL,
+        data=urllib.parse.urlencode({"token": token}).encode("ascii"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with opener(request, timeout=30) as response:
+            return bool(response.status == 200)
+    except (urllib.error.URLError, OSError):
+        return False
