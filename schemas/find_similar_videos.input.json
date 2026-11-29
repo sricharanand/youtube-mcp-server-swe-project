@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "video": {
+      "description": "A YouTube watch, youtu.be or Shorts URL, or an 11-character video ID.",
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Video",
+      "type": "string"
+    },
+    "limit": {
+      "default": 10,
+      "description": "A whole number from 1 to 50.",
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "video"
+  ],
+  "title": "find_similar_videos input",
+  "type": "object"
+}
