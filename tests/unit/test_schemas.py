@@ -82,7 +82,12 @@ def test_tools_list_publishes_the_same_schemas():
 # One valid result per tool. Each must pass both its model and its committed schema.
 EXAMPLES = {
     "find_similar_videos": {
-        "seed_video_id": VIDEO,
+        "seed": {
+            "video_id": VIDEO,
+            "url": f"https://www.youtube.com/watch?v={VIDEO}",
+            "duration": "12:34",
+            "untrusted": UNTRUSTED_VIDEO,
+        },
         "items": [
             {
                 "rank": 1,
@@ -101,7 +106,11 @@ EXAMPLES = {
         ],
     },
     "find_similar_channels": {
-        "seed_channel_id": CHANNEL,
+        "seed": {
+            "channel_id": CHANNEL,
+            "url": f"https://www.youtube.com/channel/{CHANNEL}",
+            "untrusted": {"title": "Some channel"},
+        },
         "items": [
             {
                 "rank": 1,
@@ -195,7 +204,7 @@ def test_a_real_result_validates_against_its_committed_schema():
     "name, change",
     [
         ("get_quota_status", {"units_used": -1}),
-        ("find_similar_videos", {"seed_video_id": "short"}),
+        ("find_similar_videos", {"seed": {"video_id": "short"}}),
         ("preview_playlist", {"created": True}),
         ("create_playlist", {"visibility": "public"}),
         ("recommend_videos", {"debug": "extra field"}),
@@ -237,14 +246,15 @@ def test_youtube_text_appears_only_under_untrusted(name):
         assert path in allowed or path[-2] == "untrusted", f"{name}: {'.'.join(path)}"
 
 
-@pytest.mark.req("SEC-5")
-def test_ranked_and_preview_items_carry_an_untrusted_object():
-    for name in (
-        "find_similar_videos",
-        "find_similar_channels",
-        "recommend_videos",
-        "preview_playlist",
-    ):
-        assert list(_paths_to(_schema(f"{name}.output.json"), "untrusted")) == [
-            ("items", "untrusted")
-        ]
+@pytest.mark.req("SEC-5", "SK-2.1")
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("find_similar_videos", [("seed", "untrusted"), ("items", "untrusted")]),
+        ("find_similar_channels", [("seed", "untrusted"), ("items", "untrusted")]),
+        ("recommend_videos", [("items", "untrusted")]),
+        ("preview_playlist", [("items", "untrusted")]),
+    ],
+)
+def test_seeds_and_items_carry_an_untrusted_object(name, expected):
+    assert list(_paths_to(_schema(f"{name}.output.json"), "untrusted")) == expected

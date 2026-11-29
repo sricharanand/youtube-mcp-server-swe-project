@@ -100,10 +100,19 @@ class SimilarVideo(_Out):
     untrusted: UntrustedVideoText = _untrusted()
 
 
+class SeedVideo(_Out):
+    """The video the user gave, so a client can describe it without another call (SK-2.1)."""
+
+    video_id: VideoId
+    url: VideoUrl
+    duration: Duration
+    untrusted: UntrustedVideoText = _untrusted()
+
+
 class FindSimilarVideosOutput(_Out):
     """FR-1.4, IF-UI-3."""
 
-    seed_video_id: VideoId
+    seed: SeedVideo
     items: list[SimilarVideo] = Field(max_length=50)
 
 
@@ -127,10 +136,16 @@ class SimilarChannel(_Out):
     untrusted: UntrustedChannelText = _untrusted()
 
 
+class SeedChannel(_Out):
+    channel_id: ChannelId
+    url: ChannelUrl
+    untrusted: UntrustedChannelText = _untrusted()
+
+
 class FindSimilarChannelsOutput(_Out):
     """FR-2.4, IF-UI-3."""
 
-    seed_channel_id: ChannelId
+    seed: SeedChannel
     items: list[SimilarChannel] = Field(max_length=50)
 
 
