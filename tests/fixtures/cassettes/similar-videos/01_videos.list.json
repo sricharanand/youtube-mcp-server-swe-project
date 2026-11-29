@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "kjBOesZCoqc",
+      "snippet": {
+        "publishedAt": "2016-08-05T01:01:44Z",
+        "channelId": "UCfixture000000000000001",
+        "title": "Essence of linear algebra preview",
+        "description": "Home page: https://fixture.invalid/link\nThis introduces the \"Essence of linear algebra\" series, aimed at animating the geometric intuitions underlying many of the topics taught in a standard linear algebra course.\nError corrections: \n- At one point I mistakenly allude to calculators using the Taylor expansion of sine for its computations, when in reality most use CORDIC (or something like it).\n- Around 30 seconds in, there is a typo in how the determinant is written, which should be ad - bc\n\nFull series: https://fixture.invalid/link\n\nFuture series like this are funded by the community, through Patreon, where supporters get early access as the series is being produced.\nhttps://fixture.invalid/link\nThanks to these viewers for their contributions to translations\nFrench: @fixture\nHebrew: Omer Tuchfeld\n\n------------------\n\n3blue1brown is a channel about animating math, in all senses of the word animate.  And you know the drill with YouTube, if you want to stay posted about new videos, subscribe, and click the bell to receive notifications (if you're into that).\n\nIf you are new to this channel and want to see more, a good place to start is this playlist: https://fixture.invalid/link\n\nVarious social media stuffs:\nWebsite: https://fixture.invalid/link\nTwitter: https://fixture.invalid/link\nPatreon: https://fixture.invalid/link\nFacebook: https://fixture.invalid/link\nReddit: https://fixture.invalid/link",
+        "channelTitle": "Fixture channel 1",
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {
+        "duration": "PT5M9S",
+        "contentRating": {}
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    }
+  ]
+}

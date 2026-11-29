@@ -188,6 +188,11 @@ class GoogleYouTubeProvider:
         channel_id: ChannelId | None = None,
         language: str | None = None,
     ) -> list[VideoId]:
+        # Spike S4: YouTube accepts q="" and answers with 50 arbitrary videos, so a query
+        # builder that produced nothing would spend a search from the daily 100 and get
+        # noise back. Refuse before the call instead (FR-1.2, AUTH-7).
+        if not query.strip():
+            raise YtIntelError(ErrorCode.INVALID_INPUT, case="empty_query")
         params: Json = {
             "part": "id",
             "type": "video",
@@ -204,6 +209,8 @@ class GoogleYouTubeProvider:
         return [VideoId(v) for v in dict.fromkeys(found) if v]
 
     def search_channels(self, query: str, *, max_results: int = 50) -> list[ChannelId]:
+        if not query.strip():  # as in search_videos: an empty q is accepted and costs a search
+            raise YtIntelError(ErrorCode.INVALID_INPUT, case="empty_query")
         request = (
             self._public()
             .search()
