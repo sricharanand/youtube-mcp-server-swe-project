@@ -131,7 +131,9 @@ def test_the_only_hosts_in_the_code_are_google() -> None:
     import re
 
     source = "".join(path.read_text(encoding="utf-8") for path in SRC.rglob("*.py"))
-    hosts = set(re.findall(r"https://([A-Za-z0-9.\-]+)", source))
+    # Some URLs live inside regular expressions, where a dot is written "\.". Drop the
+    # escapes first, or "https://www\.youtube\.com" reads as the host "www".
+    hosts = set(re.findall(r"https://([A-Za-z0-9.\-]+)", source.replace("\\.", ".")))
     allowed = {
         "oauth2.googleapis.com",
         "www.googleapis.com",
