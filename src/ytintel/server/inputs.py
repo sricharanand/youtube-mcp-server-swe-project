@@ -60,8 +60,18 @@ Language = Annotated[
 ]
 
 
+def _published_schema(schema: dict[str, Any]) -> None:
+    """What clients see (IF-SW-2): each argument described by its accepted format or
+    limit. Class docstrings are notes for developers and are left out."""
+    schema.pop("description", None)
+    for name, prop in schema.get("properties", {}).items():
+        if name in ACCEPTED:
+            text = ACCEPTED[name]
+            prop["description"] = text[0].upper() + text[1:] + "."
+
+
 class _Input(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=_published_schema)
 
 
 # --------------------------------------------------------------------------- one per tool
