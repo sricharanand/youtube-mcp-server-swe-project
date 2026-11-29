@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "topic": {
+      "description": "Text of 1 to 200 characters.",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Topic",
+      "type": "string"
+    },
+    "total_minutes": {
+      "description": "A whole number of minutes above 0.",
+      "exclusiveMinimum": 0,
+      "title": "Total Minutes",
+      "type": "integer"
+    },
+    "max_video_minutes": {
+      "description": "A whole number of minutes above 0.",
+      "exclusiveMinimum": 0,
+      "title": "Max Video Minutes",
+      "type": "integer"
+    },
+    "language": {
+      "description": "A language code such as \"en\" or \"pt-BR\".",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+      "title": "Language",
+      "type": "string"
+    },
+    "candidate_video_ids": {
+      "anyOf": [
+        {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{11}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "1 to 50 bare 11-character video IDs.",
+      "title": "Candidate Video Ids"
+    }
+  },
+  "required": [
+    "topic",
+    "total_minutes",
+    "max_video_minutes",
+    "language"
+  ],
+  "title": "preview_playlist input",
+  "type": "object"
+}

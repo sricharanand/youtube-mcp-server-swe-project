@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "PeriodInput": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "description": "A date as YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "description": "A date as YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "PeriodInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "period": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PeriodInput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Start and end dates as YYYY-MM-DD, with start not after end."
+    },
+    "compare_period": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PeriodInput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Start and end dates as YYYY-MM-DD, with start not after end."
+    }
+  },
+  "title": "analyse_engagement input",
+  "type": "object"
+}
