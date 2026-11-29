@@ -1,0 +1,1131 @@
+{
+  "videos": [
+    {
+      "id": "fx000000001",
+      "title": "Linear Algebra lecture 1: vectors",
+      "description": "A lesson on vectors in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "vectors",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 793,
+      "published_at": "2026-03-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000002",
+      "title": "Linear Algebra lecture 2: matrices",
+      "description": "A lesson on matrices in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "matrices",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Sample Channel 2",
+      "category_id": "27",
+      "duration_seconds": 1226,
+      "published_at": "2026-01-31T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000003",
+      "title": "Linear Algebra lecture 3: eigenvalues",
+      "description": "A lesson on eigenvalues in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "eigenvalues",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 1659,
+      "published_at": "2026-01-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000004",
+      "title": "Linear Algebra lecture 4: determinants",
+      "description": "A lesson on determinants in linear algebra. Synthetic text for tests.",
+      "tags": [],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Sample Channel 2",
+      "category_id": "27",
+      "duration_seconds": 2092,
+      "published_at": "2025-12-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000005",
+      "title": "Linear Algebra lecture 5: projections",
+      "description": "A lesson on projections in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "projections",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 2465,
+      "published_at": "2025-11-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000006",
+      "title": "Linear Algebra lecture 6: bases",
+      "description": "A lesson on bases in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "bases",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Sample Channel 2",
+      "category_id": "27",
+      "duration_seconds": 498,
+      "published_at": "2025-10-03T09:00:00+00:00",
+      "language": "en",
+      "is_public": false
+    },
+    {
+      "id": "fx000000007",
+      "title": "Linear Algebra lecture 7: vectors",
+      "description": "A lesson on vectors in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "vectors",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 931,
+      "published_at": "2025-09-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000008",
+      "title": "Linear Algebra lecture 8: matrices",
+      "description": "A lesson on matrices in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "matrices",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Sample Channel 2",
+      "category_id": "27",
+      "duration_seconds": 1364,
+      "published_at": "2025-08-04T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000009",
+      "title": "Linear Algebra lecture 9: eigenvalues",
+      "description": "A lesson on eigenvalues in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "eigenvalues",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 1797,
+      "published_at": "2025-07-05T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000010",
+      "title": "Linear Algebra lecture 10: determinants",
+      "description": "A lesson on determinants in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "determinants",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Sample Channel 2",
+      "category_id": "27",
+      "duration_seconds": 2170,
+      "published_at": "2025-06-05T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000011",
+      "title": "Linear Algebra lecture 11: projections",
+      "description": "A lesson on projections in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "projections",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 2603,
+      "published_at": "2025-05-06T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000012",
+      "title": "Linear Algebra lecture 12: bases",
+      "description": "A lesson on bases in linear algebra. Synthetic text for tests.",
+      "tags": [
+        "linear algebra",
+        "bases",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Sample Channel 2",
+      "category_id": "27",
+      "duration_seconds": 636,
+      "published_at": "2026-04-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000013",
+      "title": "Operating Systems lecture 1: processes",
+      "description": "A lesson on processes in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "processes",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000003",
+      "channel_title": "Sample Channel 3",
+      "category_id": "28",
+      "duration_seconds": 1069,
+      "published_at": "2026-03-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000014",
+      "title": "Operating Systems lecture 2: scheduling",
+      "description": "A lesson on scheduling in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "scheduling",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000004",
+      "channel_title": "Sample Channel 4",
+      "category_id": "28",
+      "duration_seconds": 1442,
+      "published_at": "2026-01-31T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000015",
+      "title": "Operating Systems lecture 3: paging",
+      "description": "A lesson on paging in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "paging",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000003",
+      "channel_title": "Sample Channel 3",
+      "category_id": "28",
+      "duration_seconds": 1875,
+      "published_at": "2026-01-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000016",
+      "title": "Operating Systems lecture 4: deadlocks",
+      "description": "A lesson on deadlocks in operating systems. Synthetic text for tests.",
+      "tags": [],
+      "channel_id": "UCfixture000000000000004",
+      "channel_title": "Sample Channel 4",
+      "category_id": "28",
+      "duration_seconds": 2308,
+      "published_at": "2025-12-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000017",
+      "title": "Operating Systems lecture 5: file systems",
+      "description": "A lesson on file systems in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "file systems",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000003",
+      "channel_title": "Sample Channel 3",
+      "category_id": "28",
+      "duration_seconds": 2741,
+      "published_at": "2025-11-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000018",
+      "title": "Operating Systems lecture 6: threads",
+      "description": "A lesson on threads in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "threads",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000004",
+      "channel_title": "Sample Channel 4",
+      "category_id": "28",
+      "duration_seconds": 774,
+      "published_at": "2025-10-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000019",
+      "title": "Operating Systems lecture 7: processes",
+      "description": "A lesson on processes in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "processes",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000003",
+      "channel_title": "Sample Channel 3",
+      "category_id": "28",
+      "duration_seconds": 1147,
+      "published_at": "2025-09-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000020",
+      "title": "Operating Systems lecture 8: scheduling",
+      "description": "A lesson on scheduling in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "scheduling",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000004",
+      "channel_title": "Sample Channel 4",
+      "category_id": "28",
+      "duration_seconds": 1580,
+      "published_at": "2025-08-04T09:00:00+00:00",
+      "language": "en",
+      "age_restricted": true
+    },
+    {
+      "id": "fx000000021",
+      "title": "Operating Systems lecture 9: paging",
+      "description": "A lesson on paging in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "paging",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000003",
+      "channel_title": "Sample Channel 3",
+      "category_id": "28",
+      "duration_seconds": 2013,
+      "published_at": "2025-07-05T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000022",
+      "title": "Operating Systems lecture 10: deadlocks",
+      "description": "A lesson on deadlocks in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "deadlocks",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000004",
+      "channel_title": "Sample Channel 4",
+      "category_id": "28",
+      "duration_seconds": 2446,
+      "published_at": "2025-06-05T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000023",
+      "title": "Operating Systems lecture 11: file systems",
+      "description": "A lesson on file systems in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "file systems",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000003",
+      "channel_title": "Sample Channel 3",
+      "category_id": "28",
+      "duration_seconds": 479,
+      "published_at": "2025-05-06T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000024",
+      "title": "Operating Systems lecture 12: threads",
+      "description": "A lesson on threads in operating systems. Synthetic text for tests.",
+      "tags": [
+        "operating systems",
+        "threads",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000004",
+      "channel_title": "Sample Channel 4",
+      "category_id": "28",
+      "duration_seconds": 852,
+      "published_at": "2026-04-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000025",
+      "title": "Python Programming lecture 1: functions",
+      "description": "A lesson on functions in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "functions",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "28",
+      "duration_seconds": 1285,
+      "published_at": "2026-03-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000026",
+      "title": "Python Programming lecture 2: classes",
+      "description": "A lesson on classes in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "classes",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "28",
+      "duration_seconds": 1718,
+      "published_at": "2026-01-31T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000027",
+      "title": "Python Programming lecture 3: generators",
+      "description": "A lesson on generators in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "generators",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "28",
+      "duration_seconds": 2151,
+      "published_at": "2026-01-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000028",
+      "title": "Python Programming lecture 4: decorators",
+      "description": "A lesson on decorators in python programming. Synthetic text for tests.",
+      "tags": [],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "28",
+      "duration_seconds": 2524,
+      "published_at": "2025-12-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000029",
+      "title": "Python Programming lecture 5: testing",
+      "description": "A lesson on testing in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "testing",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "28",
+      "duration_seconds": 557,
+      "published_at": "2025-11-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000030",
+      "title": "Python Programming lecture 6: packaging",
+      "description": "A lesson on packaging in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "packaging",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "28",
+      "duration_seconds": 990,
+      "published_at": "2025-10-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000031",
+      "title": "Python Programming lecture 7: functions",
+      "description": "A lesson on functions in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "functions",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "28",
+      "duration_seconds": 1423,
+      "published_at": "2025-09-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000032",
+      "title": "Python Programming lecture 8: classes",
+      "description": "A lesson on classes in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "classes",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "28",
+      "duration_seconds": 1856,
+      "published_at": "2025-08-04T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000033",
+      "title": "Python Programming lecture 9: generators",
+      "description": "A lesson on generators in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "generators",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "28",
+      "duration_seconds": 2229,
+      "published_at": "2025-07-05T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000034",
+      "title": "Python Programming lecture 10: decorators",
+      "description": "A lesson on decorators in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "decorators",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "28",
+      "duration_seconds": 2662,
+      "published_at": "2025-06-05T09:00:00+00:00",
+      "language": "en",
+      "live_status": "upcoming"
+    },
+    {
+      "id": "fx000000035",
+      "title": "Python Programming lecture 11: testing",
+      "description": "A lesson on testing in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "testing",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "28",
+      "duration_seconds": 695,
+      "published_at": "2025-05-06T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000036",
+      "title": "Python Programming lecture 12: packaging",
+      "description": "A lesson on packaging in python programming. Synthetic text for tests.",
+      "tags": [
+        "python programming",
+        "packaging",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "28",
+      "duration_seconds": 1128,
+      "published_at": "2026-04-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000037",
+      "title": "Spanish Grammar lecture 1: verbs",
+      "description": "A lesson on verbs in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "verbs",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 1501,
+      "published_at": "2026-03-02T09:00:00+00:00",
+      "language": "es"
+    },
+    {
+      "id": "fx000000038",
+      "title": "Spanish Grammar lecture 2: articles",
+      "description": "A lesson on articles in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "articles",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "27",
+      "duration_seconds": 1934,
+      "published_at": "2026-01-31T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000039",
+      "title": "Spanish Grammar lecture 3: past tense",
+      "description": "A lesson on past tense in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "past tense",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 2367,
+      "published_at": "2026-01-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000040",
+      "title": "Spanish Grammar lecture 4: subjunctive",
+      "description": "A lesson on subjunctive in spanish grammar. Synthetic text for tests.",
+      "tags": [],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "27",
+      "duration_seconds": 400,
+      "published_at": "2025-12-02T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000041",
+      "title": "Spanish Grammar lecture 5: pronouns",
+      "description": "A lesson on pronouns in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "pronouns",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 833,
+      "published_at": "2025-11-02T09:00:00+00:00",
+      "language": "es"
+    },
+    {
+      "id": "fx000000042",
+      "title": "Spanish Grammar lecture 6: questions",
+      "description": "A lesson on questions in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "questions",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "27",
+      "duration_seconds": 1206,
+      "published_at": "2025-10-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000043",
+      "title": "Spanish Grammar lecture 7: verbs",
+      "description": "A lesson on verbs in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "verbs",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 1639,
+      "published_at": "2025-09-03T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000044",
+      "title": "Spanish Grammar lecture 8: articles",
+      "description": "A lesson on articles in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "articles",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "27",
+      "duration_seconds": 2072,
+      "published_at": "2025-08-04T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000045",
+      "title": "Spanish Grammar lecture 9: past tense",
+      "description": "A lesson on past tense in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "past tense",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 2505,
+      "published_at": "2025-07-05T09:00:00+00:00",
+      "language": "es"
+    },
+    {
+      "id": "fx000000046",
+      "title": "Spanish Grammar lecture 10: subjunctive",
+      "description": "A lesson on subjunctive in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "subjunctive",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "27",
+      "duration_seconds": 538,
+      "published_at": "2025-06-05T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000047",
+      "title": "Spanish Grammar lecture 11: pronouns",
+      "description": "A lesson on pronouns in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "pronouns",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Sample Channel 1",
+      "category_id": "27",
+      "duration_seconds": 911,
+      "published_at": "2025-05-06T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000048",
+      "title": "Spanish Grammar lecture 12: questions",
+      "description": "A lesson on questions in spanish grammar. Synthetic text for tests.",
+      "tags": [
+        "spanish grammar",
+        "questions",
+        "lesson"
+      ],
+      "channel_id": "UCfixture000000000000005",
+      "channel_title": "Sample Channel 5",
+      "category_id": "27",
+      "duration_seconds": 1344,
+      "published_at": "2026-04-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000049",
+      "title": "Pasta Cooking Basics 1",
+      "description": "Unrelated synthetic video.",
+      "tags": [
+        "misc"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "22",
+      "duration_seconds": 300,
+      "published_at": "2026-04-16T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000050",
+      "title": "Speedrun Highlights 2",
+      "description": "Unrelated synthetic video.",
+      "tags": [
+        "misc"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "22",
+      "duration_seconds": 540,
+      "published_at": "2026-04-01T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000051",
+      "title": "Garden Tour 3",
+      "description": "Unrelated synthetic video.",
+      "tags": [
+        "misc"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "22",
+      "duration_seconds": 780,
+      "published_at": "2026-03-17T09:00:00+00:00",
+      "language": "en"
+    },
+    {
+      "id": "fx000000052",
+      "title": "City Walk 4",
+      "description": "Unrelated synthetic video.",
+      "tags": [
+        "misc"
+      ],
+      "channel_id": "UCfixture000000000000006",
+      "channel_title": "Sample Channel 6",
+      "category_id": "22",
+      "duration_seconds": 1020,
+      "published_at": "2026-03-02T09:00:00+00:00",
+      "language": "en"
+    }
+  ],
+  "channels": [
+    {
+      "id": "UCfixture000000000000001",
+      "title": "Sample Channel 1",
+      "description": "Synthetic channel number 1 for tests.",
+      "keywords": [
+        "study",
+        "lessons"
+      ],
+      "subscriber_count": 10001,
+      "video_count": 21
+    },
+    {
+      "id": "UCfixture000000000000002",
+      "title": "Sample Channel 2",
+      "description": "Synthetic channel number 2 for tests.",
+      "keywords": [
+        "study",
+        "lessons"
+      ],
+      "subscriber_count": 100002,
+      "video_count": 22
+    },
+    {
+      "id": "UCfixture000000000000003",
+      "title": "Sample Channel 3",
+      "description": "Synthetic channel number 3 for tests.",
+      "keywords": [
+        "study",
+        "lessons"
+      ],
+      "subscriber_count": 1000003,
+      "video_count": 23
+    },
+    {
+      "id": "UCfixture000000000000004",
+      "title": "Sample Channel 4",
+      "description": "Synthetic channel number 4 for tests.",
+      "keywords": [
+        "study",
+        "lessons"
+      ],
+      "subscriber_count": 1004,
+      "video_count": 24
+    },
+    {
+      "id": "UCfixture000000000000005",
+      "title": "Sample Channel 5",
+      "description": "Synthetic channel number 5 for tests.",
+      "keywords": [
+        "study",
+        "lessons"
+      ],
+      "subscriber_count": 10005,
+      "video_count": 25
+    },
+    {
+      "id": "UCfixture000000000000006",
+      "title": "Sample Channel 6",
+      "description": "Synthetic channel number 6 for tests.",
+      "keywords": [
+        "study",
+        "lessons"
+      ],
+      "subscriber_count": 100006,
+      "video_count": 26
+    }
+  ],
+  "categories": [
+    {
+      "id": "22",
+      "title": "People & Blogs"
+    },
+    {
+      "id": "27",
+      "title": "Education"
+    },
+    {
+      "id": "28",
+      "title": "Science & Technology"
+    }
+  ],
+  "searches": {
+    "linear algebra": [
+      "fx000000001",
+      "fx000000002",
+      "fx000000003",
+      "fx000000004",
+      "fx000000005",
+      "fx000000006",
+      "fx000000007",
+      "fx000000008",
+      "fx000000009",
+      "fx000000010",
+      "fx000000011",
+      "fx000000012"
+    ],
+    "operating systems": [
+      "fx000000013",
+      "fx000000014",
+      "fx000000015",
+      "fx000000016",
+      "fx000000017",
+      "fx000000018",
+      "fx000000019",
+      "fx000000020",
+      "fx000000021",
+      "fx000000022",
+      "fx000000023",
+      "fx000000024"
+    ],
+    "python programming": [
+      "fx000000025",
+      "fx000000026",
+      "fx000000027",
+      "fx000000028",
+      "fx000000029",
+      "fx000000030",
+      "fx000000031",
+      "fx000000032",
+      "fx000000033",
+      "fx000000034",
+      "fx000000035",
+      "fx000000036"
+    ],
+    "spanish grammar": [
+      "fx000000037",
+      "fx000000038",
+      "fx000000039",
+      "fx000000040",
+      "fx000000041",
+      "fx000000042",
+      "fx000000043",
+      "fx000000044",
+      "fx000000045",
+      "fx000000046",
+      "fx000000047",
+      "fx000000048"
+    ]
+  },
+  "user": {
+    "channel_id": "UCfixture000000000000900",
+    "liked": [
+      {
+        "video_id": "fx000000001",
+        "added_at": "2026-05-01T09:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000007",
+        "added_at": "2026-05-07T10:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000012",
+        "added_at": "2026-05-13T11:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000017",
+        "added_at": "2026-05-19T12:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000022",
+        "added_at": "2026-05-25T13:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000027",
+        "added_at": "2026-05-31T09:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000032",
+        "added_at": "2026-06-06T10:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000037",
+        "added_at": "2026-06-12T11:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000042",
+        "added_at": "2026-06-18T12:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000047",
+        "added_at": "2026-06-24T13:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000052",
+        "added_at": "2026-06-30T09:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000005",
+        "added_at": "2026-07-06T10:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000011",
+        "added_at": "2026-07-12T11:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000016",
+        "added_at": "2026-07-18T12:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000021",
+        "added_at": "2026-07-24T13:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000026",
+        "added_at": "2026-07-30T09:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000031",
+        "added_at": "2026-08-05T10:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000036",
+        "added_at": "2026-08-11T11:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000041",
+        "added_at": "2026-08-17T12:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000046",
+        "added_at": "2026-08-23T13:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000051",
+        "added_at": "2026-08-29T09:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000004",
+        "added_at": "2026-09-04T10:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000010",
+        "added_at": "2026-09-10T11:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000015",
+        "added_at": "2026-09-16T12:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000020",
+        "added_at": "2026-09-22T13:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000025",
+        "added_at": "2026-09-28T09:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000030",
+        "added_at": "2026-10-04T10:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000035",
+        "added_at": "2026-10-10T11:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000040",
+        "added_at": "2026-10-16T12:00:00+00:00"
+      },
+      {
+        "video_id": "fx000000045",
+        "added_at": "2026-10-22T13:00:00+00:00"
+      }
+    ],
+    "playlists": {
+      "PLfixture0000000001": [
+        {
+          "video_id": "fx000000001",
+          "added_at": "2026-05-01T09:00:00+00:00"
+        },
+        {
+          "video_id": "fx000000002",
+          "added_at": "2026-05-21T09:00:00+00:00"
+        },
+        {
+          "video_id": "fx000000003",
+          "added_at": "2026-06-10T09:00:00+00:00"
+        },
+        {
+          "video_id": "fx000000004",
+          "added_at": "2026-06-30T09:00:00+00:00"
+        }
+      ],
+      "PLfixture0000000002": [
+        {
+          "video_id": "fx000000012",
+          "added_at": "2026-05-01T09:00:00+00:00"
+        },
+        {
+          "video_id": "fx000000013",
+          "added_at": "2026-05-10T09:00:00+00:00"
+        },
+        {
+          "video_id": "fx000000014",
+          "added_at": "2026-05-19T09:00:00+00:00"
+        }
+      ]
+    },
+    "subscriptions": [
+      {
+        "channel_id": "UCfixture000000000000001",
+        "channel_title": "Sample Channel 1",
+        "subscribed_at": "2026-05-26T09:00:00+00:00"
+      },
+      {
+        "channel_id": "UCfixture000000000000003",
+        "channel_title": "Sample Channel 3",
+        "subscribed_at": "2026-07-15T09:00:00+00:00"
+      },
+      {
+        "channel_id": "UCfixture000000000000005",
+        "channel_title": "Sample Channel 5",
+        "subscribed_at": "2026-09-03T09:00:00+00:00"
+      }
+    ]
+  }
+}
