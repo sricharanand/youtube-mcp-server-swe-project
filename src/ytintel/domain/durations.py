@@ -23,11 +23,16 @@ def parse_iso8601(text: str) -> int:
 
 
 def format_mmss(seconds: int) -> str:
-    """Format as mm:ss with minutes uncapped (4:59, 75:00, 120:00)."""
+    """Format as mm:ss, two-digit minutes, uncapped (04:59, 75:00, 120:00).
+
+    Two digits even below ten, so a column of durations lines up and every tool
+    output reads the same (IF-UI-2). `server/envelope.format_duration` is the
+    same format; this is the one the domain and the services use.
+    """
     if seconds < 0:
         raise ValueError("seconds must not be negative")
     minutes, secs = divmod(seconds, 60)
-    return f"{minutes}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
 
 
 def is_live_or_unknown(seconds: int) -> bool:

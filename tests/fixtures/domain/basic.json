@@ -1,0 +1,161 @@
+{
+  "videos": [
+    {
+      "id": "vidfixture1",
+      "title": "Linear algebra: vectors",
+      "description": "Linear algebra: vectors. A made-up lesson for tests.",
+      "tags": [
+        "linear algebra",
+        "vectors"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Fixture Maths",
+      "category_id": "27",
+      "duration_seconds": 600,
+      "language": "en"
+    },
+    {
+      "id": "vidfixture2",
+      "title": "Linear algebra: matrices",
+      "description": "Linear algebra: matrices. A made-up lesson for tests.",
+      "tags": [
+        "linear algebra",
+        "matrices"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Fixture Maths",
+      "category_id": "27",
+      "duration_seconds": 900,
+      "language": "en"
+    },
+    {
+      "id": "vidfixture3",
+      "title": "Eigenvalues explained",
+      "description": "Eigenvalues explained. A made-up lesson for tests.",
+      "tags": [
+        "linear algebra",
+        "eigenvalues"
+      ],
+      "channel_id": "UCfixture000000000000001",
+      "channel_title": "Fixture Maths",
+      "category_id": "27",
+      "duration_seconds": 1200,
+      "language": "en"
+    },
+    {
+      "id": "vidfixture4",
+      "title": "Python lists for beginners",
+      "description": "Python lists for beginners. A made-up lesson for tests.",
+      "tags": [
+        "python",
+        "programming"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Fixture Code",
+      "category_id": "27",
+      "duration_seconds": 480,
+      "language": "en"
+    },
+    {
+      "id": "vidfixture5",
+      "title": "Vector spaces in practice",
+      "description": "Vector spaces in practice. A made-up lesson for tests.",
+      "tags": [
+        "vectors",
+        "vector spaces"
+      ],
+      "channel_id": "UCfixture000000000000002",
+      "channel_title": "Fixture Code",
+      "category_id": "27",
+      "duration_seconds": 750,
+      "language": "en"
+    }
+  ],
+  "channels": [
+    {
+      "id": "UCfixture000000000000001",
+      "title": "Fixture Maths",
+      "description": "Made-up maths channel",
+      "keywords": [
+        "linear algebra",
+        "maths"
+      ],
+      "subscriber_count": 52000,
+      "video_count": 40
+    },
+    {
+      "id": "UCfixture000000000000002",
+      "title": "Fixture Code",
+      "description": "Made-up programming channel",
+      "keywords": [
+        "python"
+      ],
+      "subscriber_count": 8000,
+      "video_count": 12
+    }
+  ],
+  "categories": [
+    {
+      "id": "27",
+      "title": "Education"
+    },
+    {
+      "id": "28",
+      "title": "Science & Technology"
+    }
+  ],
+  "handles": {
+    "@fixturemaths": "UCfixture000000000000001"
+  },
+  "default_search": [
+    "vidfixture1",
+    "vidfixture2",
+    "vidfixture3",
+    "vidfixture4",
+    "vidfixture5"
+  ],
+  "default_channel_search": [
+    "UCfixture000000000000001",
+    "UCfixture000000000000002"
+  ],
+  "user": {
+    "channel_id": "UCfixtureuser00000000001",
+    "liked": [
+      {
+        "video_id": "vidfixture1",
+        "added_at": "2026-01-15T10:00:00+00:00"
+      },
+      {
+        "video_id": "vidfixture2",
+        "added_at": "2026-02-15T10:00:00+00:00"
+      },
+      {
+        "video_id": "vidfixture3",
+        "added_at": "2026-03-15T10:00:00+00:00"
+      },
+      {
+        "video_id": "vidfixture4",
+        "added_at": "2026-04-15T10:00:00+00:00"
+      },
+      {
+        "video_id": "vidfixture5",
+        "added_at": "2026-05-15T10:00:00+00:00"
+      }
+    ],
+    "playlists": {
+      "PLfixtureuser01": [
+        {
+          "video_id": "vidfixture1",
+          "added_at": "2026-06-01T10:00:00+00:00"
+        }
+      ]
+    },
+    "subscriptions": [
+      {
+        "channel_id": "UCfixture000000000000001",
+        "channel_title": "Fixture Maths",
+        "subscribed_at": "2026-02-01T10:00:00+00:00"
+      }
+    ]
+  }
+}
