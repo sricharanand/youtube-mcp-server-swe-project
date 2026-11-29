@@ -22,6 +22,7 @@ Entry point to the team's second brain (PARA structure).
 - [[youtube-quota-costs]] - quota buckets and unit costs (June 2026 model)
 - [[youtube-oauth-installed-app]] - OAuth flow and token lifetime for installed apps
 - [[oauth-on-stdio-spike]] - Spike S1: stdout, timeout and logging behaviour of the sign-in flow
+- [[youtube-api-error-reasons]] - Spikes S4 and S5: real error reasons, and what one FR-1 run really costs
 - [[prompt-injection-and-confirmation]] - prompt injection risks and server-enforced confirmation
 - [[iso-8601-durations]] - how YouTube reports video length and how to parse it
 - [[tf-idf-cosine-similarity]] - TF-IDF weights and cosine similarity, with a worked example

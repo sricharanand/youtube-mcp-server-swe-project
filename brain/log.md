@@ -20,3 +20,4 @@
 2026-11-28 | ingest | Thapan | added SDK argument-validation research note ([[mcp-sdk-argument-validation]]) | PR #121
 2026-11-28 | manual | Thapan | added ai-session note ([[ai-session-d3-integration-and-server-layer]]) | PR #121
 2026-11-29 | manual | Thrissha Arcot | added ai-session note ([[ai-session-platform-adapters]]) | PR #135
+2026-11-29 | ingest | Thrissha Arcot | added spike S4/S5 findings from live API calls ([[youtube-api-error-reasons]]) | PR #135
