@@ -214,6 +214,9 @@ def test_three_5xx_answers_give_upstream_error(provider, http) -> None:
         (403, "forbidden", ErrorCode.INTERNAL_ERROR),
         (403, "insufficientPermissions", ErrorCode.INSUFFICIENT_SCOPE),
         (401, "", ErrorCode.AUTH_REQUIRED),
+        # Seen for real in spike S4: a wrong API key, and a bad region code.
+        (400, "badRequest", ErrorCode.INTERNAL_ERROR),
+        (400, "invalidRegionCode", ErrorCode.INTERNAL_ERROR),
     ],
 )
 def test_errors_are_mapped_by_reason_without_retry(provider, http, status, reason, code):
@@ -283,3 +286,15 @@ def test_no_update_or_delete_call_exists_in_the_adapter() -> None:
     source = (folder / "google_provider.py").read_text(encoding="utf-8")
     assert ".delete(" not in source and ").update(" not in source
     assert source.count(".insert(") == 2
+
+
+@pytest.mark.req("AUTH-7", "FR-1.2")
+@pytest.mark.parametrize("query", ["", "   ", "\n\t"])
+def test_a_blank_search_query_costs_nothing(provider, http, ledger, clock, query) -> None:
+    """Spike S4: YouTube answers q="" with 50 arbitrary videos, so we refuse before calling."""
+    for search in (provider.search_videos, provider.search_channels):
+        with pytest.raises(YtIntelError) as caught:
+            search(query)
+        assert caught.value.code is ErrorCode.INVALID_INPUT
+    assert http.requests == []
+    assert ledger.usage(clock.now()).searches_used == 0
