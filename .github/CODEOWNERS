@@ -7,3 +7,6 @@
 /.github/                            @sricharanand @Thrissha-Arcot
 /skills/                             @SapphireGaze21 @sricharanand
 /brain/                              @SapphireGaze21 @Thrissha-Arcot @sricharanand
+/src/ytintel/config.py @Thrissha-Arcot @SapphireGaze21
+/src/ytintel/domain/models.py @sricharanand @Thrissha-Arcot @SapphireGaze21
+/src/ytintel/ports/ @sricharanand @Thrissha-Arcot @SapphireGaze21
