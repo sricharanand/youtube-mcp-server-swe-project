@@ -30,7 +30,7 @@ from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.server.envelope import build_result
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import INPUT_MODELS, parse_arguments
-from ytintel.server.outputs import QuotaStatus
+from ytintel.server.outputs import OUTPUT_MODELS, QuotaStatus
 
 log = logging.getLogger(__name__)
 
@@ -44,11 +44,16 @@ class ToolSpec:
     description: str  # at most 2 sentences (IF-UI-8)
     annotations: ToolAnnotations
     handler: Handler
-    output_model: type[BaseModel] | None = None
+    quota_cost: str  # worst case, for docs/tools.md; cost_model.py replaces it (AUTH-7)
+    errors: tuple[ErrorCode, ...]  # codes this tool can return (Table 4.6-A)
 
     @property
     def input_model(self) -> type[BaseModel]:
         return INPUT_MODELS[self.name]
+
+    @property
+    def output_model(self) -> type[BaseModel]:
+        return OUTPUT_MODELS[self.name]
 
 
 # --------------------------------------------------------------------------- handlers
@@ -63,6 +68,7 @@ def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
     # TODO (#40): ask the quota service instead of placeholders.
     status = QuotaStatus(
         searches_used=0,
+        searches_remaining=100,
         units_used=0,
         units_remaining=10_000,
         resets_at="2026-11-26T08:00:00Z",
@@ -71,6 +77,19 @@ def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
 
 
 # --------------------------------------------------------------------------- the 7 tools
+
+E = ErrorCode
+# Every tool can return these two; tools that call YouTube can also run out of quota or
+# meet a Google outage.
+_ALWAYS = (E.INVALID_INPUT, E.INTERNAL_ERROR)
+_CALLS_YOUTUBE = (E.QUOTA_INSUFFICIENT, E.QUOTA_EXCEEDED, E.UPSTREAM_ERROR)
+
+
+def _codes(*codes: ErrorCode) -> tuple[ErrorCode, ...]:
+    """The given codes plus _ALWAYS, in Table 4.6-A order."""
+    chosen = set(codes) | set(_ALWAYS)
+    return tuple(code for code in ErrorCode if code in chosen)
+
 
 # Reads the user's own YouTube data or public YouTube data, and changes nothing.
 _READS_YOUTUBE = ToolAnnotations(read_only_hint=True, open_world_hint=True)
@@ -86,6 +105,8 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
+        quota_cost="At most 3 searches and 10 units (PERF-2).",
+        errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
         name="find_similar_channels",
@@ -96,6 +117,10 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
+        quota_cost=(
+            "At most 3 searches (FR-2.2), plus 1 unit per channels.list or videos.list call."
+        ),
+        errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
         name="recommend_videos",
@@ -106,6 +131,11 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
+        quota_cost=(
+            "At most 3 searches (FR-3.3), plus 1 unit"
+            " per page of activity and per videos.list call."
+        ),
+        errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
         name="analyse_engagement",
@@ -117,6 +147,10 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
+        quota_cost=(
+            "No searches; 1 unit per page of activity and per videos.list or channels.list call."
+        ),
+        errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),
     ToolSpec(
         name="preview_playlist",
@@ -128,6 +162,11 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=_READS_YOUTUBE,
         handler=_not_wired,
+        quota_cost=(
+            "At most 3 searches (FR-5.10), plus 1 unit per videos.list call. With"
+            " candidate_video_ids: no searches and 1 unit (ADR-0009)."
+        ),
+        errors=_codes(*_CALLS_YOUTUBE),
     ),
     ToolSpec(
         name="create_playlist",
@@ -144,6 +183,16 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             open_world_hint=True,
         ),
         handler=_not_wired,
+        quota_cost=(
+            "1 unit to check the channel, 50 for the playlist and 50 per video: 551 for 10 videos."
+        ),
+        errors=_codes(
+            E.AUTH_REQUIRED,
+            E.INSUFFICIENT_SCOPE,
+            E.NO_CHANNEL,
+            E.CONFIRMATION_INVALID,
+            *_CALLS_YOUTUBE,
+        ),
     ),
     ToolSpec(
         name="get_quota_status",
@@ -154,7 +203,8 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
         handler=_get_quota_status,
-        output_model=QuotaStatus,
+        quota_cost="None.",
+        errors=_codes(),
     ),
 )
 

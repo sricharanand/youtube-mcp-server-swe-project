@@ -44,18 +44,27 @@ def test_parse_invalid_raises(text):
 @pytest.mark.parametrize(
     "seconds, expected",
     [
-        (299, "4:59"),
-        (300, "5:00"),
+        (299, "04:59"),
+        (300, "05:00"),
         (1199, "19:59"),
         (3600, "60:00"),
         (4500, "75:00"),
         (7200, "120:00"),
-        (0, "0:00"),
-        (5, "0:05"),
+        (0, "00:00"),
+        (5, "00:05"),
     ],
 )
 def test_format_mmss(seconds, expected):
     assert format_mmss(seconds) == expected
+
+
+@pytest.mark.req("IF-UI-2")
+@pytest.mark.parametrize("seconds", [0, 5, 59, 60, 299, 600, 3599, 3600, 7200, 86399])
+def test_the_two_duration_formatters_agree(seconds):
+    """A tool's output must not depend on which formatter a service reached for."""
+    from ytintel.server.envelope import format_duration
+
+    assert format_mmss(seconds) == format_duration(seconds)
 
 
 @pytest.mark.req("FR-5.4")

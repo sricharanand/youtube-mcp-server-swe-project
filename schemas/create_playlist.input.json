@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "confirmation_token": {
+      "description": "The confirmation_token from the latest preview.",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Confirmation Token",
+      "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 150,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Text of 1 to 150 characters.",
+      "title": "Title"
+    }
+  },
+  "required": [
+    "confirmation_token"
+  ],
+  "title": "create_playlist input",
+  "type": "object"
+}
