@@ -9,10 +9,11 @@ import pytest
 from mcp import Client
 from mcp.server import MCPServer
 
+from ytintel.domain.errors import ErrorCode
 from ytintel.server import app
-from ytintel.server.envelope import build_result
+from ytintel.server.errors import error_result
 from ytintel.server.inputs import INPUT_MODELS
-from ytintel.server.outputs import QuotaStatus
+from ytintel.server.outputs import OUTPUT_MODELS
 from ytintel.server.tools import (
     TOOL_SPECS,
     TOOLS_BY_NAME,
@@ -49,17 +50,18 @@ def _call(server, name, arguments):
 
 
 def _spy_server(name):
-    """A server with one tool whose handler records what it was called with."""
+    """A server with one tool whose handler records what it was called with.
+
+    It answers with an error result, which the SDK doesn't check against the output
+    schema, so the spy works for every tool.
+    """
     calls = []
 
     def handler(_ctx, args):
         calls.append(args)
-        return build_result(
-            ["Called."],
-            QuotaStatus(searches_used=0, units_used=0, units_remaining=0, resets_at="x"),
-        )
+        return error_result(ErrorCode.INTERNAL_ERROR)
 
-    spec = dataclasses.replace(TOOLS_BY_NAME[name], handler=handler, output_model=None)
+    spec = dataclasses.replace(TOOLS_BY_NAME[name], handler=handler)
     server = MCPServer("spy", tools=[build_tool(spec)], middleware=[validate_tool_call])
     return server, calls
 
@@ -126,9 +128,9 @@ def test_published_input_schemas_are_the_input_models():
 
 
 @pytest.mark.req("IF-SW-2")
-def test_get_quota_status_publishes_its_output_schema():
-    tool = next(tool for tool in _list(app.mcp) if tool.name == "get_quota_status")
-    assert set(tool.output_schema["properties"]) == set(QuotaStatus.model_fields)
+def test_every_tool_publishes_its_output_schema():
+    for tool in _list(app.mcp):
+        assert set(tool.output_schema["properties"]) == set(OUTPUT_MODELS[tool.name].model_fields)
 
 
 # --------------------------------------------------------------------------- middleware
@@ -196,7 +198,7 @@ def test_valid_arguments_reach_the_tool_after_our_checks():
             "candidate_video_ids": ["abcdefghijk", "bcdefghijkl", "abcdefghijk"],
         },
     )
-    assert not result.is_error
+    assert result.structured_content["code"] == "INTERNAL_ERROR"  # the spy's own answer
     (args,) = calls
     assert args.topic == "linear algebra"
     assert args.candidate_video_ids == ["abcdefghijk", "bcdefghijkl"]

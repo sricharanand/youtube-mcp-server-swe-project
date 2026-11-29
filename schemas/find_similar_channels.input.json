@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "channel": {
+      "description": "A YouTube channel URL, an @handle or a channel ID.",
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Channel",
+      "type": "string"
+    },
+    "limit": {
+      "default": 10,
+      "description": "A whole number from 1 to 50.",
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "channel"
+  ],
+  "title": "find_similar_channels input",
+  "type": "object"
+}
