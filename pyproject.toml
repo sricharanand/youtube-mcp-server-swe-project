@@ -70,6 +70,13 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 check_untyped_defs = true
 
+# Google's libraries ship without type information.
+untyped_calls_exclude = ["google"]
+
+[[tool.mypy.overrides]]
+module = ["googleapiclient.*", "google_auth_httplib2", "google_auth_oauthlib.*", "httplib2"]
+ignore_missing_imports = true
+
 # Pure core and contracts are held to --strict (QA-MAINT-1, 03 §0.1).
 [[tool.mypy.overrides]]
 module = ["ytintel.domain.*", "ytintel.ports.*"]
