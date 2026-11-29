@@ -28,6 +28,7 @@ candidates). Every team member must be able to explain every merged line
    multi-word tags also kept as a joined token (linear_algebra).
 4. Field weights are title x2, tags x1.5, description x1, applied to the
    counts before TF when a document is built. Changing them needs a new ADR.
+   Implemented as repeat counts 4, 3 and 2, which keep the same ratios.
 
 ## Consequences
 - Good: about 40 readable lines that the whole team can explain; fully
