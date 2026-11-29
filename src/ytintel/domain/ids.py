@@ -30,10 +30,13 @@ class ChannelRef:
 
 def _split_url(text: str) -> tuple[str, list[str], str]:
     """Return (lowercase host, non-empty path segments, query) of an http(s) URL."""
-    parsed = urlparse(text)
+    try:
+        parsed = urlparse(text)
+        host = (parsed.hostname or "").lower()
+    except ValueError:
+        raise InvalidReference("not a valid link") from None
     if parsed.scheme not in ("http", "https"):
         raise InvalidReference("only http(s) links are accepted")
-    host = (parsed.hostname or "").lower()
     segments = [s for s in parsed.path.split("/") if s]
     return host, segments, parsed.query
 

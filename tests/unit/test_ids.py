@@ -36,7 +36,9 @@ def test_fr_1_1_ac1_all_forms_give_same_id(text):
         f"https://evil.com/watch?v={VID}",  # wrong host
         f"https://youtube.com.evil.com/watch?v={VID}",  # lookalike host
         "https://www.youtube.com/watch",  # no v=
-        f"https://www.youtube.com/watch?v={VID}xx",  # ID too long
+        f"https://www.youtube.com/watch?v={VID}xx",  # ID too long,
+        "http://[::1",
+        "https://[www.youtube.com/watch",
     ],
 )
 def test_fr_1_6_ac1_bad_video_refs_rejected(text):
@@ -73,6 +75,7 @@ def test_fr_2_1_channel_forms(text, kind, value):
         "https://www.youtube.com/c/somename",  # /c/ can't be resolved by the API
         "UC123",  # too short
         f"https://evil.com/channel/{CH}",
+        "http://[::1/@x",
     ],
 )
 def test_fr_2_6_bad_channel_refs_rejected(text):
