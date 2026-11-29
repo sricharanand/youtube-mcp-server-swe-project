@@ -121,6 +121,12 @@ To start the server by hand, run `uv run python -m ytintel` in the repository fo
 ## Account commands
 
 ```bash
-uv run ytintel quota          # searches and units used and left on this computer
-uv run ytintel auth logout    # revoke access, delete the sign-in and local data
+uv run ytintel auth login            # sign in now (add --write to allow playlist creation)
+uv run ytintel auth status           # whether a sign-in is stored, and what it allows
+uv run ytintel quota                 # searches and units used and left on this computer
+uv run ytintel auth logout           # revoke access, delete the sign-in and local data
 ```
+
+Signing in here first is worth doing before a demo. Consent takes about a minute, and an
+AI client may give up on a tool call that waits that long; once the sign-in is stored, the
+tools use it straight away.
