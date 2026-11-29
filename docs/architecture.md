@@ -435,7 +435,7 @@ A token is accepted only while **Issued**. It becomes **Used** after step 7, **R
 
 ### 5.4 Playlist solver (`preview_playlist`)
 
-Source: [`diagrams/solver-activity.mmd`](diagrams/solver-activity.mmd). The solver filters the pool, looks for the most relevant set within 5% of the requested total, and otherwise returns the closest set with its shortfall (FR-5.2, FR-5.6, FR-5.9). With `candidate_video_ids` it skips searching entirely (ADR-0009).
+Source: [`diagrams/solver-activity.mmd`](diagrams/solver-activity.mmd). The solver filters the pool, uses an exact dynamic-programming search (ADR-0003) to find the most relevant set within 5% of the requested total, and otherwise returns the closest set with its signed `shortfall_seconds` (FR-5.2, FR-5.6, FR-5.9). With `candidate_video_ids` it skips searching entirely (ADR-0009).
 
 ```mermaid
 flowchart TD
@@ -448,11 +448,11 @@ flowchart TD
     filter --> any{"Any video left?"}
     any -- no --> none(["'0 videos qualified'<br/>no proposal, no token"])
     any -- yes --> rank["Rank the pool by relevance to the topic<br/>(TF-IDF cosine similarity)"]
-    rank --> solve["Search for the most relevant set whose<br/>total is within 5% of total_minutes (FR-5.2)"]
+    rank --> solve["Exact DP (ADR-0003): the most relevant<br/>set whose total is within 5%<br/>of total_minutes (FR-5.2)"]
     solve --> found{"Set within 5%<br/>exists?"}
-    found -- yes --> ok["Proposal: within_tolerance = true,<br/>shortfall = 0"]
-    found -- no --> closest["Take the set whose total is<br/>closest to the target (FR-5.6)"]
-    closest --> short["Proposal: within_tolerance = false,<br/>shortfall = target minus total, in minutes"]
+    found -- yes --> ok["Proposal: within_tolerance = true,<br/>shortfall_seconds = 0"]
+    found -- no --> closest["Exact DP (ADR-0003): the set whose<br/>total is closest to the target (FR-5.6)"]
+    closest --> short["Proposal: within_tolerance = false,<br/>shortfall_seconds = target - total<br/>(negative when over the target)"]
     ok --> token
     short --> token["Issue the confirmation token,<br/>store its hash and the video order<br/>(replaces any older preview, BR-4)"]
     token --> done(["Preview rows, total, shortfall,<br/>'Nothing has been created yet.'"])
