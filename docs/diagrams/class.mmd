@@ -1,4 +1,5 @@
-%% Class view of the frozen contract: src/ytintel/domain/models.py and src/ytintel/ports/ (#13).
+%% Class view of the frozen contract: src/ytintel/domain/models.py and src/ytintel/ports/ (#13),
+%% as merged in #105. Every port method is shown; the smaller value types are left out.
 %% Source for docs/architecture.md section 4.2. Keep the copy there in sync.
 classDiagram
     direction TB
@@ -28,6 +29,7 @@ classDiagram
         +keywords: tuple~Untrusted~
         +subscriber_count: int | None
         +video_count: int
+        +uploads_playlist_id: PlaylistId
     }
     class RankedVideo {
         +video: Video
@@ -54,10 +56,19 @@ classDiagram
         +video: Video
         +score: float
         +reason: str
+        +matched_terms: tuple~Untrusted~
     }
     class EngagementReport {
         +current: EngagementMetrics
         +comparison: EngagementMetrics | None
+    }
+    class EngagementMetrics {
+        +period: Period
+        +top_channels: tuple~ChannelCount~
+        +top_categories: tuple~CategoryCount~
+        +monthly_trend: tuple~MonthCount~
+        +duration_histogram: dict
+        +excluded_videos: int
     }
     class PlaylistConstraints {
         +topic: str
@@ -95,7 +106,9 @@ classDiagram
     }
     class QuotaUsage {
         +searches_used: int
+        +searches_limit: int
         +units_used: int
+        +units_limit: int
         +resets_at: datetime
         +searches_remaining() int
         +units_remaining() int
@@ -103,13 +116,17 @@ classDiagram
 
     class YouTubeProvider {
         <<interface>>
-        +search_videos(query) list~VideoId~
-        +search_channels(query) list~ChannelId~
-        +get_videos(ids) list~Video~
-        +get_channels(ids) list~Channel~
+        +search_videos(query, max_results, channel_id, language) list~VideoId~
+        +search_channels(query, max_results) list~ChannelId~
+        +get_videos(ids, cacheable) list~Video~
+        +get_channels(ids, cacheable) list~Channel~
         +resolve_handle(handle) ChannelId | None
+        +resolve_username(username) ChannelId | None
+        +get_categories(region_code) list~VideoCategory~
         +my_channel_id() ChannelId | None
         +liked_videos() list~ActivityItem~
+        +my_playlists() list~PlaylistId~
+        +playlist_items(playlist_id) list~ActivityItem~
         +subscriptions() list~Subscription~
         +insert_playlist(title, description) PlaylistId
         +insert_playlist_item(playlist_id, video_id, position) None
@@ -117,8 +134,9 @@ classDiagram
     class QuotaLedger {
         <<interface>>
         +usage(now) QuotaUsage
-        +try_reserve(estimate, tool, now) bool
-        +record(entry) None
+        +try_reserve(estimate, tool, now) ReservationId | None
+        +record(entry, reservation) None
+        +release(reservation) None
         +purge(now) int
     }
     class PreviewStore {
@@ -132,6 +150,10 @@ classDiagram
         <<interface>>
         +get_videos(ids, now) dict
         +put_videos(videos, now) None
+        +get_channels(ids, now) dict
+        +put_channels(channels, now) None
+        +get_categories(region_code, now) list~VideoCategory~ | None
+        +put_categories(region_code, categories, now) None
         +purge(now) int
     }
     class CredentialStore {
@@ -152,6 +174,7 @@ classDiagram
     RankedChannel o-- Channel
     RankedChannel *-- ChannelFeatureScores
     Recommendation o-- Video
+    EngagementReport *-- EngagementMetrics
     Proposal o-- Video
     PendingPreview --> TokenStatus
     YouTubeProvider ..> Video : returns

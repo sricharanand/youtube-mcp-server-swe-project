@@ -156,7 +156,7 @@ The other tools follow the same path. Only `create_playlist` adds the gate descr
 
 ### 4.2 Domain model and ports (the frozen contract)
 
-Source: [`diagrams/class.mmd`](diagrams/class.mmd). This is the contract every ring codes against (`domain/models.py` and `ports/`, task #13). YouTube text is always `Untrusted` (SEC-5), and `YouTubeProvider` has exactly two write methods and no update or delete (SAFE-1, BR-5). Supporting types (IDs, activity items, engagement counts, `OAuthGrant`) are left out to keep the diagram readable.
+Source: [`diagrams/class.mmd`](diagrams/class.mmd). This is the contract every ring codes against (`domain/models.py` and `ports/`, task #13). YouTube text is always `Untrusted` (SEC-5), and `YouTubeProvider` has exactly two write methods and no update or delete (SAFE-1, BR-5). It matches the contract as merged in #105, and every port method is shown. Supporting value types (IDs, activity items, engagement counts, `OAuthGrant`) are left out to keep the diagram readable. A quota reservation is always released, on success and on every error path, so unused quota is never held (AUTH-7).
 
 ```mermaid
 classDiagram
@@ -187,6 +187,7 @@ classDiagram
         +keywords: tuple~Untrusted~
         +subscriber_count: int | None
         +video_count: int
+        +uploads_playlist_id: PlaylistId
     }
     class RankedVideo {
         +video: Video
@@ -213,10 +214,19 @@ classDiagram
         +video: Video
         +score: float
         +reason: str
+        +matched_terms: tuple~Untrusted~
     }
     class EngagementReport {
         +current: EngagementMetrics
         +comparison: EngagementMetrics | None
+    }
+    class EngagementMetrics {
+        +period: Period
+        +top_channels: tuple~ChannelCount~
+        +top_categories: tuple~CategoryCount~
+        +monthly_trend: tuple~MonthCount~
+        +duration_histogram: dict
+        +excluded_videos: int
     }
     class PlaylistConstraints {
         +topic: str
@@ -254,7 +264,9 @@ classDiagram
     }
     class QuotaUsage {
         +searches_used: int
+        +searches_limit: int
         +units_used: int
+        +units_limit: int
         +resets_at: datetime
         +searches_remaining() int
         +units_remaining() int
@@ -262,13 +274,17 @@ classDiagram
 
     class YouTubeProvider {
         <<interface>>
-        +search_videos(query) list~VideoId~
-        +search_channels(query) list~ChannelId~
-        +get_videos(ids) list~Video~
-        +get_channels(ids) list~Channel~
+        +search_videos(query, max_results, channel_id, language) list~VideoId~
+        +search_channels(query, max_results) list~ChannelId~
+        +get_videos(ids, cacheable) list~Video~
+        +get_channels(ids, cacheable) list~Channel~
         +resolve_handle(handle) ChannelId | None
+        +resolve_username(username) ChannelId | None
+        +get_categories(region_code) list~VideoCategory~
         +my_channel_id() ChannelId | None
         +liked_videos() list~ActivityItem~
+        +my_playlists() list~PlaylistId~
+        +playlist_items(playlist_id) list~ActivityItem~
         +subscriptions() list~Subscription~
         +insert_playlist(title, description) PlaylistId
         +insert_playlist_item(playlist_id, video_id, position) None
@@ -276,8 +292,9 @@ classDiagram
     class QuotaLedger {
         <<interface>>
         +usage(now) QuotaUsage
-        +try_reserve(estimate, tool, now) bool
-        +record(entry) None
+        +try_reserve(estimate, tool, now) ReservationId | None
+        +record(entry, reservation) None
+        +release(reservation) None
         +purge(now) int
     }
     class PreviewStore {
@@ -291,6 +308,10 @@ classDiagram
         <<interface>>
         +get_videos(ids, now) dict
         +put_videos(videos, now) None
+        +get_channels(ids, now) dict
+        +put_channels(channels, now) None
+        +get_categories(region_code, now) list~VideoCategory~ | None
+        +put_categories(region_code, categories, now) None
         +purge(now) int
     }
     class CredentialStore {
@@ -311,6 +332,7 @@ classDiagram
     RankedChannel o-- Channel
     RankedChannel *-- ChannelFeatureScores
     Recommendation o-- Video
+    EngagementReport *-- EngagementMetrics
     Proposal o-- Video
     PendingPreview --> TokenStatus
     YouTubeProvider ..> Video : returns
@@ -326,7 +348,7 @@ classDiagram
 
 All six read tools follow the five steps in section 4. Tools that read the user's own data (`recommend_videos`, `analyse_engagement`) also need a read-only OAuth token. With no token, or an expired one, they return `AUTH_REQUIRED` and make 0 data calls (AUTH-4). That data is kept in memory for the one call and is never cached or logged (DATA-3).
 
-The sequence below shows `find_similar_videos` (FR-1) step by step, including the three ways it stops early with 0 or few API calls. Source: [`diagrams/fr1-sequence.mmd`](diagrams/fr1-sequence.mmd).
+The sequence below shows `find_similar_videos` (FR-1) step by step, including the three ways it stops early with 0 or few API calls. Once quota is reserved, the service releases the reservation in a `finally`, so the early `RESOURCE_UNAVAILABLE` exit frees it too. Source: [`diagrams/fr1-sequence.mmd`](diagrams/fr1-sequence.mmd).
 
 ```mermaid
 sequenceDiagram
@@ -344,17 +366,20 @@ sequenceDiagram
         S-->>C: INVALID_INPUT, 0 API calls (FR-1.6)
     end
     S->>V: similar_videos(video_id, limit)
-    V->>D: estimate cost (at most 3 searches, about 5 units)
-    V->>Q: try_reserve(estimate)
+    V->>D: estimate cost (worst case: 3 searches, 5 units)
+    V->>Q: try_reserve(estimate, tool, now)
     alt not enough quota left
-        Q-->>V: false
+        Q-->>V: None
         V-->>S: QUOTA_INSUFFICIENT
         S-->>C: error with reset time, 0 API calls (AUTH-7)
     end
+    Q-->>V: reservation
+    Note over V,Q: from here on, every path ends with release(reservation),<br/>in a finally, errors included
     V->>P: get_videos([seed])
-    Note over P: adapter checks the 24 h cache first,<br/>records every call in the ledger
+    Note over P: adapter checks the 24 h cache first,<br/>records every call: record(entry, reservation)
     alt seed private or deleted
         P-->>V: []
+        V->>Q: release(reservation)
         V-->>S: RESOURCE_UNAVAILABLE
         S-->>C: error, try a different video (FR-1.6)
     end
@@ -366,6 +391,8 @@ sequenceDiagram
     V->>D: exclude seed, private, deleted, age-restricted (FR-1.5)
     V->>D: score and rank: 4 features, 0.25 each (FR-1.3)
     D-->>V: top N RankedVideo
+    V->>Q: release(reservation)
+    Note over Q: frees whatever the calls didn't use
     V-->>S: ranked results
     S->>S: build envelope: summary from numbers only,<br/>YouTube text under untrusted (IF-UI-1, SEC-5)
     S-->>C: result with overall and 4 feature scores (FR-1.4)
