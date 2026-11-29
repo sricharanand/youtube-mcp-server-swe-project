@@ -6,6 +6,7 @@ Entry point to the team's second brain (PARA structure).
 - [[srs-conventions]] - ID scheme, requirement record, wording rules for the SRS
 - [[ai-session-srs-planning]] - AI session record: SRS planning and first research notes
 - [[ai-session-repo-skeleton-and-ci]] - AI session record: repo skeleton, CI, config loader and Spike S1
+- [[ai-session-platform-adapters]] - AI session record: storage, quota, YouTube adapter, sign-in, security tests and docs
 - [[ai-session-mcp-layer-d0-d3]] - AI session record: MCP layer, contracts, local-check, validators and diagrams
 - [[ai-session-d3-integration-and-server-layer]] - AI session record: integration fixes, reviews, envelope, input models, troubleshooting, walking skeleton
 

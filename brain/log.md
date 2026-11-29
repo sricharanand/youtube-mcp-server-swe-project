@@ -19,3 +19,4 @@
 2026-11-28 | manual | Thapan | added ai-session note ([[ai-session-mcp-layer-d0-d3]]) | PR #109
 2026-11-28 | ingest | Thapan | added SDK argument-validation research note ([[mcp-sdk-argument-validation]]) | PR #121
 2026-11-28 | manual | Thapan | added ai-session note ([[ai-session-d3-integration-and-server-layer]]) | PR #121
+2026-11-29 | manual | Thrissha Arcot | added ai-session note ([[ai-session-platform-adapters]]) | PR #135
