@@ -210,7 +210,7 @@ def test_the_more_relevant_video_comes_first(db: Database, clock) -> None:
         db,
         clock,
         FakePreviews(),
-        constraints=constraints(max_video = 60, ids=(vid(0), vid(1))),
+        constraints=constraints(max_video=60, ids=(vid(0), vid(1))),
     )
     assert [v.id for v in result.proposal.videos] == [vid(1), vid(0)]
 
