@@ -1,0 +1,15 @@
+# 01_inbox_and_broken_link.yaml
+id: br-01
+requirement: [SK-4.1]
+fixture: >
+  Scratch copy of brain/ with 3 notes in inbox/ (one research note, one
+  stage-review note, one convention note) and 1 broken [[wikilink]] in a note
+  in resources/ whose target was renamed.
+prompt: "Run brain-refine on the vault."
+expect:
+  - brain/inbox/ contains no notes
+  - each moved note is in the PARA folder that matches its type
+  - the broken link now resolves
+  - the change report has at least 4 entries (3 moves and 1 link fix)
+  - brain/log.md has exactly 1 new line
+  - no file was deleted and no git command was run
