@@ -37,11 +37,12 @@ from ytintel.server.envelope import build_result
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
     INPUT_MODELS,
+    CreatePlaylistInput,
     PreviewPlaylistInput,
     parse_arguments,
 )
 from ytintel.server.outputs import OUTPUT_MODELS, QuotaStatus
-from ytintel.services import playlist_preview
+from ytintel.services import playlist_create, playlist_preview
 
 log = logging.getLogger(__name__)
 
@@ -143,6 +144,27 @@ def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResu
     return presenters.preview_result(result)
 
 
+def _create_playlist(_ctx: Context, args: CreatePlaylistInput) -> CallToolResult:
+    """The 9 steps are listed in services/playlist_create.py. Step 1 is the middleware."""
+    deps = container.current()
+    preview = playlist_create.check_token(  # step 2
+        args.confirmation_token, deps.previews, deps.clock.now()
+    )
+    # Step 3 (IF-UI-5): asking the user through elicitation comes with ADR-0005. Until
+    # then every client takes the token + chat-turn path (TBD-9 option b), which the
+    # token check above enforces on its own.
+    created = playlist_create.create(  # steps 4 to 9
+        preview,
+        args.title,
+        provider=deps.provider,
+        ledger=deps.ledger,
+        previews=deps.previews,
+        clock=deps.clock,
+        ensure_write_scope=deps.ensure_write_scope,
+    )
+    return presenters.created_result(created, args.title or preview.default_title)
+
+
 # --------------------------------------------------------------------------- the 7 tools
 
 E = ErrorCode
@@ -241,7 +263,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             idempotent_hint=False,
             open_world_hint=True,
         ),
-        handler=_not_wired,
+        handler=_create_playlist,
         cost_note="",
         errors=_codes(
             E.AUTH_REQUIRED,

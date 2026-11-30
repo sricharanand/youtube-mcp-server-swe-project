@@ -10,9 +10,10 @@ from datetime import UTC
 
 from mcp.types import CallToolResult
 
-from ytintel.domain.models import Proposal
-from ytintel.server.envelope import build_result, format_duration, video_url
+from ytintel.domain.models import CreatedPlaylist, Proposal
+from ytintel.server.envelope import build_result, format_duration, playlist_url, video_url
 from ytintel.server.outputs import (
+    CreatePlaylistOutput,
     PreviewItem,
     PreviewPlaylistOutput,
     UntrustedVideoText,
@@ -89,3 +90,30 @@ def preview_result(result: PreviewResult) -> CallToolResult:
     elif shortfall < 0:
         headline += f", {_plural(-shortfall, 'minute')} over"
     return build_result([headline + ".", NOTHING_CREATED, REPLY_TO_CONFIRM], output)
+
+
+def created_result(created: CreatedPlaylist, title: str) -> CallToolResult:
+    """Step 9 of create_playlist (FR-5.5, SAFE-4). The title stays out of the summary:
+    the AI client chose it, so it is not ours to repeat."""
+    output = CreatePlaylistOutput(
+        playlist_id=created.playlist_id,
+        url=playlist_url(created.playlist_id),
+        visibility="private",
+        title=title,
+        requested=created.requested,
+        added=list(created.added),
+        failed=list(created.failed),
+    )
+    added, requested = len(created.added), created.requested
+    if not created.failed:
+        summary = [
+            f"Created a private playlist with {added} of {requested} videos.",
+            "The link is in the result.",
+        ]
+    else:
+        summary = [
+            f"Created a private playlist, but only {added} of {requested} videos were added.",
+            "Adding stopped at the first video that failed, which is named in the result.",
+            "The link is in the result.",
+        ]
+    return build_result(summary, output)
