@@ -9,6 +9,7 @@ import logging
 
 from mcp.server import MCPServer
 
+from ytintel.observability.logging import configure_logging
 from ytintel.server.skills import load_skill_resources
 from ytintel.server.tools import build_tools, validate_tool_call
 
@@ -30,6 +31,9 @@ mcp = MCPServer(
 
 
 def main() -> None:
+    # After MCPServer() exists, because it installs its own root handler. Ours writes
+    # redacted JSON to stderr, so registered secrets (issued tokens) never reach a log.
+    configure_logging()
     mcp.run()  # no argument = stdio
 
 

@@ -212,19 +212,13 @@ def test_defaults_apply_when_an_argument_is_left_out():
 
 
 @pytest.mark.req("IF-UI-6")
-@pytest.mark.parametrize("name", TABLE_3_3_A[:-1])
+@pytest.mark.parametrize("name", [n for n in TABLE_3_3_A[:-1] if n != "preview_playlist"])
 def test_tools_not_wired_yet_answer_internal_error(name):
     valid = {
         "find_similar_videos": {"video": "abcdefghijk"},
         "find_similar_channels": {"channel": "@fixturehandle"},
         "recommend_videos": {},
         "analyse_engagement": {},
-        "preview_playlist": {
-            "topic": "t",
-            "total_minutes": 60,
-            "max_video_minutes": 10,
-            "language": "en",
-        },
         "create_playlist": {"confirmation_token": "fake-token"},
     }
     result = _call(app.mcp, name, valid[name])
