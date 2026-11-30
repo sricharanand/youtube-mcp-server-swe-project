@@ -535,7 +535,7 @@ One SQLite file, holding only the entities of SRS Table 6.1-A (DATA-1). The SRS 
 
 | Table | Contents | Kept for |
 |---|---|---|
-| `video_cache`, `channel_cache`, `category_cache` | Public metadata fetched by ID | 24 h for serving; deleted after 30 days at the latest (DATA-2, LEG-2) |
+| `video_cache`, `channel_cache`, `category_cache` | Public metadata fetched by ID | Served for up to 24 h, then deleted (DATA-1, DATA-2); LEG-2's 30 days is only an upper limit |
 | `pending_preview` | Token **hash**, ordered video IDs, default title, timestamps, used/replaced flags | Until 24 h after expiry or use (DATA-4) |
 | `quota_ledger` | One row per API call: time, tool, method, bucket, cost, outcome. No personal data | 30 days (DATA-5) |
 
