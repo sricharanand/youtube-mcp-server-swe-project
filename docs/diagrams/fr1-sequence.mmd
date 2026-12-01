@@ -1,0 +1,47 @@
+%% Sequence view of find_similar_videos (FR-1) through the rings.
+%% Source for docs/architecture.md section 5.1. Keep the copy there in sync.
+sequenceDiagram
+    autonumber
+    participant C as AI client
+    participant S as server/
+    participant V as services/
+    participant Q as QuotaLedger
+    participant P as YouTubeProvider
+    participant D as domain/
+
+    C->>S: tools/call find_similar_videos(video, limit)
+    S->>S: validate input (FR-1.1, SEC-2)
+    alt malformed reference or limit outside 1 to 50
+        S-->>C: INVALID_INPUT, 0 API calls (FR-1.6)
+    end
+    S->>V: similar_videos(video_id, limit)
+    V->>D: estimate cost (worst case: 3 searches, 5 units)
+    V->>Q: try_reserve(estimate, tool, now)
+    alt not enough quota left
+        Q-->>V: None
+        V-->>S: QUOTA_INSUFFICIENT
+        S-->>C: error with reset time, 0 API calls (AUTH-7)
+    end
+    Q-->>V: reservation
+    Note over V,Q: from here on, every path ends with release(reservation),<br/>in a finally, errors included
+    V->>P: get_videos([seed])
+    Note over P: adapter checks the 24 h cache first,<br/>records every call: record(entry, reservation)
+    alt seed private or deleted
+        P-->>V: []
+        V->>Q: release(reservation)
+        V-->>S: RESOURCE_UNAVAILABLE
+        S-->>C: error, try a different video (FR-1.6)
+    end
+    V->>D: build up to 3 queries from title keywords, tags, channel
+    loop at most 3 times (FR-1.2)
+        V->>P: search_videos(query)
+    end
+    V->>P: get_videos(candidate ids)
+    V->>D: exclude seed, private, deleted, age-restricted (FR-1.5)
+    V->>D: score and rank: 4 features, 0.25 each (FR-1.3)
+    D-->>V: top N RankedVideo
+    V->>Q: release(reservation)
+    Note over Q: frees whatever the calls didn't use
+    V-->>S: ranked results
+    S->>S: build envelope: summary from numbers only,<br/>YouTube text under untrusted (IF-UI-1, SEC-5)
+    S-->>C: result with overall and 4 feature scores (FR-1.4)

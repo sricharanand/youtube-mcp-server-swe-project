@@ -1,0 +1,184 @@
+%% Class view of the frozen contract: src/ytintel/domain/models.py and src/ytintel/ports/ (#13),
+%% as merged in #105. Every port method is shown; the smaller value types are left out.
+%% Source for docs/architecture.md section 4.2. Keep the copy there in sync.
+classDiagram
+    direction TB
+
+    class Untrusted {
+        +text: str
+    }
+    class Video {
+        +id: VideoId
+        +title: Untrusted
+        +description: Untrusted
+        +tags: tuple~Untrusted~
+        +channel_id: ChannelId
+        +channel_title: Untrusted
+        +category_id: CategoryId
+        +duration_seconds: int
+        +published_at: datetime
+        +language: str | None
+        +is_public: bool
+        +age_restricted: bool
+        +live_status: LiveStatus
+    }
+    class Channel {
+        +id: ChannelId
+        +title: Untrusted
+        +description: Untrusted
+        +keywords: tuple~Untrusted~
+        +subscriber_count: int | None
+        +video_count: int
+        +uploads_playlist_id: PlaylistId
+    }
+    class RankedVideo {
+        +video: Video
+        +score: float
+        +features: VideoFeatureScores
+    }
+    class VideoFeatureScores {
+        +text: float
+        +category: float
+        +duration: float
+        +channel_overlap: float
+    }
+    class RankedChannel {
+        +channel: Channel
+        +score: float
+        +features: ChannelFeatureScores
+    }
+    class ChannelFeatureScores {
+        +text: float
+        +category_mix: float
+        +subscriber_band: float
+    }
+    class Recommendation {
+        +video: Video
+        +score: float
+        +reason: str
+        +matched_terms: tuple~Untrusted~
+    }
+    class EngagementReport {
+        +current: EngagementMetrics
+        +comparison: EngagementMetrics | None
+    }
+    class EngagementMetrics {
+        +period: Period
+        +top_channels: tuple~ChannelCount~
+        +top_categories: tuple~CategoryCount~
+        +monthly_trend: tuple~MonthCount~
+        +duration_histogram: dict
+        +excluded_videos: int
+    }
+    class PlaylistConstraints {
+        +topic: str
+        +total_minutes: int
+        +max_video_minutes: int
+        +language: str
+        +candidate_video_ids: tuple~VideoId~ | None
+    }
+    class Proposal {
+        +videos: tuple~Video~
+        +total_seconds: int
+        +target_seconds: int
+        +within_tolerance: bool
+        +shortfall_seconds: int
+        +excluded_count: int
+    }
+    class PendingPreview {
+        +token_hash: str
+        +video_ids: tuple~VideoId~
+        +default_title: str
+        +created_at: datetime
+        +expires_at: datetime
+        +status: TokenStatus
+    }
+    class TokenStatus {
+        <<enumeration>>
+        ISSUED
+        USED
+        REPLACED
+        EXPIRED
+    }
+    class CostEstimate {
+        +searches: int
+        +units: int
+    }
+    class QuotaUsage {
+        +searches_used: int
+        +searches_limit: int
+        +units_used: int
+        +units_limit: int
+        +resets_at: datetime
+        +searches_remaining() int
+        +units_remaining() int
+    }
+
+    class YouTubeProvider {
+        <<interface>>
+        +search_videos(query, max_results, channel_id, language) list~VideoId~
+        +search_channels(query, max_results) list~ChannelId~
+        +get_videos(ids, cacheable) list~Video~
+        +get_channels(ids, cacheable) list~Channel~
+        +resolve_handle(handle) ChannelId | None
+        +resolve_username(username) ChannelId | None
+        +get_categories(region_code) list~VideoCategory~
+        +my_channel_id() ChannelId | None
+        +liked_videos() list~ActivityItem~
+        +my_playlists() list~PlaylistId~
+        +playlist_items(playlist_id) list~ActivityItem~
+        +subscriptions() list~Subscription~
+        +insert_playlist(title, description) PlaylistId
+        +insert_playlist_item(playlist_id, video_id, position) None
+    }
+    class QuotaLedger {
+        <<interface>>
+        +usage(now) QuotaUsage
+        +try_reserve(estimate, tool, now) ReservationId | None
+        +record(entry, reservation) None
+        +release(reservation) None
+        +purge(now) int
+    }
+    class PreviewStore {
+        <<interface>>
+        +save(preview) None
+        +get(token_hash) PendingPreview | None
+        +consume(token_hash, now) bool
+        +purge(now) int
+    }
+    class MetadataCache {
+        <<interface>>
+        +get_videos(ids, now) dict
+        +put_videos(videos, now) None
+        +get_channels(ids, now) dict
+        +put_channels(channels, now) None
+        +get_categories(region_code, now) list~VideoCategory~ | None
+        +put_categories(region_code, categories, now) None
+        +purge(now) int
+    }
+    class CredentialStore {
+        <<interface>>
+        +load() OAuthGrant | None
+        +save(grant) None
+        +delete() None
+    }
+    class Clock {
+        <<interface>>
+        +now() datetime
+    }
+
+    Video *-- Untrusted
+    Channel *-- Untrusted
+    RankedVideo o-- Video
+    RankedVideo *-- VideoFeatureScores
+    RankedChannel o-- Channel
+    RankedChannel *-- ChannelFeatureScores
+    Recommendation o-- Video
+    EngagementReport *-- EngagementMetrics
+    Proposal o-- Video
+    PendingPreview --> TokenStatus
+    YouTubeProvider ..> Video : returns
+    YouTubeProvider ..> Channel : returns
+    QuotaLedger ..> CostEstimate : checks
+    QuotaLedger ..> QuotaUsage : returns
+    PreviewStore ..> PendingPreview : stores
