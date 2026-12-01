@@ -66,7 +66,7 @@ class _PendingSignIn:
     done: threading.Event
 
 
-def _covers(granted: frozenset[Scope], needed: Scope) -> bool:
+def covers(granted: frozenset[Scope], needed: Scope) -> bool:
     # force-ssl is read and write, so it also covers a read.
     return needed in granted or (needed is Scope.READONLY and Scope.FORCE_SSL in granted)
 
@@ -105,7 +105,7 @@ class GoogleAuth:
                 grant = self.sign_in((Scope.READONLY, Scope.FORCE_SSL), had_grant=grant is not None)
             elif grant is None:
                 grant = self.sign_in((Scope.READONLY,), had_grant=False)
-            if not _covers(grant.scopes, scope):
+            if not covers(grant.scopes, scope):
                 raise YtIntelError(ErrorCode.INSUFFICIENT_SCOPE, case="not_granted")
             return self._fresh(grant)
 
