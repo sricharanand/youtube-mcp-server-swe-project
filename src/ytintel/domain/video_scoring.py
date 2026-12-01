@@ -114,6 +114,11 @@ def _document(video: Video) -> list[str]:
     )
 
 
+def document_tokens(video: Video) -> list[str]:
+    """The field-weighted tokens of a video (ADR-0002), for services that score against a topic."""
+    return _document(video)
+
+
 def duration_closeness(seed_seconds: int, candidate_seconds: int) -> float:
     if seed_seconds <= 0 or candidate_seconds <= 0:
         return 0.0
