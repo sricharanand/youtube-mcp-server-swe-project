@@ -1,6 +1,6 @@
 # ADR-0001: Ports and adapters (hexagonal) architecture, one YouTube provider interface
 
-- Status: Approved
+- Status: Accepted
 - Date: 2026-11-27
 - Deciders: Thapan K, Sricharan Anand, Thrissha Arcot
 - Requirements: C-6, SE-6, SE-3, TQ-5, C-1, SAFE-1, BR-5, IF-SW-7, AUTH-7
