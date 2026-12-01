@@ -1,0 +1,68 @@
+# Weekly smoke test against the real YouTube API (TQ-5, #94). Read-only, budgeted.
+# CI never calls the live API; this is the only workflow that does.
+name: live-api
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write # only to open an issue when the API no longer matches our fixtures
+
+concurrency:
+  group: live-api
+  cancel-in-progress: false
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Live checks (<= 1,000 units, <= 10 searches, no writes)
+        id: live
+        env:
+          YTINTEL_YOUTUBE_API_KEY: ${{ secrets.YTINTEL_YOUTUBE_API_KEY }}
+          YTINTEL_LIVE_CLIENT_ID: ${{ secrets.YTINTEL_LIVE_CLIENT_ID }}
+          YTINTEL_LIVE_CLIENT_SECRET: ${{ secrets.YTINTEL_LIVE_CLIENT_SECRET }}
+          YTINTEL_LIVE_REFRESH_TOKEN: ${{ secrets.YTINTEL_LIVE_REFRESH_TOKEN }}
+        run: |
+          set +e
+          uv run python scripts/live_api_check.py --json live-report.json | tee live-report.txt
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 0 = all good, 2 = drift only (reported below, run stays green), anything else fails.
+          [ "$code" = "0" ] || [ "$code" = "2" ]
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-api-report
+          path: |
+            live-report.json
+            live-report.txt
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Open an issue when the API drifted or a check failed
+        if: always() && steps.live.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The weekly live-API run found a difference. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '```'
+            cat live-report.txt 2>/dev/null || echo "no report was written"
+            echo '```'
+          } > body.md
+          gh issue create --title "live-api: API differs from fixtures ($(date -u +%F))" \
+            --body-file body.md --label type:defect
