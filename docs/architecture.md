@@ -5,7 +5,7 @@
 | **Status** |Reviewed for Stage 2 design |
 | **Owner** | Thapan K |
 | **Requirements** | SE-2 (design docs and diagrams), C-6 and SE-6 (one provider interface), SRS 2.1, 3.3, 3.4 |
-| **Decisions** | ADR-0001 (this style), ADR-0004 (confirmation token), ADR-0005 (elicitation); all to be written |
+| **Decisions** | ADR-0001 (this style), [ADR-0004](adr/0004-confirmation-token.md) (confirmation token), ADR-0005 (elicitation, to be written) |
 | **Brain notes** | [[mcp-architecture-overview]], [[mcp-sdk-v2-notes]], [[adr-0005-notes]], [[prompt-injection-and-confirmation]], [[youtube-quota-costs]] |
 
 ## 1. What the system is
