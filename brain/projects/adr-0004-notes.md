@@ -2,7 +2,7 @@
 title: "Notes for ADR-0004: confirmation token, hashed, single-use, short-lived"
 type: project-note
 author: Thrissha Arcot
-status: proposed
+status: reviewed
 created: 2026-11-29
 source: team
 requirements: [SEC-4, DATA-4, BR-4, SAFE-2, IF-UI-5]
@@ -27,13 +27,15 @@ ADR-0004 itself is Thapan's to write.
 
 1. `preview_playlist` issues a random token and stores only its SHA-256 hash, never the
    token itself (DATA-4).
-2. `create_playlist` accepts nothing else: no video IDs, no titles from the caller
-   beyond an optional title string, so a hijacked call cannot choose the content.
+2. Besides the token, `create_playlist` accepts only an optional title, checked by
+   the input model. No video IDs and no other fields, so a hijacked call cannot
+   choose the content.
 3. A token is valid once, for 10 minutes, and only in the `issued` state. Issuing a new
    preview marks every other issued preview `replaced` in the same transaction (BR-4).
 4. Consuming is one atomic update, so two calls arriving together create one playlist
    (DATA-4 AC-2).
-5. The playlist is created private, whatever the request says (SAFE-2).
+5. The playlist is always created private; the request has no visibility field
+   (SAFE-2).
 
 ## Open
 

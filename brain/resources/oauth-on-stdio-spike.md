@@ -50,8 +50,8 @@ than `run_local_server`, with file descriptor 1 captured for the whole flow:
   reading the "Google hasn't verified this app" screen and ticking two permissions will
   take longer.
 - Asking for both scopes at once produced **one consent screen** granting both
-  `youtube.readonly` and `youtube.force-ssl`, confirming `AUTH-3` and the decision in
-  ADR-0006 to ask once rather than twice.
+  `youtube.readonly` and `youtube.force-ssl`, confirming `AUTH-3` and ADR-0006
+  decision 2: the request for write access asks for both scopes in one step.
 - With the sign-in loggers at DEBUG, 7 log lines were written and **none** contained the
   authorization code, the refresh token or the client secret. `repr()` of the stored
   grant shows only the scopes.

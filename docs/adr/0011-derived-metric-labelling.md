@@ -56,7 +56,8 @@ competes for the 3-sentence summary that IF-UI-1 allows.
 - Risk: if the project is ever published beyond the course, this should be revisited
   with the policy text in hand rather than inherited from this ADR.
 - Follow-up: the wording has to be added to the field descriptions in `server/outputs.py`
-  (@SapphireGaze21's file) and the page regenerated. The schemas themselves do not change
+  (`@SapphireGaze21`'s file, with the
+  output models of #71) and the page regenerated. The schemas themselves do not change
   shape, so no client breaks.
 
 ## Alternatives considered

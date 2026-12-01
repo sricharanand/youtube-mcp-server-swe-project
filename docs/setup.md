@@ -120,6 +120,8 @@ To start the server by hand, run `uv run python -m ytintel` in the repository fo
 
 ## Account commands
 
+These commands arrive with #133 and are not available until it merges.
+
 ```bash
 uv run ytintel auth login            # sign in now (add --write to allow playlist creation)
 uv run ytintel auth status           # whether a sign-in is stored, and what it allows

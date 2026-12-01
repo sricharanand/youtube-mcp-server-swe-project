@@ -3,7 +3,7 @@ title: "AI session record: platform adapters, storage, sign-in and docs"
 type: area-note
 author: Thrissha Arcot
 status: reviewed
-created: 2026-11-28
+created: 2026-11-29
 source: team
 requirements: [QA-OBS-1, SEC-6, IF-SW-6, IF-SW-7, IF-SW-8, AUTH-7, QA-REL-1, SEC-1, DATA-6, LEG-6, SK-5.1]
 ---
@@ -22,6 +22,10 @@ Go through the plan documents and do every one of my tasks that does not wait on
 - Fixture recorder and scrubber, part of the security suite, `brain-query` skill, ADR-0006, setup and privacy docs.
 
 ## Checked, and not checked
+The two "not" lines below record the first part of the session. Later commits in
+#135 added the `brain-query` eval run (`docs/testing/skill-evals.md`), spikes S4 and
+S5 ([[youtube-api-error-reasons]]), ADR-0007, 0008 and 0011, and a real sign-in.
+
 - Run locally on Windows with Python 3.12: ruff, mypy, import contracts, pytest, validators, Markdown lint.
 - Not run: any real Google call, a real sign-in, a live recording, the `brain-query` eval cases, a Claude Desktop connection.
 - Not done: spikes S4 and S5, the client-timeout test of [[oauth-on-stdio-spike]], ADR-0007, 0008 and 0011.

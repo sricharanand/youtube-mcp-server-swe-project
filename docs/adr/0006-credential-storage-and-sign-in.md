@@ -1,7 +1,7 @@
 # ADR-0006: Sign-in on a stdio server, and where the token is kept
 
 - Status: Proposed
-- Date: 2026-11-28
+- Date: 2026-11-29
 - Deciders: Thrissha Arcot (to be reviewed by Thapan K)
 - Requirements: AUTH-1, AUTH-2, AUTH-3, AUTH-4, IF-COM-1, IF-COM-3, IF-UI-7, SEC-1, SEC-6, LEG-4
 - Sources: [[oauth-on-stdio-spike]], [[youtube-oauth-installed-app]], [[youtube-api-services-terms]]
@@ -16,18 +16,24 @@ token lasts 7 days.
 
 ## Decision
 1. We use the library to build the authorisation URL (with PKCE) and to exchange
-   the code, but run our own one-request listener on 127.0.0.1 and a random port.
-   It writes nothing, checks `state`, and closes after the first request or 5
-   minutes.
+   the code, but run our own listener on 127.0.0.1 and a random port. It writes
+   nothing, answers 404 to anything that is not Google's redirect, checks
+   `state`, and closes after the redirect or 5 minutes.
 2. First sign-in asks for `youtube.readonly` only. The first creation without
    write access asks once for `youtube.readonly` and `youtube.force-ssl` and
    replaces the stored token. The scopes granted are checked before each call.
-3. A failed refresh deletes the stored token and returns `AUTH_REQUIRED` with no
-   data call. The next request opens the browser again.
+3. A revoked or expired refresh token (`invalid_grant`) is deleted and the call
+   returns `AUTH_REQUIRED` with no data call; the next request opens the browser
+   again. A network or server error keeps the token and returns
+   `UPSTREAM_ERROR`.
 4. If no browser can be opened, the tool returns `AUTH_REQUIRED` with the link in
-   `details.sign_in_url`, and the listener keeps waiting in a background thread.
+   `details.sign_in_url`, and the listener keeps waiting in a background daemon
+   thread. At most one sign-in is pending: a repeat call returns the same link.
 5. Only the refresh token and the granted scopes are stored, in the operating
-   system's credential store through `keyring`. There is no file fallback.
+   system's credential store through `keyring`. There is no file fallback. With
+   no usable store, a call that needs sign-in returns `INTERNAL_ERROR`
+   (`keyring_unavailable`) and the log says which stores work. Public reads use
+   the API key and keep working.
 6. Libraries that log tokens are held at WARNING, and every log line is redacted.
 7. Sign-out revokes the token at Google, then deletes it and the database.
 
