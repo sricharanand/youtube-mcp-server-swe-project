@@ -9,7 +9,8 @@
   (and every API call behind it) never runs (IF-SW-1, SEC-2). Without it, the SDK answers
   with its own text, which repeats the rejected value ([[mcp-sdk-argument-validation]]).
 
-Tools whose service isn't wired yet answer INTERNAL_ERROR (#72 to #75 wire them).
+Handlers get their adapters from ytintel.container. Tools whose service isn't wired yet
+answer INTERNAL_ERROR (#72 to #75 wire them).
 """
 
 from __future__ import annotations
@@ -26,13 +27,21 @@ from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase, FuncMetad
 from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import BaseModel
 
+from ytintel import container
 from ytintel.domain import cost_model
 from ytintel.domain.errors import ErrorCode, YtIntelError
-from ytintel.domain.models import CostEstimate
+from ytintel.domain.models import CostEstimate, PlaylistConstraints, VideoId
+from ytintel.observability.logging import register_secret, tool_call
+from ytintel.server import presenters
 from ytintel.server.envelope import build_result
 from ytintel.server.errors import error_result, tool_boundary
-from ytintel.server.inputs import INPUT_MODELS, parse_arguments
+from ytintel.server.inputs import (
+    INPUT_MODELS,
+    PreviewPlaylistInput,
+    parse_arguments,
+)
 from ytintel.server.outputs import OUTPUT_MODELS, QuotaStatus
+from ytintel.services import playlist_preview
 
 log = logging.getLogger(__name__)
 
@@ -109,6 +118,29 @@ def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
         resets_at="2026-11-26T08:00:00Z",
     )
     return build_result(["Placeholder quota status (spike, not real data)."], status)
+
+
+def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResult:
+    deps = container.current()
+    ids = args.candidate_video_ids
+    result = playlist_preview.run(
+        PlaylistConstraints(
+            topic=args.topic,
+            total_minutes=args.total_minutes,
+            max_video_minutes=args.max_video_minutes,
+            language=args.language,
+            candidate_video_ids=tuple(VideoId(i) for i in ids) if ids else None,
+        ),
+        provider=deps.provider,
+        ledger=deps.ledger,
+        previews=deps.previews,
+        clock=deps.clock,
+    )
+    if result.token is not None:
+        # The raw token goes into this result and nowhere else: from now on every log
+        # line has it blanked out (SEC-6 AC-3).
+        register_secret(result.token)
+    return presenters.preview_result(result)
 
 
 # --------------------------------------------------------------------------- the 7 tools
@@ -189,7 +221,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " the user's account."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_preview_playlist,
         cost_note=(
             "With candidate_video_ids there is no search at all: 1 unit per 50 IDs (ADR-0009)."
         ),
@@ -247,7 +279,10 @@ def build_tool(spec: ToolSpec) -> Tool:
     arg_model = type(f"{input_model.__name__}Arguments", (input_model, ArgModelBase), {})
 
     def call(ctx: Context, **fields: Any) -> CallToolResult:
-        return spec.handler(ctx, input_model.model_validate(fields))
+        # tool_call labels ledger entries with this tool and logs one line per call
+        # (QA-OBS-1). It sits inside tool_boundary so it sees the failure's code.
+        with tool_call(spec.name):
+            return spec.handler(ctx, input_model.model_validate(fields))
 
     call.__name__ = spec.name  # tool_boundary logs failures under this name
     return Tool(
