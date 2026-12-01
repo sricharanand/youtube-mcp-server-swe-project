@@ -8,7 +8,7 @@ Tests swap in fixtures with use_container().
 from __future__ import annotations
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import NoReturn
@@ -30,12 +30,19 @@ from ytintel.ports.quota import QuotaLedger
 from ytintel.ports.youtube import YouTubeProvider
 
 
+def _no_write_access() -> None:
+    raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="no_write_access_configured")
+
+
 @dataclass(frozen=True, slots=True)
 class Container:
     provider: YouTubeProvider
     ledger: QuotaLedger
     previews: PreviewStore
     clock: Clock
+    # create_playlist step 4: raises unless write access is granted, after asking once
+    # (AUTH-2). The default refuses, so a container built without auth can never write.
+    ensure_write_scope: Callable[[], None] = _no_write_access
 
 
 class _SignInNotWired:
@@ -69,11 +76,16 @@ def build_container(settings: Settings | None = None) -> Container:
         clock=clock,
         cache=SqliteMetadataCache(db),
     )
+
+    def ensure_write_scope() -> None:
+        auth.credentials_for(Scope.FORCE_SSL)
+
     return Container(
         provider=provider,
         ledger=ledger,
         previews=SqlitePreviewStore(db),
         clock=clock,
+        ensure_write_scope=ensure_write_scope,
     )
 
 

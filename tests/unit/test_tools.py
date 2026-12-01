@@ -212,14 +212,13 @@ def test_defaults_apply_when_an_argument_is_left_out():
 
 
 @pytest.mark.req("IF-UI-6")
-@pytest.mark.parametrize("name", [n for n in TABLE_3_3_A[:-1] if n != "preview_playlist"])
+@pytest.mark.parametrize("name", TABLE_3_3_A[:4])  # FR-5 tools are wired
 def test_tools_not_wired_yet_answer_internal_error(name):
     valid = {
         "find_similar_videos": {"video": "abcdefghijk"},
         "find_similar_channels": {"channel": "@fixturehandle"},
         "recommend_videos": {},
         "analyse_engagement": {},
-        "create_playlist": {"confirmation_token": "fake-token"},
     }
     result = _call(app.mcp, name, valid[name])
     assert result.is_error
