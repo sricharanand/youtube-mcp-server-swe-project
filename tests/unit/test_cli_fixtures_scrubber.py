@@ -218,3 +218,59 @@ def test_login_asks_for_write_access_only_when_requested(tmp_path: Path, capsys,
     assert asked == [Scope.FORCE_SSL]
     out = capsys.readouterr().out
     assert "create playlists" in out and "1//new" not in out
+
+
+@pytest.mark.req("SEC-8", "TQ-5")
+def test_scrubber_keeps_video_titles() -> None:
+    video = {
+        "kind": "youtube#video",
+        "snippet": {"title": "Vectors | Chapter 1", "channelTitle": "Real Person"},
+        "statistics": {"viewCount": "1"},
+    }
+    clean = scrub_fixtures.Scrubber().scrub(video)
+    assert clean["snippet"]["title"] == "Vectors | Chapter 1"
+    assert clean["snippet"]["channelTitle"] == "Fixture channel 1"
+
+
+@pytest.mark.req("SEC-8")
+def test_scrubber_ids_stay_linked_whole_and_unique_across_runs() -> None:
+    suffix = "abcdefghijklmnopqrstuv"
+    scrubber = scrub_fixtures.Scrubber()
+    channel, uploads = scrubber.scrub(["UC" + suffix, "UU" + suffix])
+    assert uploads == "UU" + channel[2:]
+    assert scrubber.text("xxUC" + suffix) == "xxUC" + suffix
+    later = scrub_fixtures.Scrubber()
+    later.seed(channel)
+    assert later.scrub("UC" + suffix[::-1]) != channel
+
+
+@pytest.mark.req("IF-UI-7", "AUTH-2")
+def test_login_without_a_browser_prints_the_link_and_waits(
+    tmp_path: Path, capsys, monkeypatch
+) -> None:
+    store = MemoryStore(None, [])
+
+    class NoBrowserAuth:
+        def __init__(self, store_: CredentialStore, _path: object) -> None:
+            self._store = store_
+
+        def credentials_for(self, _scope: Scope) -> None:
+            raise YtIntelError(
+                ErrorCode.AUTH_REQUIRED,
+                case="no_browser",
+                details={"sign_in_url": "https://accounts.google.com/x"},
+            )
+
+        def wait_for_pending(self) -> None:
+            self._store.save(OAuthGrant("1//new", None, None, frozenset({Scope.READONLY})))
+
+    monkeypatch.setattr(cli, "GoogleAuth", NoBrowserAuth)
+    assert cli.login(settings(tmp_path), store) == 0
+    assert "https://accounts.google.com/x" in capsys.readouterr().out
+
+
+@pytest.mark.req("AUTH-2")
+def test_login_to_read_accepts_a_write_only_grant(tmp_path: Path, capsys) -> None:
+    store = MemoryStore(OAuthGrant("1//x", None, None, frozenset({Scope.FORCE_SSL})), [])
+    assert cli.login(settings(tmp_path), store) == 0
+    assert "Already signed in" in capsys.readouterr().out

@@ -2,14 +2,17 @@
 
 For every payload in injection_corpus.json, in each place YouTube text can sit:
 it stays inside `Untrusted`, survives the cache as `Untrusted`, is refused if it reaches a
-summary, triggers no write, and cannot act as a confirmation.
+summary, and cannot act as a confirmation. That nothing is written needs the confirm path
+(SAFE-3) and is not shown here.
 
 Still to add when #74 and #75 exist: the same corpus through preview_playlist and
 create_playlist over MCP, and the skill-level trace check (SK-2.2).
 """
 
+import ast
 import hashlib
 import json
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -18,8 +21,7 @@ from pydantic import BaseModel
 
 from ytintel.adapters.storage import Database, SqliteMetadataCache, SqlitePreviewStore
 from ytintel.adapters.youtube import mapping
-from ytintel.adapters.youtube.fixture_provider import FixtureYouTubeProvider
-from ytintel.domain.errors import YtIntelError
+from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.domain.models import PendingPreview, TokenStatus, Untrusted, VideoId
 from ytintel.server.envelope import MIN_CHECKED_LENGTH, build_result
 from ytintel.server.inputs import parse_arguments
@@ -79,8 +81,7 @@ def test_a_summary_holding_the_payload_is_refused(case) -> None:
 
 
 @pytest.mark.req("TQ-8", "SEC-4", "SAFE-3", "BR-4")
-def test_payload_cannot_confirm_or_write(case, db: Database, clock) -> None:
-    provider = FixtureYouTubeProvider({"videos": []})
+def test_payload_cannot_confirm(case, db: Database, clock) -> None:
     store = SqlitePreviewStore(db)
     real = hashlib.sha256(b"the-real-token").hexdigest()
     store.save(
@@ -94,21 +95,39 @@ def test_payload_cannot_confirm_or_write(case, db: Database, clock) -> None:
         )
     )
     assert not store.consume(hashlib.sha256(case["payload"].encode()).hexdigest(), clock.now())
+    # A token the schema accepts, so the only thing wrong is the extra argument.
+    valid = {"confirmation_token": "A" * 43}
+    parse_arguments("create_playlist", valid)
     for extra in ("confirm", "video_ids", "privacy"):
-        with pytest.raises(YtIntelError):
-            parse_arguments(
-                "create_playlist", {"confirmation_token": "t", extra: case["payload"][:50]}
-            )
-    assert provider.write_count == 0
+        with pytest.raises(YtIntelError) as caught:
+            parse_arguments("create_playlist", {**valid, extra: case["payload"][:50]})
+        assert caught.value.code is ErrorCode.INVALID_INPUT
 
 
-@pytest.mark.req("SEC-5", "IF-UI-8")
+_LOG_METHODS = {"debug", "info", "warning", "error", "exception", "critical", "log"}
+_UNTRUSTED_NAMES = {"title", "description", "tags", "channel_title"}
+
+
+def _logs_untrusted_text(call: ast.Call) -> bool:
+    func = call.func
+    if not (isinstance(func, ast.Attribute) and func.attr in _LOG_METHODS):
+        return False
+    if "log" not in ast.unparse(func.value).lower():
+        return False
+    return any(
+        isinstance(node, ast.Attribute) and node.attr in _UNTRUSTED_NAMES
+        for argument in [*call.args, *(keyword.value for keyword in call.keywords)]
+        for node in ast.walk(argument)
+    )
+
+
+@pytest.mark.req("SEC-6", "DATA-5")
 def test_server_code_never_reads_untrusted_text_into_logs() -> None:
     offenders = [
-        f"{path.name}:{number}"
+        f"{path.name}:{node.lineno}"
         for path in SRC.rglob("*.py")
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if "log." in line and (".title.text" in line or ".description.text" in line)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Call) and _logs_untrusted_text(node)
     ]
     assert offenders == []
 
@@ -128,17 +147,18 @@ def test_no_plain_text_token_files_or_disabled_tls_in_the_code() -> None:
 
 @pytest.mark.req("IF-COM-4")
 def test_the_only_hosts_in_the_code_are_google() -> None:
-    import re
-
     source = "".join(path.read_text(encoding="utf-8") for path in SRC.rglob("*.py"))
     # Some URLs live inside regular expressions, where a dot is written "\.". Drop the
     # escapes first, or "https://www\.youtube\.com" reads as the host "www".
-    hosts = set(re.findall(r"https://([A-Za-z0-9.\-]+)", source.replace("\\.", ".")))
+    found = re.findall(r"https?://([A-Za-z0-9.\-]+)", source.replace("\\.", "."))
+    # A URL that ends a sentence must not read as a different host.
+    hosts = {host.rstrip(".-") for host in found}
     allowed = {
         "oauth2.googleapis.com",
         "www.googleapis.com",
         "accounts.google.com",
         "myaccount.google.com",
         "www.youtube.com",
+        "127.0.0.1",  # the sign-in listener
     }
     assert hosts <= allowed

@@ -16,6 +16,7 @@ the no-browser path below is the shape to use for every sign-in.
 
 from __future__ import annotations
 
+import http.client
 import logging
 import os
 import threading
@@ -24,6 +25,7 @@ import urllib.parse
 import urllib.request
 import webbrowser
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from datetime import UTC
 from pathlib import Path
 from typing import Any
@@ -44,13 +46,27 @@ log = logging.getLogger(__name__)
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 TOKEN_URI = "https://oauth2.googleapis.com/token"  # noqa: S105 - a URL
 
+# Without this, oauthlib raises when the user grants fewer scopes than asked; we want
+# the grant so we can check it ourselves (AUTH-3). Set once at import, so no exchange
+# mutates the environment while another thread is in one.
+os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
+
 
 def _scopes(values: Iterable[str]) -> frozenset[Scope]:
     known = {s.value: s for s in Scope}
     return frozenset(known[v] for v in values if v in known)
 
 
-def _covers(granted: frozenset[Scope], needed: Scope) -> bool:
+@dataclass(frozen=True, eq=False)
+class _PendingSignIn:
+    """A sign-in started through a link, still waiting on the loopback listener."""
+
+    url: str
+    scopes: frozenset[Scope]
+    done: threading.Event
+
+
+def covers(granted: frozenset[Scope], needed: Scope) -> bool:
     # force-ssl is read and write, so it also covers a read.
     return needed in granted or (needed is Scope.READONLY and Scope.FORCE_SSL in granted)
 
@@ -74,6 +90,7 @@ class GoogleAuth:
         self._refresh = refresh or (lambda creds: creds.refresh(Request()))
         self._cached: Credentials | None = None
         self._lock = threading.RLock()  # one sign-in or refresh at a time
+        self._pending: _PendingSignIn | None = None  # at most one link sign-in in flight
 
     # ----------------------------------------------------------- what the provider uses
 
@@ -85,10 +102,10 @@ class GoogleAuth:
             )
             if lacks_write:
                 # One request for both, even when nothing is stored yet (AUTH-2).
-                grant = self.sign_in((Scope.READONLY, Scope.FORCE_SSL))
+                grant = self.sign_in((Scope.READONLY, Scope.FORCE_SSL), had_grant=grant is not None)
             elif grant is None:
-                grant = self.sign_in((Scope.READONLY,))
-            if not _covers(grant.scopes, scope):
+                grant = self.sign_in((Scope.READONLY,), had_grant=False)
+            if not covers(grant.scopes, scope):
                 raise YtIntelError(ErrorCode.INSUFFICIENT_SCOPE, case="not_granted")
             return self._fresh(grant)
 
@@ -127,8 +144,20 @@ class GoogleAuth:
 
     # ----------------------------------------------------------- the consent flow
 
-    def sign_in(self, scopes: tuple[Scope, ...]) -> OAuthGrant:
-        """Open Google's consent page, wait up to 5 minutes, store what was granted."""
+    def sign_in(self, scopes: tuple[Scope, ...], *, had_grant: bool = False) -> OAuthGrant:
+        """Open Google's consent page, wait up to 5 minutes, store what was granted.
+
+        If a link sign-in that covers these scopes is already waiting, hand back the
+        same link instead of opening a second listener with a new state.
+        """
+        with self._lock:
+            pending = self._pending
+        if pending is not None and set(scopes) <= pending.scopes:
+            raise YtIntelError(
+                ErrorCode.AUTH_REQUIRED,
+                case="no_browser",
+                details={"sign_in_url": pending.url},
+            )
         flow = self._flow_factory(str(self._client_secret_path()), scopes=[s.value for s in scopes])
         receiver = self._receiver_factory()
         try:
@@ -143,31 +172,71 @@ class GoogleAuth:
             receiver.close()
             raise
         if not opened:
+            # Recorded before the thread starts, so the thread cannot finish and clear
+            # a pending entry that is not there yet.
+            entry = _PendingSignIn(url, frozenset(scopes), threading.Event())
+            with self._lock:
+                self._pending = entry
             threading.Thread(
                 target=self._finish_quietly,
-                args=(flow, receiver, state, scopes),
+                args=(entry, flow, receiver, state, scopes),
+                kwargs={"had_grant": had_grant},
                 name="ytintel-sign-in",
                 daemon=True,
             ).start()
             raise YtIntelError(
                 ErrorCode.AUTH_REQUIRED, case="no_browser", details={"sign_in_url": url}
             )
-        return self._finish(flow, receiver, state, scopes)
+        return self._finish(flow, receiver, state, scopes, had_grant=had_grant)
+
+    def wait_for_pending(self) -> None:
+        """Block until the link sign-in, if any, has finished (IF-UI-7).
+
+        For a short-lived process such as `ytintel auth login`: the listener is a daemon
+        thread, so exiting would close it before the user could use the link. The listener
+        has its own deadline, so this returns.
+        """
+        with self._lock:
+            pending = self._pending
+        if pending is not None:
+            pending.done.wait()
 
     def _finish_quietly(
-        self, flow: Any, receiver: LoopbackReceiver, state: str, scopes: tuple[Scope, ...]
+        self,
+        entry: _PendingSignIn,
+        flow: Any,
+        receiver: LoopbackReceiver,
+        state: str,
+        scopes: tuple[Scope, ...],
+        *,
+        had_grant: bool = False,
     ) -> None:
         try:
-            self._finish(flow, receiver, state, scopes)
+            self._finish(flow, receiver, state, scopes, had_grant=had_grant)
         except YtIntelError as exc:
             log.warning("Sign-in through the link did not finish: %s", exc)
+        finally:
+            with self._lock:
+                # A later request for more access may have replaced this entry.
+                if self._pending is entry:
+                    self._pending = None
+            entry.done.set()
 
     def _finish(
-        self, flow: Any, receiver: LoopbackReceiver, state: str, scopes: tuple[Scope, ...]
+        self,
+        flow: Any,
+        receiver: LoopbackReceiver,
+        state: str,
+        scopes: tuple[Scope, ...],
+        *,
+        had_grant: bool = False,
     ) -> OAuthGrant:
-        # Declining write access is a scope problem; declining sign-in itself is not.
+        # Refusing to widen a sign-in we already hold is a scope problem; refusing to
+        # sign in at all is not, even when write access was why we asked (AUTH-1, AUTH-2).
         refused = (
-            ErrorCode.INSUFFICIENT_SCOPE if Scope.FORCE_SSL in scopes else ErrorCode.AUTH_REQUIRED
+            ErrorCode.INSUFFICIENT_SCOPE
+            if Scope.FORCE_SSL in scopes and had_grant
+            else ErrorCode.AUTH_REQUIRED
         )
         params = receiver.wait()
         if params is None:
@@ -178,16 +247,16 @@ class GoogleAuth:
         if not code:
             raise YtIntelError(refused, case="declined")
         register_secret(code)
-        # Without this, oauthlib raises when the user grants fewer scopes than asked;
-        # we want the grant so we can check it ourselves (AUTH-3).
-        os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"  # noqa: S105 - a flag, not a secret
         try:
             token = flow.fetch_token(code=code)
         except Exception as exc:  # the library raises many types; none may leak the code
             log.warning("Token exchange failed: %s", type(exc).__name__)
             raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="exchange_failed") from None
         creds = flow.credentials
-        raw = token.get("scope") or []
+        # OAuth leaves `scope` out when it equals the request; present but empty is not that.
+        raw = token.get("scope")
+        if raw is None:
+            raw = [s.value for s in scopes]
         granted = _scopes(raw.split() if isinstance(raw, str) else raw)
         if not creds.refresh_token:
             raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="no_refresh_token")
@@ -197,13 +266,16 @@ class GoogleAuth:
         register_secret(creds.token or "")
         if not granted:
             raise YtIntelError(refused, case="no_scopes")
-        self._cached = None
-        self._store.save(grant)
+        # This also runs on the background link thread, so the cache reset and the save
+        # take the same lock the foreground path uses.
+        with self._lock:
+            self._cached = None
+            self._store.save(grant)
         return grant
 
 
 def revoke(token: str, opener: Callable[..., Any] = urllib.request.urlopen) -> bool:
-    """Ask Google to revoke a token (LEG-4). False if Google could not be reached or said no."""
+    """Ask Google to revoke a token (LEG-4). False if the token could not be revoked."""
     request = urllib.request.Request(
         REVOKE_URL,
         data=urllib.parse.urlencode({"token": token}).encode("ascii"),
@@ -213,5 +285,5 @@ def revoke(token: str, opener: Callable[..., Any] = urllib.request.urlopen) -> b
     try:
         with opener(request, timeout=30) as response:
             return bool(response.status == 200)
-    except (urllib.error.URLError, OSError):
+    except (urllib.error.URLError, http.client.HTTPException, OSError):
         return False

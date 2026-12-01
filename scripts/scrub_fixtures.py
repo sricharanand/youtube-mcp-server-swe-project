@@ -22,8 +22,14 @@ from typing import Any
 EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)+")
 URL = re.compile(r"https?://\S+")
 HANDLE = re.compile(r"(?<![\w@])@[A-Za-z0-9._\-]{3,30}")
-CHANNEL_ID = re.compile(r"UC[A-Za-z0-9_\-]{22}")
-PLAYLIST_ID = re.compile(r"(PL|UU|LL|FL)[A-Za-z0-9_\-]{16,}")
+# An ID is a whole token: never rewrite the middle or the start of a longer word.
+_BEFORE, _AFTER = r"(?<![A-Za-z0-9_\-])", r"(?![A-Za-z0-9_\-])"
+CHANNEL_ID = re.compile(_BEFORE + r"UC[A-Za-z0-9_\-]{22}" + _AFTER)
+PLAYLIST_ID = re.compile(_BEFORE + r"(?:PL|UU|LL|FL)[A-Za-z0-9_\-]{16,}" + _AFTER)
+SYNTHETIC_ID = re.compile(r"(?:UC|PL|UU|LL|FL)fixture(\d+)")
+SYNTHETIC_NAME = re.compile(r"Fixture channel (\d+)")
+# In these resources `title` is a channel's name.
+_CHANNEL_KINDS = {"youtube#channel", "youtube#subscription"}
 
 _DROP = {"etag", "customUrl"}
 _NAMES = {"channelTitle", "videoOwnerChannelTitle"}
@@ -35,22 +41,37 @@ class Scrubber:
     def __init__(self) -> None:
         self._ids: dict[str, str] = {}
         self._names: dict[str, str] = {}
+        self._last_id = 0
+        self._last_name = 0
+
+    def seed(self, scrubbed: str) -> None:
+        """Skip the numbers already used, so a later run never gives one out again."""
+        for match in SYNTHETIC_ID.finditer(scrubbed):
+            self._last_id = max(self._last_id, int(match.group(1)))
+        for match in SYNTHETIC_NAME.finditer(scrubbed):
+            self._last_name = max(self._last_name, int(match.group(1)))
 
     def _id(self, real: str) -> str:
-        if real.startswith(("UCfixture", "PLfixture")):
+        if real[2:].startswith("fixture"):
             return real  # already synthetic: scrubbing twice changes nothing
+        if len(real) == 24 and real.startswith(("UU", "LL", "FL")):
+            # These belong to a channel and share its suffix; keep that link.
+            return real[:2] + self._id("UC" + real[2:])[2:]
         if real not in self._ids:
-            number = len(self._ids) + 1
+            self._last_id += 1
             if real.startswith("UC"):
-                self._ids[real] = f"UCfixture{number:015d}"
+                self._ids[real] = f"UCfixture{self._last_id:015d}"
             else:
-                self._ids[real] = f"PLfixture{number:09d}"
+                self._ids[real] = f"PLfixture{self._last_id:09d}"
         return self._ids[real]
 
     def _name(self, real: str) -> str:
         if real.startswith("Fixture channel "):
             return real
-        return self._names.setdefault(real, f"Fixture channel {len(self._names) + 1}")
+        if real not in self._names:
+            self._last_name += 1
+            self._names[real] = f"Fixture channel {self._last_name}"
+        return self._names[real]
 
     def text(self, value: str) -> str:
         value = EMAIL.sub("someone@fixture.invalid", value)
@@ -61,7 +82,12 @@ class Scrubber:
 
     def scrub(self, node: Any, *, channel: bool = False) -> Any:
         if isinstance(node, dict):
-            is_channel = channel or node.get("kind") == "youtube#channel" or "statistics" in node
+            # Videos have `statistics` too, so only the resource kind can say.
+            kind = node.get("kind")
+            found = node.get("id")
+            if kind == "youtube#searchResult" and isinstance(found, dict):
+                kind = found.get("kind")
+            is_channel = channel or kind in _CHANNEL_KINDS
             result = {}
             for key, value in node.items():
                 if key in _DROP:
@@ -101,7 +127,10 @@ def main() -> int:
         print(f"scrub_fixtures: {len(bad)} problem(s)" if bad else "scrub_fixtures: OK")
         return 1 if bad else 0
     scrubber = Scrubber()
-    for path in sorted((args.folder).rglob("*.json")):
+    paths = sorted(args.folder.rglob("*.json"))
+    for path in paths:
+        scrubber.seed(path.read_text(encoding="utf-8"))
+    for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         path.write_text(json.dumps(scrubber.scrub(data), indent=2) + "\n", encoding="utf-8")
     print("scrub_fixtures: done")
