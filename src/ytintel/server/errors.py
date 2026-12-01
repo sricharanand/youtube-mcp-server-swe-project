@@ -25,7 +25,17 @@ log = logging.getLogger(__name__)
 
 # Only these keys may reach the user. Anything else a caller adds is dropped (SEC-6).
 ALLOWED_DETAIL_KEYS = frozenset(
-    {"field", "accepted", "limit", "reset_at", "requested", "remaining", "video_id", "channel_id"}
+    {
+        "field",
+        "accepted",
+        "limit",
+        "reset_at",
+        "requested",
+        "remaining",
+        "video_id",
+        "channel_id",
+        "sign_in_url",  # IF-UI-7: the consent link, when no browser can be opened
+    }
 )
 
 # Second line of defence: drop values that look like an email, a Google OAuth token or an API key.
