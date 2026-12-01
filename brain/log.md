@@ -23,3 +23,4 @@
 2026-11-09 | manual | Sricharan Anand | modified research note ([[youtube-api-missing-endpoints]]) | PR #21
 2026-11-09 | manual | Sricharan Anand | modified research note ([[youtube-quota-costs]]) | PR #21
 2026-11-09 | manual | Sricharan Anand | modified research note ([[tf-idf-cosine-similarity]]) | PR #21
+2026-11-30 | manual | Sricharan Anand | added ai-session note ([[ai-session-2026-11-27-domain-core]]) | PR #150
