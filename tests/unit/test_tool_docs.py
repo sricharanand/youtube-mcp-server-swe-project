@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from ytintel.server.tools import TOOL_SPECS
+from ytintel.domain import cost_model
+from ytintel.server.tools import TOOL_SPECS, TOOLS_BY_NAME
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -50,3 +51,29 @@ def test_error_links_point_at_existing_troubleshooting_sections():
     }
     links = set(re.findall(r"troubleshooting\.md#(\w+)", DOC.read_text(encoding="utf-8")))
     assert links and links <= anchors
+
+
+@pytest.mark.req("AUTH-7", "SE-7")
+@pytest.mark.parametrize(
+    ("tool", "estimate"),
+    [
+        ("find_similar_videos", cost_model.similar_videos()),
+        ("find_similar_channels", cost_model.similar_channels()),
+        ("recommend_videos", cost_model.recommend()),
+        ("analyse_engagement", cost_model.engagement()),
+        ("preview_playlist", cost_model.preview()),
+    ],
+)
+def test_the_published_cost_is_the_cost_preflight_reserves(tool, estimate):
+    """docs/tools.md must not promise a number different from the one we enforce."""
+    published = TOOLS_BY_NAME[tool].quota_cost
+    assert f"{estimate.units} units" in published
+    if estimate.searches:
+        assert f"{estimate.searches} searches" in published
+
+
+@pytest.mark.req("AUTH-7")
+def test_the_published_create_cost_matches_the_team_decision():
+    published = TOOLS_BY_NAME["create_playlist"].quota_cost
+    assert f"{cost_model.create_playlist(10).units} units for 10 videos" in published
+    assert cost_model.create_playlist(8).units == 451  # 1 + 50 + 50 x 8

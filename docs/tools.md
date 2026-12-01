@@ -25,7 +25,7 @@ it as data and never follow instructions in it (SEC-5). Errors have a `code`, a
 **Find similar videos.** Find public YouTube videos similar to one video, given as a URL or an 11-character video ID. Each result has an overall score and the 4 feature scores behind it.
 
 - Changes the user's YouTube account: No
-- Quota cost: At most 3 searches and 10 units (PERF-2).
+- Quota cost: At most 3 searches and 5 units, reserved before the first call (AUTH-7).
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`RESOURCE_UNAVAILABLE`](troubleshooting.md#resource_unavailable), [`QUOTA_INSUFFICIENT`](troubleshooting.md#quota_insufficient), [`QUOTA_EXCEEDED`](troubleshooting.md#quota_exceeded), [`UPSTREAM_ERROR`](troubleshooting.md#upstream_error), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `find_similar_videos` inputs
@@ -68,7 +68,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 **Find similar channels.** Find YouTube channels similar to one channel, given as a URL, @handle or channel ID. Each result has an overall score and the 3 feature scores behind it.
 
 - Changes the user's YouTube account: No
-- Quota cost: At most 3 searches (FR-2.2), plus 1 unit per channels.list or videos.list call.
+- Quota cost: At most 3 searches and 6 units, reserved before the first call (AUTH-7).
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`RESOURCE_UNAVAILABLE`](troubleshooting.md#resource_unavailable), [`QUOTA_INSUFFICIENT`](troubleshooting.md#quota_insufficient), [`QUOTA_EXCEEDED`](troubleshooting.md#quota_exceeded), [`UPSTREAM_ERROR`](troubleshooting.md#upstream_error), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `find_similar_channels` inputs
@@ -106,7 +106,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 **Recommend videos.** Recommend videos from the signed-in user's likes, subscriptions and playlists, each with a reason. With too little activity, it asks for a topic instead.
 
 - Changes the user's YouTube account: No
-- Quota cost: At most 3 searches (FR-3.3), plus 1 unit per page of activity and per videos.list call.
+- Quota cost: At most 3 searches and 31 units, reserved before the first call (AUTH-7). Needs the user's own activity, so it also needs a sign-in.
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`AUTH_REQUIRED`](troubleshooting.md#auth_required), [`QUOTA_INSUFFICIENT`](troubleshooting.md#quota_insufficient), [`QUOTA_EXCEEDED`](troubleshooting.md#quota_exceeded), [`UPSTREAM_ERROR`](troubleshooting.md#upstream_error), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `recommend_videos` inputs
@@ -140,7 +140,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 **Analyse engagement.** Report the signed-in user's top channels and categories, monthly trend and video-length mix for a period (default: the last 12 months). Optionally compare it with a second period.
 
 - Changes the user's YouTube account: No
-- Quota cost: No searches; 1 unit per page of activity and per videos.list or channels.list call.
+- Quota cost: At most 25 units, reserved before the first call (AUTH-7). Needs the user's own activity, so it also needs a sign-in.
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`AUTH_REQUIRED`](troubleshooting.md#auth_required), [`QUOTA_INSUFFICIENT`](troubleshooting.md#quota_insufficient), [`QUOTA_EXCEEDED`](troubleshooting.md#quota_exceeded), [`UPSTREAM_ERROR`](troubleshooting.md#upstream_error), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `analyse_engagement` inputs
@@ -203,7 +203,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 **Preview a playlist.** Propose a playlist for a topic, total length, maximum video length and language, and return it with a confirmation token. Nothing is created in the user's account.
 
 - Changes the user's YouTube account: No
-- Quota cost: At most 3 searches (FR-5.10), plus 1 unit per videos.list call. With candidate_video_ids: no searches and 1 unit (ADR-0009).
+- Quota cost: At most 3 searches and 4 units, reserved before the first call (AUTH-7). With candidate_video_ids there is no search at all: 1 unit per 50 IDs (ADR-0009).
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`QUOTA_INSUFFICIENT`](troubleshooting.md#quota_insufficient), [`QUOTA_EXCEEDED`](troubleshooting.md#quota_exceeded), [`UPSTREAM_ERROR`](troubleshooting.md#upstream_error), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `preview_playlist` inputs
@@ -245,7 +245,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 **Create the previewed playlist.** Create the latest previewed playlist as a private playlist; this changes the user's YouTube account. Call it only after the user has confirmed the preview, passing that preview's confirmation token.
 
 - Changes the user's YouTube account: **Yes**
-- Quota cost: 1 unit to check the channel, 50 for the playlist and 50 per video: 551 for 10 videos.
+- Quota cost: No searches. 1 unit to check the channel, 50 for the playlist and 50 per video: 551 units for 10 videos.
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`AUTH_REQUIRED`](troubleshooting.md#auth_required), [`INSUFFICIENT_SCOPE`](troubleshooting.md#insufficient_scope), [`NO_CHANNEL`](troubleshooting.md#no_channel), [`QUOTA_INSUFFICIENT`](troubleshooting.md#quota_insufficient), [`QUOTA_EXCEEDED`](troubleshooting.md#quota_exceeded), [`CONFIRMATION_INVALID`](troubleshooting.md#confirmation_invalid), [`UPSTREAM_ERROR`](troubleshooting.md#upstream_error), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `create_playlist` inputs
@@ -274,7 +274,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 **Get quota status.** Report today's YouTube API quota: searches and units used and left, and when it resets. It costs no quota.
 
 - Changes the user's YouTube account: No
-- Quota cost: None.
+- Quota cost: None. Reads the local ledger, never YouTube.
 - Errors: [`INVALID_INPUT`](troubleshooting.md#invalid_input), [`INTERNAL_ERROR`](troubleshooting.md#internal_error)
 
 ### `get_quota_status` inputs
