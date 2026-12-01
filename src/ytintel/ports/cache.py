@@ -32,5 +32,11 @@ class MetadataCache(Protocol):
     ) -> None: ...
 
     def purge(self, now: datetime) -> int:
-        """Delete entries stored more than 30 days ago (LEG-2). Returns how many were deleted."""
+        """Delete entries that are no longer servable, i.e. stored over 24 hours ago.
+
+        SRS 6.1 and DATA-2 cap cached metadata at 24 hours, and DATA-1 requires we keep
+        only what 6.1 lists, for the times it states. LEG-2's 30 days is a ceiling for any
+        stored copy of API data, not a retention target, and 24 hours is well inside it.
+        Returns how many were deleted.
+        """
         ...
