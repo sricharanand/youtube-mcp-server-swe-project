@@ -1,0 +1,45 @@
+# Does the project work on all three operating systems? (QA-PORT-1, #96)
+# Runs local-check on Ubuntu, macOS and Windows, with the repo checked out into a folder
+# whose name contains a space, because that is where paths break.
+# A separate workflow, so its jobs are not required checks and never block a PR.
+name: os-matrix
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/os-matrix.yml # test this file on its own PR
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: os-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  local-check:
+    name: local-check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false # a Windows failure should not hide a macOS one
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: "my project"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: "my project"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --locked
+      - name: local-check (build, tests, server handshake, one tool call)
+        run: uv run python scripts/local_check.py
