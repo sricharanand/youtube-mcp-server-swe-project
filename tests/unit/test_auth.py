@@ -3,6 +3,7 @@
 # ruff: noqa: S105, S106, S310 - planted fake secrets and our own loopback port
 
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
@@ -184,6 +185,54 @@ def test_without_a_browser_the_error_carries_the_link(world: World) -> None:
         if thread.name == "ytintel-sign-in":
             thread.join(5)
     assert world.store.load() is not None
+
+
+class HeldReceiver(FakeReceiver):
+    def wait(self) -> dict[str, str] | None:
+        self.world.waited.set()
+        assert self.world.release.wait(5)
+        return self.world.answer
+
+
+@pytest.mark.req("IF-UI-7")
+def test_a_retry_while_the_link_waits_gets_the_same_link(world: World) -> None:
+    world.browser_works = False
+    world.release = threading.Event()
+    world.auth._receiver_factory = lambda: HeldReceiver(world)
+    links = []
+    for _ in range(2):
+        with pytest.raises(YtIntelError) as caught:
+            world.auth.credentials_for(Scope.READONLY)
+        links.append(caught.value.details["sign_in_url"])
+    assert links[0] == links[1]
+    assert len(world.consents()) == 1
+    world.release.set()
+    world.auth.wait_for_pending()
+    assert world.store.load() is not None
+
+
+@pytest.mark.req("AUTH-1", "AUTH-2")
+def test_cancelling_a_first_ever_write_sign_in_is_auth_required(world: World) -> None:
+    world.answer = {"state": "the-state", "error": "access_denied"}
+    assert code_of(lambda: world.auth.credentials_for(Scope.FORCE_SSL)) is ErrorCode.AUTH_REQUIRED
+
+
+@pytest.mark.req("IF-COM-3")
+@pytest.mark.enable_socket
+def test_loopback_ignores_requests_that_are_not_the_redirect() -> None:
+    receiver = LoopbackReceiver(timeout=10)
+    result: list[Any] = []
+    waiter = threading.Thread(target=lambda: result.append(receiver.wait()))
+    waiter.start()
+    base = receiver.redirect_uri
+    for stray in ("", "favicon.ico", "?state=s", "?code=c", "other?code=c&state=s"):
+        with pytest.raises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(base + stray, timeout=10)
+        assert caught.value.code == 404
+    with urllib.request.urlopen(base + "?code=c&state=s", timeout=10) as response:
+        assert response.status == 200
+    waiter.join(10)
+    assert result == [{"code": "c", "state": "s"}]
 
 
 @pytest.mark.req("IF-COM-3", "IF-UI-7", "IF-COM-1", "SEC-6")

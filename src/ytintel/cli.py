@@ -18,7 +18,7 @@ import sys
 from collections.abc import Callable, Sequence
 
 from ytintel.adapters.auth.credential_store import KeyringCredentialStore
-from ytintel.adapters.auth.oauth import GoogleAuth, revoke
+from ytintel.adapters.auth.oauth import GoogleAuth, covers, revoke
 from ytintel.adapters.clock import SystemClock
 from ytintel.adapters.storage import Database, SqliteQuotaLedger
 from ytintel.config import ConfigError, Settings, load_settings
@@ -48,7 +48,7 @@ def _sign_out(store: CredentialStore, revoke_token: Callable[[str], bool]) -> No
         _say("Access revoked at Google and the stored sign-in deleted.")
     else:
         _say(
-            "The stored sign-in was deleted, but Google could not be reached to revoke it.\n"
+            "The stored sign-in was deleted, but it could not be revoked at Google.\n"
             f"Remove the app's access yourself at {PERMISSIONS_URL}"
         )
 
@@ -76,6 +76,9 @@ def logout(
         return 1
     _say("Local database (cache, quota ledger, previews) deleted.")
     _say("Data held by YouTube, including playlists you created, is not affected.")
+    # A running server keeps its credentials in memory, and on macOS and Linux deleting
+    # the open database does not stop it.
+    _say("Close your AI client so a running server forgets the sign-in.")
     return 0
 
 
@@ -103,7 +106,7 @@ def login(settings: Settings, store: CredentialStore, *, write: bool = False) ->
     """Sign in from the terminal, so no tool call has to wait for consent (AUTH-2)."""
     grant = store.load()
     wanted = Scope.FORCE_SSL if write else Scope.READONLY
-    if grant is not None and wanted in grant.scopes:
+    if grant is not None and covers(grant.scopes, wanted):
         _say("Already signed in; nothing to do.")
         for line in _describe(grant):
             _say(line)
@@ -112,9 +115,18 @@ def login(settings: Settings, store: CredentialStore, *, write: bool = False) ->
         _say("Asking for permission to create playlists as well as to read.")
     _say("A browser window will open for Google's consent screen.")
     auth = GoogleAuth(store, settings.require_client_secret)
-    auth.credentials_for(wanted)
+    try:
+        auth.credentials_for(wanted)
+    except YtIntelError as exc:
+        url = exc.details.get("sign_in_url")
+        if url is None:
+            raise
+        # The listener lives in this process, so stay until the link is used (IF-UI-7).
+        _say("No browser could be opened. Open this link to sign in:")
+        _say(str(url))
+        auth.wait_for_pending()
     stored = store.load()
-    if stored is None:  # pragma: no cover - sign_in always stores or raises
+    if stored is None or not covers(stored.scopes, wanted):
         _say("Sign-in did not complete.")
         return 1
     for line in _describe(stored):
