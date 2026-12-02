@@ -10,13 +10,35 @@ from datetime import UTC
 
 from mcp.types import CallToolResult
 
-from ytintel.domain.models import CreatedPlaylist, Proposal
-from ytintel.server.envelope import build_result, format_duration, playlist_url, video_url
+from ytintel.domain.channel_scoring import SimilarChannels
+from ytintel.domain.models import CreatedPlaylist, Proposal, QuotaUsage
+from ytintel.domain.recommender import InsufficientData, Recommendations
+from ytintel.domain.video_scoring import SimilarVideos
+from ytintel.server.envelope import (
+    build_result,
+    channel_url,
+    format_duration,
+    playlist_url,
+    video_url,
+)
 from ytintel.server.outputs import (
+    ChannelFeatureScores,
     CreatePlaylistOutput,
+    FindSimilarChannelsOutput,
+    FindSimilarVideosOutput,
     PreviewItem,
     PreviewPlaylistOutput,
+    QuotaStatus,
+    RecommendedVideo,
+    RecommendVideosOutput,
+    SeedChannel,
+    SeedVideo,
+    SimilarChannel,
+    SimilarVideo,
+    UntrustedChannelText,
+    UntrustedRecommendationText,
     UntrustedVideoText,
+    VideoFeatureScores,
 )
 from ytintel.services.playlist_preview import PreviewResult
 
@@ -116,4 +138,161 @@ def created_result(created: CreatedPlaylist, title: str) -> CallToolResult:
             "Adding stopped at the first video that failed, which is named in the result.",
             "The link is in the result.",
         ]
+    return build_result(summary, output)
+
+
+# --------------------------------------------------------------------------- read tools
+
+
+def _score(value: float) -> float:
+    """IF-UI-2: scores show 2 decimals."""
+    return round(value, 2)
+
+
+def _excluded(count: int) -> str:
+    if count == 0:
+        return ""
+    return f" {_plural(count, 'candidate')} left out as private, unavailable or unsuitable."
+
+
+def similar_videos_result(result: SimilarVideos) -> CallToolResult:
+    """FR-1.4, IF-UI-3: numbered from 1, with the overall and the 4 feature scores."""
+    seed = result.seed
+    if seed is None:  # the service always sets it; a missing seed is our bug, not the user's
+        raise ValueError("find_similar_videos result has no seed")
+    items = [
+        SimilarVideo(
+            rank=rank,
+            video_id=ranked.video.id,
+            url=video_url(ranked.video.id),
+            duration=format_duration(ranked.video.duration_seconds),
+            score=_score(ranked.score),
+            features=VideoFeatureScores(
+                text=_score(ranked.features.text),
+                category=_score(ranked.features.category),
+                duration=_score(ranked.features.duration),
+                channel_overlap=_score(ranked.features.channel_overlap),
+            ),
+            untrusted=UntrustedVideoText(
+                title=ranked.video.title.text, channel_title=ranked.video.channel_title.text
+            ),
+        )
+        for rank, ranked in enumerate(result.ranked, start=1)
+    ]
+    output = FindSimilarVideosOutput(
+        seed=SeedVideo(
+            video_id=seed.id,
+            url=video_url(seed.id),
+            duration=format_duration(seed.duration_seconds),
+            untrusted=UntrustedVideoText(
+                title=seed.title.text, channel_title=seed.channel_title.text
+            ),
+        ),
+        items=items,
+    )
+    if not items:
+        summary = ["No similar videos were found." + _excluded(result.excluded_count)]
+    else:
+        summary = [
+            f"Found {_plural(len(items), 'similar video')}, best first."
+            + _excluded(result.excluded_count),
+            "Scores are calculated by this server, not by YouTube.",
+        ]
+    return build_result(summary, output)
+
+
+def similar_channels_result(result: SimilarChannels) -> CallToolResult:
+    """FR-2.4, IF-UI-3: numbered from 1, with the overall and the 3 feature scores."""
+    seed = result.seed
+    if seed is None:
+        raise ValueError("find_similar_channels result has no seed")
+    items = [
+        SimilarChannel(
+            rank=rank,
+            channel_id=ranked.channel.id,
+            url=channel_url(ranked.channel.id),
+            score=_score(ranked.score),
+            features=ChannelFeatureScores(
+                text=_score(ranked.features.text),
+                category_mix=_score(ranked.features.category_mix),
+                subscriber_band=_score(ranked.features.subscriber_band),
+            ),
+            untrusted=UntrustedChannelText(title=ranked.channel.title.text),
+        )
+        for rank, ranked in enumerate(result.ranked, start=1)
+    ]
+    output = FindSimilarChannelsOutput(
+        seed=SeedChannel(
+            channel_id=seed.id,
+            url=channel_url(seed.id),
+            untrusted=UntrustedChannelText(title=seed.title.text),
+        ),
+        items=items,
+    )
+    if not items:
+        summary = ["No similar channels were found." + _excluded(result.excluded_count)]
+    else:
+        summary = [
+            f"Found {_plural(len(items), 'similar channel')}, best first."
+            + _excluded(result.excluded_count),
+            "Scores are calculated by this server, not by YouTube.",
+        ]
+    return build_result(summary, output)
+
+
+def recommendations_result(result: Recommendations | InsufficientData) -> CallToolResult:
+    """FR-3.4 and FR-3.6. Below 10 activity items this is a notice, not an error."""
+    if isinstance(result, InsufficientData):
+        output = RecommendVideosOutput(activity_count=result.count, needs_topic=True, items=[])
+        summary = [
+            f"Only {_plural(result.count, 'activity item')} found in your likes,"
+            " playlists and subscriptions, which is too few to recommend from.",
+            "Ask the user for a topic instead.",
+        ]
+        return build_result(summary, output)
+
+    items = [
+        RecommendedVideo(
+            rank=rank,
+            video_id=ranked.video.id,
+            url=video_url(ranked.video.id),
+            duration=format_duration(ranked.video.duration_seconds),
+            score=_score(ranked.score),
+            # Numbers and our own words only: the terms themselves are YouTube text.
+            reason=(
+                f"Shares {_plural(len(ranked.matched_terms), 'term')} with your {ranked.source}."
+            ),
+            untrusted=UntrustedRecommendationText(
+                title=ranked.video.title.text,
+                channel_title=ranked.video.channel_title.text,
+                matched_terms=[term.text for term in ranked.matched_terms],
+            ),
+        )
+        for rank, ranked in enumerate(result.ranked, start=1)
+    ]
+    output = RecommendVideosOutput(
+        activity_count=result.activity_count, needs_topic=False, items=items
+    )
+    summary = [
+        f"Recommended {_plural(len(items), 'video')}, best first."
+        + _excluded(result.excluded_count),
+        "Scores are calculated by this server, not by YouTube.",
+    ]
+    return build_result(summary, output)
+
+
+def quota_result(usage: QuotaUsage) -> CallToolResult:
+    """AUTH-6: local numbers only."""
+    output = QuotaStatus(
+        searches_used=usage.searches_used,
+        searches_remaining=usage.searches_remaining,
+        units_used=usage.units_used,
+        units_remaining=usage.units_remaining,
+        resets_at=usage.resets_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    )
+    summary = [
+        f"{_plural(usage.searches_used, 'search')} and {_plural(usage.units_used, 'unit')}"
+        " used today.",
+        f"{usage.searches_remaining} searches and {usage.units_remaining} units remain.",
+    ]
     return build_result(summary, output)
