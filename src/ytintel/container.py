@@ -11,8 +11,9 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import NoReturn
 
+from ytintel.adapters.auth.credential_store import KeyringCredentialStore
+from ytintel.adapters.auth.oauth import GoogleAuth
 from ytintel.adapters.clock import SystemClock
 from ytintel.adapters.storage import (
     Database,
@@ -45,17 +46,6 @@ class Container:
     ensure_write_scope: Callable[[], None] = _no_write_access
 
 
-class _SignInNotWired:
-    """Stands in for GoogleAuth until #132 merges: anything needing the user's sign-in
-    answers AUTH_REQUIRED, and public reads still work."""
-
-    def credentials_for(self, scope: Scope) -> NoReturn:
-        raise YtIntelError(ErrorCode.AUTH_REQUIRED, case="auth_not_wired")
-
-    def invalidate(self) -> None:
-        pass
-
-
 def build_container(settings: Settings | None = None) -> Container:
     settings = settings or load_settings()
     if settings.provider != "google":
@@ -68,7 +58,9 @@ def build_container(settings: Settings | None = None) -> Container:
     db = Database(settings.db_path)
     clock = SystemClock()
     ledger = SqliteQuotaLedger(db)
-    auth = _SignInNotWired()  # TODO (#132): GoogleAuth(KeyringCredentialStore(), ...)
+    # Nothing here opens a browser or reads the keyring: that happens on the first call
+    # that needs the user's sign-in (AUTH-2), never while the server starts (IF-COM-1).
+    auth = GoogleAuth(KeyringCredentialStore(), settings.require_client_secret)
     provider = GoogleYouTubeProvider(
         api_key=settings.require_api_key,
         auth=auth,
