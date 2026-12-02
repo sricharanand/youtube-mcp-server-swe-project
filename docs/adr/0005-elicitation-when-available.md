@@ -1,6 +1,6 @@
 # ADR-0005: Elicitation when the client supports it, token + chat turn otherwise
 
-- Status: Accepted (decision recorded; the elicitation step is not yet implemented, see Consequences)
+- Status: Accepted
 - Date: 2026-12-03
 - Deciders: Thapan K, to be reviewed by Thrissha Arcot and Sricharan Anand
 - Requirements: IF-UI-5, FR-5.3, SEC-4, BR-3, TBD-9, TBD-11
@@ -41,8 +41,10 @@ Step 3 of `create_playlist` is written by hand (TBD-9 option b):
 - Good: we control the wording of every outcome, including decline.
 - Cost: two code paths (legacy and 2026) to test: no capability, legacy accept, decline
   and cancel, 2026 first pass and retry, malformed response.
-- Current state: `server/tools.py` runs the token-only path for every client; the step 3
-  code and its tests are open work. The token check alone already blocks an unconfirmed write.
+- Implemented in `server/confirmation.py`. The 2026-era question carries the preview's
+  token hash as sealed `request_state`, so an answer only counts for the preview it was
+  asked about. The question does not yet show the total duration, because the stored
+  preview has no durations.
 - Demo: show elicitation in Claude Code, and token + chat turn in Claude Desktop.
 
 ## Alternatives considered
