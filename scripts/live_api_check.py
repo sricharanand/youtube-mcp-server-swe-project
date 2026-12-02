@@ -14,8 +14,10 @@ Credentials come from the environment, never from the repo:
   YTINTEL_LIVE_CLIENT_SECRET    OAuth client secret  } optional: without them step 4 is SKIPPED
   YTINTEL_LIVE_REFRESH_TOKEN    refresh token of the dedicated test account  /
 
-Budget: at most MAX_UNITS units and MAX_SEARCHES searches. The run refuses to start if its
-own worst case is above that, and the quota ledger stops it if it would go over.
+Budget: at most MAX_UNITS units and MAX_SEARCHES searches. The run reserves its worst case
+(every call retried twice) against a ledger limited to those caps, so it refuses to start if
+that does not fit. The ledger does not stop a call part-way: what bounds the spend is the fixed
+list of calls and the page limits, and the run exits 1 if the real cost ends up over the caps.
 
     uv run python scripts/live_api_check.py --json report.json
 
@@ -43,7 +45,7 @@ from ytintel.adapters.youtube.google_provider import GoogleYouTubeProvider
 from ytintel.config import load_settings
 from ytintel.domain.errors import YtIntelError
 from ytintel.domain.models import CostEstimate, Scope, VideoId
-from ytintel.observability.logging import configure_logging, tool_call
+from ytintel.observability.logging import configure_logging, redact, register_secret, tool_call
 from ytintel.services.preflight import reserved
 
 REPO = Path(__file__).resolve().parent.parent
@@ -51,9 +53,10 @@ CASSETTES = REPO / "tests" / "fixtures" / "cassettes"
 
 MAX_UNITS = 1_000
 MAX_SEARCHES = 10
-# Worst case of everything below: 1 search; videos 2, channels 1, categories 1, and the user
-# reads (liked: 1 + 4 pages, playlists 1, subscriptions 4) = 14 units. 40 leaves headroom.
-WORST_CASE = CostEstimate(searches=1, units=40)
+# Worst case of everything below, with every call tried 3 times (two retries on a 503):
+# 1 search x 3; videos 2, channels 1, categories 1 and the user reads (liked 1 + 4 pages,
+# playlists 1, subscriptions 4) = 14 units x 3 = 42. Normally it costs 1 search and 14 units.
+WORST_CASE = CostEstimate(searches=3, units=45)
 
 SEED_VIDEO = VideoId("kjBOesZCoqc")  # the seed our similar-videos cassette was recorded from
 SEED_QUERY = "essence of linear algebra"
@@ -125,31 +128,61 @@ def recorded_paths() -> dict[str, set[str]]:
     return by_method
 
 
-def drift(live: list[tuple[str, Any]]) -> list[str]:
-    """Paths we recorded that no live response of the same method had any more."""
+@dataclass(frozen=True)
+class DriftReport:
+    missing: list[str]  # recorded fields no live response had any more
+    compared: list[str]  # methods with recorded fields and at least one live response
+    unchecked: list[str]  # methods with recorded fields and no live response at all
+
+
+def compare_to_recorded(
+    live: list[tuple[str, Any]], recorded: dict[str, set[str]] | None = None
+) -> DriftReport:
+    recorded = recorded_paths() if recorded is None else recorded
     seen: dict[str, set[str]] = {}
     for method, response in live:
         seen.setdefault(method, set()).update(paths(response))
     missing: list[str] = []
-    for method, expected in recorded_paths().items():
+    compared: list[str] = []
+    unchecked: list[str] = []
+    for method, expected in sorted(recorded.items()):
+        if not expected:
+            continue  # an empty recording says nothing to compare
         if method not in seen:
+            unchecked.append(method)
             continue
+        compared.append(method)
         for path in sorted(expected - seen[method]):
-            if not path.startswith("items[]") and path != "items":
-                continue  # envelope fields such as etag or pageInfo may change freely
-            missing.append(f"{method}: {path}")
-    return missing
+            if path.startswith("items[]") or path == "items":  # etag, pageInfo etc. may change
+                missing.append(f"{method}: {path}")
+    return DriftReport(missing, compared, unchecked)
+
+
+def drift_check(report: DriftReport) -> Check:
+    """DRIFT if a field is gone; SKIPPED if something could not be compared; else PASS."""
+    if report.missing:
+        shown = "; ".join(report.missing[:20])
+        return Check("drift", "DRIFT", f"{len(report.missing)} recorded field(s) missing: {shown}")
+    if report.unchecked or not report.compared:
+        names = ", ".join(report.unchecked) or "any method"
+        compared = ", ".join(report.compared) or "nothing"
+        return Check("drift", "SKIPPED", f"no live response for {names}; compared: {compared}")
+    return Check(
+        "drift", "PASS", f"compared {', '.join(report.compared)}: every recorded field present"
+    )
 
 
 def run_check(name: str, body: Callable[[], str]) -> Check:
+    # GitHub masks secrets in the step log, not in the report file or the issue body, so
+    # every detail goes through redact() (the secrets are registered in main()).
     try:
-        return Check(name, "PASS", body())
+        return Check(name, "PASS", redact(body()))
     except CheckFailed as exc:
-        return Check(name, "FAIL", str(exc))
+        return Check(name, "FAIL", redact(str(exc)))
     except YtIntelError as exc:
-        return Check(name, "FAIL", f"{exc.code.value} {exc.details}")
+        return Check(name, "FAIL", redact(f"{exc.code.value} {exc.details}"))
     except Exception as exc:
-        return Check(name, "FAIL", f"{type(exc).__name__}: {exc}")
+        return Check(name, "FAIL", redact(f"{type(exc).__name__}: {exc}"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -163,13 +196,22 @@ def main(argv: list[str] | None = None) -> int:
     os.environ["YTINTEL_DATA_DIR"] = tempfile.mkdtemp(prefix="ytintel-live-")
     settings = load_settings()
     clock = SystemClock()
-    ledger = SqliteQuotaLedger(Database(settings.db_path))
+    ledger = SqliteQuotaLedger(
+        Database(settings.db_path), search_limit=MAX_SEARCHES, unit_limit=MAX_UNITS
+    )
     live: list[tuple[str, Any]] = []
 
     client_id = os.environ.get("YTINTEL_LIVE_CLIENT_ID")
     client_secret = os.environ.get("YTINTEL_LIVE_CLIENT_SECRET")
     refresh_token = os.environ.get("YTINTEL_LIVE_REFRESH_TOKEN")
     have_user = bool(client_id and client_secret and refresh_token)
+    for secret in (
+        os.environ.get("YTINTEL_YOUTUBE_API_KEY"),
+        client_id,
+        client_secret,
+        refresh_token,
+    ):
+        register_secret(secret or "")
 
     class NoUser:
         def credentials_for(self, scope: Scope) -> Any:
@@ -232,17 +274,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Stopped before any call: {exc} {exc.details}")
         return 1
 
-    missing = drift(live)
-    if missing:
-        checks.append(
-            Check(
-                "drift",
-                "DRIFT",
-                f"{len(missing)} recorded field(s) missing: " + "; ".join(missing[:20]),
-            )
-        )
-    else:
-        checks.append(Check("drift", "PASS", "every recorded field is still returned"))
+    checks.append(drift_check(compare_to_recorded(live)))
 
     report = {
         "checks": [asdict(c) for c in checks],
@@ -253,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{c.status:8} {c.name}: {c.detail}")
     print(f"Cost: {call.searches} searches, {call.units} units (budget {MAX_SEARCHES}/{MAX_UNITS})")
     if args.json:
-        args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        args.json.write_text(redact(json.dumps(report, indent=2)) + "\n", encoding="utf-8")
     if (
         call.searches > MAX_SEARCHES
         or call.units > MAX_UNITS
