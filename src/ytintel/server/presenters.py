@@ -13,23 +13,36 @@ from datetime import UTC
 from mcp.types import CallToolResult
 
 from ytintel.domain.channel_scoring import SimilarChannels
-from ytintel.domain.models import CreatedPlaylist, Proposal, QuotaUsage
+from ytintel.domain.models import (
+    CreatedPlaylist,
+    EngagementMetrics,
+    EngagementReport,
+    Proposal,
+    QuotaUsage,
+)
 from ytintel.domain.recommender import InsufficientData, Recommendations
 from ytintel.domain.video_scoring import SimilarVideos
 from ytintel.server.envelope import (
     SummaryPart,
     build_result,
     channel_url,
+    format_date,
     format_duration,
     playlist_url,
     sentence,
     video_url,
 )
 from ytintel.server.outputs import (
+    AnalyseEngagementOutput,
+    CategoryCountOut,
+    ChannelCountOut,
     ChannelFeatureScores,
     CreatePlaylistOutput,
+    EngagementMetricsOut,
     FindSimilarChannelsOutput,
     FindSimilarVideosOutput,
+    MonthCountOut,
+    PeriodOut,
     PreviewItem,
     PreviewPlaylistOutput,
     QuotaStatus,
@@ -354,4 +367,55 @@ def quota_result(usage: QuotaUsage) -> CallToolResult:
             usage.units_remaining,
         ),
     ]
+    return build_result(summary, output)
+
+
+# --------------------------------------------------------------------------- FR-4
+
+
+def _metrics_out(metrics: EngagementMetrics) -> EngagementMetricsOut:
+    return EngagementMetricsOut(
+        period=PeriodOut(
+            start=format_date(metrics.period.start), end=format_date(metrics.period.end)
+        ),
+        top_channels=[
+            ChannelCountOut(
+                channel_id=row.channel_id,
+                videos=row.videos,
+                untrusted=UntrustedChannelText(title=row.channel_title.text),
+            )
+            for row in metrics.top_channels
+        ],
+        top_categories=[
+            CategoryCountOut(
+                category_id=row.category_id, title=row.category_title, videos=row.videos
+            )
+            for row in metrics.top_categories
+        ],
+        monthly_trend=[
+            MonthCountOut(month=row.month, liked=row.liked, new_subscriptions=row.new_subscriptions)
+            for row in metrics.monthly_trend
+        ],
+        duration_histogram=dict(metrics.duration_histogram),
+        excluded_videos=metrics.excluded_videos,
+    )
+
+
+def engagement_result(report: EngagementReport) -> CallToolResult:
+    """FR-4.6, TBD-15: every field is present even for an empty period, and the numbers are
+    labelled as calculated by this server, not by YouTube."""
+    current = _metrics_out(report.current)
+    output = AnalyseEngagementOutput(
+        **current.model_dump(),
+        comparison=None if report.comparison is None else _metrics_out(report.comparison),
+    )
+    liked = sum(row.liked for row in report.current.monthly_trend)
+    new_subscriptions = sum(row.new_subscriptions for row in report.current.monthly_trend)
+    summary = [
+        f"Between {output.period.start} and {output.period.end} you liked"
+        f" {_plural(liked, 'video')} and added {_plural(new_subscriptions, 'subscription')}.",
+    ]
+    if report.comparison is not None:
+        summary.append("A second period is included under comparison.")
+    summary.append("These figures are calculated by this server, not by YouTube.")
     return build_result(summary, output)
