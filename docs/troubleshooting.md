@@ -103,7 +103,7 @@ The daily allowance has two parts: 100 searches and 10,000 units for everything 
 
 ### CONFIRMATION_INVALID
 
-**You see:** "The confirmation has expired, was already used, was replaced by a newer preview or is unknown." Next step: "Ask for a new preview".
+**You see:** "The confirmation has expired, was already used, was replaced by a newer preview, was declined or is unknown." Next step: "Ask for a new preview".
 
 **Why it happens:** A playlist is only created from the preview you were shown. Each preview comes with a confirmation that works **once**, for **10 minutes**, and only for that preview's exact videos and order (SEC-4). It stops working when:
 

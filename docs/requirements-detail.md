@@ -17,7 +17,7 @@ SRS Table 4.6-A gives each code's trigger and next step, but no "what went wrong
 | NO_CHANNEL | Your Google account has no YouTube channel, so a playlist cannot be created. | Create a channel, then confirm again |
 | QUOTA_INSUFFICIENT | This request needs more YouTube quota than is left today. | Try after the reset time or ask for less |
 | QUOTA_EXCEEDED | YouTube's daily quota for this project has run out. | Try after the reset time |
-| CONFIRMATION_INVALID | The confirmation has expired, was already used, was replaced by a newer preview or is unknown. | Ask for a new preview |
+| CONFIRMATION_INVALID | The confirmation has expired, was already used, was replaced by a newer preview, was declined or is unknown. | Ask for a new preview |
 | UPSTREAM_ERROR | YouTube kept failing with a server error after 3 attempts. | Try again in a few minutes |
 | INTERNAL_ERROR | Something unexpected went wrong inside the server. | Try again later |
 
