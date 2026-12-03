@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to the YouTube Video Intelligence MCP server. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the stage plan:
+`0.1.0` is the design stage, `0.2.0` has the playlist flow working end to end,
+`1.0.0-rc1` has all seven tools, and `1.0.0` is the final review.
+
+To release: rename `[Unreleased]` to the new version and date, add a fresh empty
+`[Unreleased]` above it, merge that, then push the tag. The release workflow publishes this
+section as the release notes. Numbers in brackets are pull requests.
+
+## [Unreleased]
+
+**Added**
+
+- Seven tools registered in the order of SRS Table 3.3-A, with argument checking, output
+  schemas in `schemas/` and a generated `docs/tools.md` that fails CI when it goes stale
+  (#123, #124, #125).
+- Each `SKILL.md` served as a read-only `skill://` resource (#126).
+- Scoring and maths, all pure functions with no I/O: ISO 8601 durations (#117), TF-IDF with a
+  scikit-learn oracle test (#119), text cleaning and keywords (#118), video and channel link
+  parsing (#116), video ranking with four features (#137), channel scoring (#154), the taste
+  profile and recommender (#155), and the exact dynamic-programming playlist solver (#138).
+- Services: `find_similar_videos` (#149), `find_similar_channels` (#154), `recommend_videos`
+  (#155), `preview_playlist` (#146) and the `create_playlist` write gate (#153).
+- Storage and quota: SQLite cache, quota ledger, previews table, cost model and pre-flight
+  reservation (#130).
+- YouTube provider on the official Data API v3, with read-only retries and the error map (#131).
+- Google sign-in with the OS keyring and scope checks (#132); `ytintel auth logout` and
+  `ytintel quota`, plus the fixture recorder and scrubber (#133).
+- `preview_playlist` tool with the composition root (#152).
+- `python -m ytintel` and a stdout-is-JSON-RPC system test, with Claude Desktop setup (#114).
+- Security suite with a 28-payload prompt-injection corpus (#134).
+- Synthetic user and video-pool fixture generator (#148).
+- `local-check` skill (#106), `brain-refine` skill (#145) and a draft `video-to-playlist`
+  skill (#127).
+- Class, solver and FR-1 sequence diagrams (#108); ADRs 0002, 0003, 0004, 0009 and 0012
+  (#139, #151, #98).
+
+**Changed**
+
+- Published quota costs are generated from `cost_model`, so the docs cannot disagree with the
+  code (#144).
+- Cached metadata is kept for 24 hours, not 30 days (#140).
+
+**Fixed**
+
+- Duration labels use two-digit minutes in both formatters (`04:59`) (#136).
+
+## [0.1.0] - 2026-11-28
+
+Design stage. The repository, the contracts and the continuous-integration pipeline.
+
+**Added**
+
+- Repository skeleton with uv, ruff, mypy in strict mode, pytest, pre-commit and import-linter
+  contracts (#99), plus CODEOWNERS and the pull-request and issue templates.
+- GitHub Actions pipeline: lint, tests with the network blocked, coverage gates, docs checks and
+  secret scanning (#100), and validators for every `SKILL.md` and brain note (#107).
+- Error catalogue with user-facing messages for all ten codes (#97), and a troubleshooting
+  guide for each (#112).
+- Result envelope that wraps untrusted YouTube text (#110) and tool input models that map bad
+  input to `INVALID_INPUT` (#111).
+- Settings loader that reads environment variables and the user config folder (#101).
+- Architecture document with C4 diagrams (#96) and ADR-0001, ports and adapters (#104).
+- Second brain as an Obsidian vault with a schema, templates, the `brain-ingest` skill and the
+  research notes from Stage 1; notes on the OAuth spike (#102) and a session note (#109).
+- The software requirements specification and its traceability matrix.
+
+[Unreleased]: https://github.com/sricharanand/youtube-mcp-server-swe-project/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sricharanand/youtube-mcp-server-swe-project/releases/tag/v0.1.0
