@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, date, datetime
+from typing import TypeGuard
 
 from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.domain.models import (
@@ -33,6 +34,7 @@ from ytintel.domain.models import (
 TOP_CHANNELS = 10  # FR-4.1
 TOP_CATEGORIES = 5  # FR-4.2
 DEFAULT_MONTHS = 12  # FR-4.1
+MAX_PERIOD_MONTHS = 36  # longest period one request may ask for (bounds the monthly trend)
 
 # FR-4.4: upper bounds in seconds, exclusive. 4:59 is under 5 minutes, 5:00 is not.
 _BUCKETS: tuple[tuple[DurationBucket, int | None], ...] = (
@@ -58,20 +60,37 @@ def default_period(today: date) -> Period:
     return Period(_month_start(today, DEFAULT_MONTHS - 1), today)
 
 
-def _invalid(case: str) -> YtIntelError:
-    return YtIntelError(ErrorCode.INVALID_INPUT, case=case)
+def _invalid(case: str, accepted: str | None = None) -> YtIntelError:
+    details = {"accepted": accepted} if accepted else None
+    return YtIntelError(ErrorCode.INVALID_INPUT, case=case, details=details)
+
+
+_TOO_LONG = f"a period of at most {MAX_PERIOD_MONTHS} months"
+_NO_OVERLAP = (
+    "two periods that do not overlap. With only compare_period, it is compared with the last "
+    "12 months, so also give period when comparing a recent month"
+)
+
+
+def month_count(period: Period) -> int:
+    """How many calendar months the period touches, without building the list."""
+    return (period.end.year - period.start.year) * 12 + period.end.month - period.start.month + 1
 
 
 def check_periods(period: Period, other: Period | None) -> None:
-    """Reject a reversed period, or two periods that overlap, before any API call (FR-4.5)."""
+    """Reject a reversed, over-long or overlapping period before any API call (FR-4.5)."""
     if period.start > period.end:
         raise _invalid("period")
+    if month_count(period) > MAX_PERIOD_MONTHS:
+        raise _invalid("period_too_long", _TOO_LONG)
     if other is None:
         return
     if other.start > other.end:
         raise _invalid("compare_period")
+    if month_count(other) > MAX_PERIOD_MONTHS:
+        raise _invalid("compare_period_too_long", _TOO_LONG)
     if period.start <= other.end and other.start <= period.end:
-        raise _invalid("periods_overlap")
+        raise _invalid("periods_overlap", _NO_OVERLAP)
 
 
 def _day(moment: datetime) -> date:
@@ -110,7 +129,7 @@ def _bucket(seconds: int) -> DurationBucket:
     raise AssertionError("the last bucket has no limit")  # pragma: no cover
 
 
-def _usable(video: Video | None) -> bool:
+def _usable(video: Video | None) -> TypeGuard[Video]:
     return video is not None and video.is_public
 
 
@@ -134,7 +153,7 @@ def compute_metrics(
     category_videos: Counter[CategoryId] = Counter()
     for video_id in distinct:
         video = videos.get(video_id)
-        if video is None or not _usable(video):
+        if not _usable(video):
             continue  # deleted or private: YouTube gave us nothing to count
         channel_videos[video.channel_id] += 1
         channel_title.setdefault(video.channel_id, video.channel_title)
@@ -171,7 +190,7 @@ def compute_metrics(
     for video_id in liked_in:
         video = videos.get(video_id)
         # A live stream reports P0D, so it has no length to put in a bucket (FR-4.4 AC-2).
-        if video is None or not _usable(video) or video.duration_seconds <= 0:
+        if not _usable(video) or video.duration_seconds <= 0:
             excluded += 1
         else:
             histogram[_bucket(video.duration_seconds)] += 1

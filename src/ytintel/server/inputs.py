@@ -36,6 +36,7 @@ from pydantic import (
     model_validator,
 )
 
+from ytintel.domain.engagement import MAX_PERIOD_MONTHS
 from ytintel.domain.errors import ErrorCode, YtIntelError
 
 MAX_LIMIT = 50
@@ -190,8 +191,14 @@ ACCEPTED: dict[str, str] = {
     "limit": f"a whole number from 1 to {MAX_LIMIT}",
     "start": "a date as YYYY-MM-DD",
     "end": "a date as YYYY-MM-DD",
-    "period": "start and end dates as YYYY-MM-DD, with start not after end",
-    "compare_period": "start and end dates as YYYY-MM-DD, with start not after end",
+    "period": (
+        f"start and end dates as YYYY-MM-DD, start not after end, at most {MAX_PERIOD_MONTHS} "
+        "months; omit for the last 12 months"
+    ),
+    "compare_period": (
+        f"start and end dates as YYYY-MM-DD, at most {MAX_PERIOD_MONTHS} months, not overlapping "
+        "period (or the last 12 months when period is omitted)"
+    ),
     "topic": f"text of 1 to {MAX_TOPIC_LENGTH} characters",
     "total_minutes": "a whole number of minutes above 0",
     "max_video_minutes": "a whole number of minutes above 0",

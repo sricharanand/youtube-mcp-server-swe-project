@@ -147,10 +147,10 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 
 | Argument | Type | Required | Default | Accepted |
 |---|---|---|---|---|
-| `period` | object or null | no | null | Start and end dates as YYYY-MM-DD, with start not after end. |
+| `period` | object or null | no | null | Start and end dates as YYYY-MM-DD, start not after end, at most 36 months; omit for the last 12 months. |
 | `period.start` | string | yes |  | A date as YYYY-MM-DD. |
 | `period.end` | string | yes |  | A date as YYYY-MM-DD. |
-| `compare_period` | object or null | no | null | Start and end dates as YYYY-MM-DD, with start not after end. |
+| `compare_period` | object or null | no | null | Start and end dates as YYYY-MM-DD, at most 36 months, not overlapping period (or the last 12 months when period is omitted). |
 | `compare_period.start` | string | yes |  | A date as YYYY-MM-DD. |
 | `compare_period.end` | string | yes |  | A date as YYYY-MM-DD. |
 
@@ -177,7 +177,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 | `monthly_trend[].liked` | integer | at least 0 |
 | `monthly_trend[].new_subscriptions` | integer | at least 0 |
 | `duration_histogram` | object of integer by `under_5`, `5_to_10`, `10_to_20`, `20_to_60`, `60_plus` |  |
-| `excluded_videos` | integer | Liked videos left out as deleted or private |
+| `excluded_videos` | integer | Liked videos left out of the duration histogram: deleted, private, or with no length (live streams) |
 | `comparison` | object or null |  |
 | `comparison.period` | object |  |
 | `comparison.period.start` | string | YYYY-MM-DD |
@@ -196,7 +196,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 | `comparison.monthly_trend[].liked` | integer | at least 0 |
 | `comparison.monthly_trend[].new_subscriptions` | integer | at least 0 |
 | `comparison.duration_histogram` | object of integer by `under_5`, `5_to_10`, `10_to_20`, `20_to_60`, `60_plus` |  |
-| `comparison.excluded_videos` | integer | Liked videos left out as deleted or private |
+| `comparison.excluded_videos` | integer | Liked videos left out of the duration histogram: deleted, private, or with no length (live streams) |
 
 ## `preview_playlist`
 

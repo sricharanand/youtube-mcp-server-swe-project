@@ -214,7 +214,10 @@ class EngagementMetricsOut(_Out):
     top_categories: list[CategoryCountOut] = Field(max_length=5)
     monthly_trend: list[MonthCountOut]
     duration_histogram: dict[DurationBucket, Count]
-    excluded_videos: Count = Field(description="Liked videos left out as deleted or private")
+    excluded_videos: Count = Field(
+        description="Liked videos left out of the duration histogram: deleted, private, or with no "
+        "length (live streams)"
+    )
 
 
 class AnalyseEngagementOutput(EngagementMetricsOut):

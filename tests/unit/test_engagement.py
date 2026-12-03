@@ -5,10 +5,12 @@ from datetime import UTC, date, datetime, timedelta, timezone
 import pytest
 
 from ytintel.domain.engagement import (
+    MAX_PERIOD_MONTHS,
     check_periods,
     compute_metrics,
     default_period,
     in_period,
+    month_count,
     months_in,
     video_ids_in,
 )
@@ -331,3 +333,39 @@ def test_video_ids_in_gives_the_distinct_ids_added_in_the_period_in_order() -> N
     inside = liked(3, 1, 3, day=date(2026, 6, 1))
     outside = liked(9, day=date(2025, 6, 1))
     assert video_ids_in(YEAR, inside, outside) == [vid(1), vid(3)]
+
+
+# --------------------------------------------------------------------------- period length
+
+
+@pytest.mark.req("FR-4.5", "SEC-2")
+def test_the_longest_allowed_period_is_accepted_and_one_month_more_is_not() -> None:
+    longest = Period(date(2024, 1, 1), date(2026, 12, 31))  # 36 months
+    assert month_count(longest) == MAX_PERIOD_MONTHS
+    check_periods(longest, None)
+    with pytest.raises(YtIntelError) as caught:
+        check_periods(Period(date(2023, 12, 31), date(2026, 12, 31)), None)  # 37 months
+    assert caught.value.code is ErrorCode.INVALID_INPUT
+    assert caught.value.case == "period_too_long"
+    assert "36" in str(caught.value.details["accepted"])
+
+
+@pytest.mark.req("FR-4.5", "SEC-2")
+def test_the_whole_calendar_is_rejected_before_any_month_list_is_built() -> None:
+    forever = Period(date(1, 1, 1), date(9999, 12, 31))
+    with pytest.raises(YtIntelError) as caught:
+        check_periods(forever, None)
+    assert caught.value.case == "period_too_long"
+    with pytest.raises(YtIntelError) as caught:
+        check_periods(Period(date(2026, 1, 1), date(2026, 3, 1)), forever)
+    assert caught.value.case == "compare_period_too_long"
+
+
+@pytest.mark.req("FR-4.5")
+def test_an_overlap_error_explains_that_compare_period_alone_uses_the_last_12_months() -> None:
+    with pytest.raises(YtIntelError) as caught:
+        check_periods(
+            Period(date(2026, 1, 1), date(2026, 6, 30)), Period(date(2026, 6, 1), date(2026, 7, 1))
+        )
+    assert caught.value.case == "periods_overlap"
+    assert "also give period" in str(caught.value.details["accepted"])

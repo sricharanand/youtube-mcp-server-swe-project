@@ -142,6 +142,7 @@ def test_compare_period_alone_is_compared_with_the_default_period(db: Database, 
         (Period(date(2026, 5, 1), date(2026, 4, 1)), None),
         (Period(date(2026, 1, 1), date(2026, 6, 30)), Period(date(2026, 6, 30), date(2026, 9, 1))),
         (None, Period(date(2026, 3, 1), date(2026, 4, 1))),  # inside the default period
+        (Period(date(1, 1, 1), date(9999, 12, 31)), None),  # far longer than 36 months
     ],
 )
 def test_a_bad_period_is_rejected_with_no_call_and_no_quota_used(

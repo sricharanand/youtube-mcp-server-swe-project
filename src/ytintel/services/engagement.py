@@ -41,7 +41,13 @@ def run(
     clock: Clock,
 ) -> EngagementReport:
     """With no period, the last 12 calendar months. With only compare_period, that period
-    is compared with the default one (FR-4.5)."""
+    is compared with the default one (FR-4.5).
+
+    Limits the caller should pass on: the provider reads at most the 200 most recent likes
+    and 200 subscriptions (cost_model caps), and subscriptions come in YouTube's own order.
+    A heavy user's older periods can therefore be undercounted, and new_subscriptions per
+    month is a sample for an account with more than 200 subscriptions.
+    """
     current = period or engagement.default_period(clock.now().astimezone(UTC).date())
     engagement.check_periods(current, compare_period)
 
