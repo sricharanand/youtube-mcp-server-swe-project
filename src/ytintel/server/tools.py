@@ -9,8 +9,7 @@
   (and every API call behind it) never runs (IF-SW-1, SEC-2). Without it, the SDK answers
   with its own text, which repeats the rejected value ([[mcp-sdk-argument-validation]]).
 
-Handlers get their adapters from ytintel.container. Tools whose service isn't wired yet
-answer INTERNAL_ERROR (#72 to #75 wire them).
+Handlers get their adapters from ytintel.container. All 7 tools are wired.
 """
 
 from __future__ import annotations
@@ -25,28 +24,42 @@ from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.tools import Tool
 from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase, FuncMetadata
 from mcp.types import CallToolResult, ToolAnnotations
+from mcp_types import InputRequiredResult
 from pydantic import BaseModel
 
 from ytintel import container
 from ytintel.domain import cost_model
 from ytintel.domain.errors import ErrorCode, YtIntelError
-from ytintel.domain.models import CostEstimate, PlaylistConstraints, VideoId
+from ytintel.domain.ids import InvalidReference, parse_channel_ref, parse_video_ref
+from ytintel.domain.models import CostEstimate, Period, PlaylistConstraints, VideoId
 from ytintel.observability.logging import register_secret, tool_call
-from ytintel.server import presenters
-from ytintel.server.envelope import build_result
+from ytintel.server import confirmation, presenters
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
+    ACCEPTED,
     INPUT_MODELS,
+    AnalyseEngagementInput,
     CreatePlaylistInput,
+    FindSimilarChannelsInput,
+    FindSimilarVideosInput,
     PreviewPlaylistInput,
+    RecommendVideosInput,
     parse_arguments,
 )
-from ytintel.server.outputs import OUTPUT_MODELS, QuotaStatus
-from ytintel.services import playlist_create, playlist_preview
+from ytintel.server.outputs import OUTPUT_MODELS
+from ytintel.services import (
+    engagement,
+    playlist_create,
+    playlist_preview,
+    quota_status,
+    recommend,
+    similar_channels,
+    similar_videos,
+)
 
 log = logging.getLogger(__name__)
 
-Handler = Callable[[Context, Any], CallToolResult]
+Handler = Callable[[Context, Any], CallToolResult | InputRequiredResult]
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,21 +117,66 @@ what pre-flight actually reserves."""
 # --------------------------------------------------------------------------- handlers
 
 
-def _not_wired(_ctx: Context, _args: Any) -> CallToolResult:
-    raise YtIntelError(ErrorCode.INTERNAL_ERROR, case="not_implemented")
-
-
 def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
     log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
-    # TODO (#40): ask the quota service instead of placeholders.
-    status = QuotaStatus(
-        searches_used=0,
-        searches_remaining=100,
-        units_used=0,
-        units_remaining=10_000,
-        resets_at="2026-11-26T08:00:00Z",
+    deps = container.current()
+    return presenters.quota_result(quota_status.get_quota_status(deps.ledger, deps.clock))
+
+
+def _find_similar_videos(_ctx: Context, args: FindSimilarVideosInput) -> CallToolResult:
+    try:
+        video_id = parse_video_ref(args.video)
+    except InvalidReference:  # the bad value is not repeated back (SEC-6)
+        raise YtIntelError(
+            ErrorCode.INVALID_INPUT, details={"field": "video", "accepted": ACCEPTED["video"]}
+        ) from None
+    deps = container.current()
+    result = similar_videos.run(
+        VideoId(video_id),
+        limit=args.limit,
+        provider=deps.provider,
+        ledger=deps.ledger,
+        clock=deps.clock,
     )
-    return build_result(["Placeholder quota status (spike, not real data)."], status)
+    return presenters.similar_videos_result(result)
+
+
+def _find_similar_channels(_ctx: Context, args: FindSimilarChannelsInput) -> CallToolResult:
+    try:
+        ref = parse_channel_ref(args.channel)
+    except InvalidReference:
+        raise YtIntelError(
+            ErrorCode.INVALID_INPUT, details={"field": "channel", "accepted": ACCEPTED["channel"]}
+        ) from None
+    deps = container.current()
+    result = similar_channels.run(
+        ref, limit=args.limit, provider=deps.provider, ledger=deps.ledger, clock=deps.clock
+    )
+    return presenters.similar_channels_result(result)
+
+
+def _recommend_videos(_ctx: Context, args: RecommendVideosInput) -> CallToolResult:
+    deps = container.current()
+    result = recommend.run(
+        limit=args.limit, provider=deps.provider, ledger=deps.ledger, clock=deps.clock
+    )
+    return presenters.recommendations_result(result)
+
+
+def _analyse_engagement(_ctx: Context, args: AnalyseEngagementInput) -> CallToolResult:
+    deps = container.current()
+
+    def period(given: Any) -> Period | None:
+        return None if given is None else Period(given.start, given.end)
+
+    report = engagement.run(
+        period(args.period),
+        period(args.compare_period),
+        provider=deps.provider,
+        ledger=deps.ledger,
+        clock=deps.clock,
+    )
+    return presenters.engagement_result(report)
 
 
 def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResult:
@@ -144,15 +202,20 @@ def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResu
     return presenters.preview_result(result)
 
 
-def _create_playlist(_ctx: Context, args: CreatePlaylistInput) -> CallToolResult:
+def _create_playlist(
+    ctx: Context, args: CreatePlaylistInput
+) -> CallToolResult | InputRequiredResult:
     """The 9 steps are listed in services/playlist_create.py. Step 1 is the middleware."""
     deps = container.current()
     preview = playlist_create.check_token(  # step 2
         args.confirmation_token, deps.previews, deps.clock.now()
     )
-    # Step 3 (IF-UI-5): asking the user through elicitation comes with ADR-0005. Until
-    # then every client takes the token + chat-turn path (TBD-9 option b), which the
-    # token check above enforces on its own.
+    # Step 3 (IF-UI-5, ADR-0005): ask the user directly if the client can. A 2026-era
+    # client gets the question back and re-sends the call; steps 1 and 2 above are
+    # read-only, so running them again is harmless.
+    asking = confirmation.ask(ctx, preview, args.title or preview.default_title)
+    if asking is not None:
+        return asking
     created = playlist_create.create(  # steps 4 to 9
         preview,
         args.title,
@@ -193,7 +256,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " scores behind it."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_find_similar_videos,
         cost_note="",
         errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
@@ -205,7 +268,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " channel ID. Each result has an overall score and the 3 feature scores behind it."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_find_similar_channels,
         cost_note="",
         errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
@@ -217,7 +280,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " each with a reason. With too little activity, it asks for a topic instead."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_recommend_videos,
         cost_note="Needs the user's own activity, so it also needs a sign-in.",
         errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),
@@ -226,11 +289,13 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         title="Analyse engagement",
         description=(
             "Report the signed-in user's top channels and categories, monthly trend and"
-            " video-length mix for a period (default: the last 12 months). Optionally"
-            " compare it with a second period."
+            " video-length mix for a period (default: the last 12 months), optionally"
+            " compared with a second period. Reads at most the 200 most recent likes,"
+            " 200 subscriptions and 5 playlists of 50 videos, and limits_reached says"
+            " when a cap was hit, so counts may be incomplete."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_analyse_engagement,
         cost_note="Needs the user's own activity, so it also needs a sign-in.",
         errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),
@@ -300,7 +365,7 @@ def build_tool(spec: ToolSpec) -> Tool:
     # ArgModelBase into our model gives it both with our fields and validators.
     arg_model = type(f"{input_model.__name__}Arguments", (input_model, ArgModelBase), {})
 
-    def call(ctx: Context, **fields: Any) -> CallToolResult:
+    def call(ctx: Context, **fields: Any) -> CallToolResult | InputRequiredResult:
         # tool_call labels ledger entries with this tool and logs one line per call
         # (QA-OBS-1). It sits inside tool_boundary so it sees the failure's code.
         with tool_call(spec.name):

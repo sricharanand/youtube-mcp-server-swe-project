@@ -83,7 +83,11 @@ class YouTubeProvider(Protocol):
         ...
 
     def liked_videos(self) -> list[ActivityItem]:
-        """playlistItems.list on the user's liked-videos playlist, 1 unit per page."""
+        """playlistItems.list on the user's liked-videos playlist, 1 unit per page.
+
+        This and the 3 reads below stop at their cost_model page cap. When YouTube still
+        offers a next page, the provider calls observability.context.report_truncated()
+        with the method's name, so a caller can say the data is incomplete."""
         ...
 
     def my_playlists(self) -> list[PlaylistId]:

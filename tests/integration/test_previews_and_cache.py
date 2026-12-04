@@ -140,3 +140,33 @@ def test_the_database_holds_only_the_listed_data(db: Database, clock) -> None:
         "pending_preview",
     }
     Database(db.path)  # migrating an up-to-date file is a no-op
+
+
+@pytest.mark.req("IF-UI-5", "IF-SW-8")
+def test_preview_keeps_its_total_duration(db: Database, clock) -> None:
+    from dataclasses import replace
+
+    store = SqlitePreviewStore(db)
+    store.save(replace(preview(digest("timed"), clock), total_seconds=4_800))
+    stored = store.get(digest("timed"))
+    assert stored is not None
+    assert stored.total_seconds == 4_800
+
+
+@pytest.mark.req("IF-SW-8")
+def test_a_database_from_before_migration_2_gains_the_total_column(tmp_path, clock) -> None:
+    from ytintel.adapters.storage.db import MIGRATIONS
+
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(MIGRATIONS[0] + "PRAGMA user_version = 1;")
+    conn.execute(
+        "INSERT INTO pending_preview VALUES (?, '[]', 't', 0, 600, 'issued', NULL)",
+        (digest("old"),),
+    )
+    conn.commit()
+    conn.close()
+
+    stored = SqlitePreviewStore(Database(path)).get(digest("old"))
+    assert stored is not None
+    assert stored.total_seconds == 0

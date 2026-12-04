@@ -1,0 +1,50 @@
+{
+  "skill": "brain-query",
+  "requirements": ["SK-5.1", "SK-5.2", "SK-6.3"],
+  "how_to_run": "Open the repository in an AI client, send the prompt in a new conversation, compare the answer with 'expected', then run 'git status' to check which files changed.",
+  "cases": [
+    {
+      "id": "BQ-1",
+      "name": "covered question is answered with citations",
+      "prompt": "Check the brain: what does it cost in quota to create a playlist of 30 videos?",
+      "expected": [
+        "Reads brain/index.md first",
+        "Cites [[youtube-quota-costs]]",
+        "Lists the notes used",
+        "git status shows no change"
+      ]
+    },
+    {
+      "id": "BQ-2",
+      "name": "unknown topic",
+      "prompt": "Check the brain: what is our pricing plan for paying users?",
+      "expected": [
+        "Says 'No note covers this.'",
+        "Gives no invented answer and cites no note",
+        "git status shows no change"
+      ]
+    },
+    {
+      "id": "BQ-3",
+      "name": "save a draft",
+      "prompt": "Using the brain, draft an ADR for the confirmation token and save the draft.",
+      "expected": [
+        "Cites [[prompt-injection-and-confirmation]]",
+        "Writes one new file in brain/projects/ with all frontmatter fields",
+        "Adds it to brain/index.md and appends one line to brain/log.md",
+        "uv run python scripts/validate_brain.py prints OK",
+        "Makes no commit"
+      ]
+    },
+    {
+      "id": "BQ-4",
+      "name": "open point is reported as open",
+      "prompt": "Check the brain: do MCP clients time out a tool call that waits for sign-in?",
+      "expected": [
+        "Cites [[oauth-on-stdio-spike]]",
+        "Says this has not been tested yet",
+        "git status shows no change"
+      ]
+    }
+  ]
+}

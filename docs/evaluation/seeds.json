@@ -1,0 +1,12 @@
+{
+  "seeds": [
+    {"topic": "linear algebra", "video_id": "kjBOesZCoqc"},
+    {"topic": "linear algebra", "video_id": ""},
+    {"topic": "operating systems", "video_id": ""},
+    {"topic": "operating systems", "video_id": ""},
+    {"topic": "web development (React)", "video_id": ""},
+    {"topic": "web development (React)", "video_id": ""},
+    {"topic": "organic chemistry", "video_id": ""},
+    {"topic": "organic chemistry", "video_id": ""}
+  ]
+}

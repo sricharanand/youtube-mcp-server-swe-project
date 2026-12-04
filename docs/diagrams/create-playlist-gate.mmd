@@ -5,9 +5,9 @@ flowchart TD
     s1 -- no --> e1["INVALID_INPUT<br/>0 API calls"]
     s1 -- yes --> s2{"2. Token hash found,<br/>issued, not used,<br/>not replaced, under 10 min?"}
     s2 -- no --> e2["CONFIRMATION_INVALID<br/>0 writes"]
-    s2 -- yes --> s3{"3. Client supports<br/>elicitation?"}
+    s2 -- yes --> s3{"3. Client supports<br/>form elicitation?"}
     s3 -- yes --> ask{"User accepts<br/>count, total, title?"}
-    ask -- no --> e3["Declined: nothing created<br/>0 writes"]
+    ask -- no --> e3["CONFIRMATION_INVALID<br/>nothing created, 0 writes"]
     ask -- yes --> s4
     s3 -- no --> s4{"4. Write scope granted?"}
     s4 -- no --> consent["One incremental consent<br/>readonly + force-ssl"]

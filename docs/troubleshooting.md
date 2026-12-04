@@ -103,14 +103,16 @@ The daily allowance has two parts: 100 searches and 10,000 units for everything 
 
 ### CONFIRMATION_INVALID
 
-**You see:** "The confirmation has expired, was already used, was replaced by a newer preview or is unknown." Next step: "Ask for a new preview".
+**You see:** "The confirmation has expired, was already used, was replaced by a newer preview, was declined or is unknown." Next step: "Ask for a new preview".
 
 **Why it happens:** A playlist is only created from the preview you were shown. Each preview comes with a confirmation that works **once**, for **10 minutes**, and only for that preview's exact videos and order (SEC-4). It stops working when:
 
 - more than 10 minutes have passed since the preview;
 - it was already used to create a playlist;
 - a newer preview was made, which replaces the older one;
-- the server doesn't recognise it, for example because the AI client changed it.
+- the server doesn't recognise it, for example because the AI client changed it;
+- your AI client asked you "Create a private YouTube playlist…?" and you declined or closed the question, or the answer didn't come back as a plain yes. Some clients close such questions on their own without showing them. Confirming in the chat does not get around this, so use another AI client to create the playlist.
+- you answered the question after the server was restarted. Ask for a new preview.
 
 Nothing has been created.
 

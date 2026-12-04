@@ -192,3 +192,14 @@ def test_a_run_stays_within_the_estimate(db: Database, clock) -> None:
     estimate = cost_model.recommend()
     assert usage.searches_used == provider.count("search_videos") <= estimate.searches
     assert 0 < usage.units_used <= estimate.units
+
+
+@pytest.mark.req("FR-3.1")
+def test_a_playlist_deleted_mid_read_is_skipped(db: Database, clock) -> None:
+    provider = FixtureYouTubeProvider(data(), ledger=SqliteQuotaLedger(db), clock=clock)
+    provider.fail_on("playlist_items", 1, ErrorCode.RESOURCE_UNAVAILABLE)
+    result = run(provider, db, clock)
+
+    assert isinstance(result, Recommendations)
+    assert result.activity_count == 10 + 3 + 5  # liked, the surviving playlist, subscriptions
+    assert provider.count("playlist_items") == 2

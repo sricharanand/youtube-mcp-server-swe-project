@@ -228,6 +228,9 @@ class EngagementReport:
 
     current: EngagementMetrics
     comparison: EngagementMetrics | None
+    # Which capped reads came back full, so the counts may be incomplete: any of
+    # "likes", "subscriptions", "playlists", "playlist_items" (cost_model caps).
+    limits_reached: tuple[str, ...] = ()
 
 
 # --------------------------------------------------------------------------- playlists (FR-5)
@@ -280,6 +283,9 @@ class PendingPreview:
     created_at: datetime
     expires_at: datetime  # created_at + 10 minutes (SEC-4)
     status: TokenStatus
+    # Sum of the previewed videos' durations, so step 3 can show it (IF-UI-5). 0 for rows
+    # saved before this field existed.
+    total_seconds: int = 0
 
 
 @dataclass(frozen=True, slots=True)

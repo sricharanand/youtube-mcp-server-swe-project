@@ -101,7 +101,7 @@
           "type": "object"
         },
         "excluded_videos": {
-          "description": "Liked videos left out as deleted or private",
+          "description": "Liked videos left out of the duration histogram: deleted, private, or with no length (live streams)",
           "minimum": 0,
           "title": "Excluded Videos",
           "type": "integer"
@@ -230,7 +230,7 @@
       "type": "object"
     },
     "excluded_videos": {
-      "description": "Liked videos left out as deleted or private",
+      "description": "Liked videos left out of the duration histogram: deleted, private, or with no length (live streams)",
       "minimum": 0,
       "title": "Excluded Videos",
       "type": "integer"
@@ -245,6 +245,20 @@
         }
       ],
       "default": null
+    },
+    "limits_reached": {
+      "description": "Reads that hit their cap, so counts may be incomplete: likes (200 most recent), subscriptions (200), playlists (first 5), playlist_items (50 per playlist)",
+      "items": {
+        "enum": [
+          "likes",
+          "subscriptions",
+          "playlists",
+          "playlist_items"
+        ],
+        "type": "string"
+      },
+      "title": "Limits Reached",
+      "type": "array"
     }
   },
   "required": [

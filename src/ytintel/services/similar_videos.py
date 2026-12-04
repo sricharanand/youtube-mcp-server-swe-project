@@ -65,4 +65,4 @@ def run(
 
     # Deleted or private IDs are simply absent from videos.list; they are excluded too.
     missing = len(ids) - len(candidates)
-    return replace(result, excluded_count=result.excluded_count + missing)
+    return replace(result, excluded_count=result.excluded_count + missing, seed=seed)

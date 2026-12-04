@@ -36,7 +36,7 @@ from ytintel.domain.models import (
     VideoCategory,
     VideoId,
 )
-from ytintel.observability.context import NO_TOOL, current_call
+from ytintel.observability.context import NO_TOOL, current_call, report_truncated
 from ytintel.ports.cache import MetadataCache
 from ytintel.ports.clock import Clock
 from ytintel.ports.quota import QuotaLedger
@@ -164,8 +164,16 @@ class GoogleYouTubeProvider:
         return response
 
     def _pages(
-        self, method: str, collection: Callable[[], Any], max_pages: int, **params: Any
+        self,
+        method: str,
+        collection: Callable[[], Any],
+        max_pages: int,
+        *,
+        read: str | None = None,
+        **params: Any,
     ) -> list[Json]:
+        """Up to max_pages pages. If a next page is still offered after the last one read,
+        `read` (the port method's name) is reported as truncated (FR-4.6)."""
         items: list[Json] = []
         token: str | None = None
         for _ in range(max_pages):
@@ -176,6 +184,8 @@ class GoogleYouTubeProvider:
             token = response.get("nextPageToken")
             if not token:
                 break
+        if token and read:
+            report_truncated(read)
         return items
 
     # ----------------------------------------------------------- public reads (API key)
@@ -318,10 +328,16 @@ class GoogleYouTubeProvider:
         return items[0] if items else None
 
     def _user_pages(
-        self, method: str, collection: Callable[[], Any], max_pages: int, **params: Any
+        self,
+        method: str,
+        collection: Callable[[], Any],
+        max_pages: int,
+        *,
+        read: str | None = None,
+        **params: Any,
     ) -> list[Json]:
         try:
-            return self._pages(method, collection, max_pages, **params)
+            return self._pages(method, collection, max_pages, read=read, **params)
         except YtIntelError as exc:
             if exc.code is ErrorCode.NO_CHANNEL:
                 return []
@@ -336,7 +352,7 @@ class GoogleYouTubeProvider:
         likes = (channel or {}).get("contentDetails", {}).get("relatedPlaylists", {}).get("likes")
         if not likes:
             return []
-        return self._playlist_rows(PlaylistId(likes), cost_model.MAX_LIKED_PAGES)
+        return self._playlist_rows(PlaylistId(likes), cost_model.MAX_LIKED_PAGES, "liked_videos")
 
     def my_playlists(self) -> list[PlaylistId]:
         service = self._as_user()
@@ -344,24 +360,28 @@ class GoogleYouTubeProvider:
             "playlists.list",
             service.playlists,
             cost_model.MAX_PLAYLIST_PAGES,
+            read="my_playlists",
             part="id",
             mine=True,
         )
         return [PlaylistId(i["id"]) for i in items]
 
-    def _playlist_rows(self, playlist_id: PlaylistId, max_pages: int) -> list[ActivityItem]:
+    def _playlist_rows(
+        self, playlist_id: PlaylistId, max_pages: int, read: str
+    ) -> list[ActivityItem]:
         service = self._as_user()
         items = self._user_pages(
             "playlistItems.list",
             service.playlistItems,
             max_pages,
+            read=read,
             part="snippet",
             playlistId=playlist_id,
         )
         return [a for i in items if (a := mapping.to_activity(i))]
 
     def playlist_items(self, playlist_id: PlaylistId) -> list[ActivityItem]:
-        return self._playlist_rows(playlist_id, cost_model.MAX_PAGES_PER_PLAYLIST)
+        return self._playlist_rows(playlist_id, cost_model.MAX_PAGES_PER_PLAYLIST, "playlist_items")
 
     def subscriptions(self) -> list[Subscription]:
         service = self._as_user()
@@ -369,6 +389,7 @@ class GoogleYouTubeProvider:
             "subscriptions.list",
             service.subscriptions,
             cost_model.MAX_SUBSCRIPTION_PAGES,
+            read="subscriptions",
             part="snippet",
             mine=True,
         )

@@ -48,6 +48,7 @@ NEUTRAL_BAND = 0.5  # used when either channel hides its subscriber count
 class SimilarChannels:
     ranked: tuple[RankedChannel, ...]
     excluded_count: int  # candidate channels that YouTube no longer returns
+    seed: Channel | None = None  # set by the service, so the server can describe the seed
 
 
 def _texts(items: Sequence[object]) -> list[str]:
