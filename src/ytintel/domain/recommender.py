@@ -52,6 +52,7 @@ class RankedRecommendation:
 class Recommendations:
     ranked: tuple[RankedRecommendation, ...]
     excluded_count: int  # liked, in a playlist, missing, private, age-restricted or live
+    activity_count: int = 0  # liked + playlist + subscription items read; set by the service
 
 
 @dataclass(frozen=True, slots=True)

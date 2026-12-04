@@ -5,7 +5,7 @@
 | **Status** |Reviewed for Stage 2 design |
 | **Owner** | Thapan K |
 | **Requirements** | SE-2 (design docs and diagrams), C-6 and SE-6 (one provider interface), SRS 2.1, 3.3, 3.4 |
-| **Decisions** | ADR-0001 (this style), [ADR-0004](adr/0004-confirmation-token.md) (confirmation token), ADR-0005 (elicitation, to be written) |
+| **Decisions** | ADR-0001 (this style), [ADR-0004](adr/0004-confirmation-token.md) (confirmation token), [ADR-0005](adr/0005-elicitation-when-available.md) (elicitation), [ADR-0010](adr/0010-skills-as-read-only-resources.md) (skills as resources) |
 | **Brain notes** | [[mcp-architecture-overview]], [[mcp-sdk-v2-notes]], [[adr-0005-notes]], [[prompt-injection-and-confirmation]], [[youtube-quota-costs]] |
 
 ## 1. What the system is
@@ -147,7 +147,7 @@ The other tools follow the same path. Only `create_playlist` adds the gate descr
 | Result envelope | `server/envelope.py` | IF-UI-1, IF-UI-2, IF-UI-3, SEC-5 |
 | Errors and messages | `server/errors.py`, `server/messages.py` | IF-SW-5, IF-UI-6, QA-USE-1 (10 codes) |
 | Confirmation gate | `server/confirmation.py`, `services/playlist_create.py` | FR-5.3, IF-UI-5, SEC-4, SAFE-3, BR-3, BR-4 |
-| Skill resources | `server/resources.py` | SK-6.4 |
+| Skill resources | `server/skills.py` | SK-6.4 |
 | Preflight and cost model | `services/preflight.py`, `domain/cost_model.py` | AUTH-7, FR-5.8, BR-6, TQ-6 |
 | YouTube provider | `adapters/youtube/` | IF-SW-6, AUTH-5, AUTH-8, QA-REL-1, SAFE-1 |
 | OAuth and credentials | `adapters/auth/` | AUTH-1…AUTH-4, IF-COM-3, SEC-1, LEG-4 |
@@ -410,9 +410,9 @@ flowchart TD
     s1 -- no --> e1["INVALID_INPUT<br/>0 API calls"]
     s1 -- yes --> s2{"2. Token hash found,<br/>issued, not used,<br/>not replaced, under 10 min?"}
     s2 -- no --> e2["CONFIRMATION_INVALID<br/>0 writes"]
-    s2 -- yes --> s3{"3. Client supports<br/>elicitation?"}
+    s2 -- yes --> s3{"3. Client supports<br/>form elicitation?"}
     s3 -- yes --> ask{"User accepts<br/>count, total, title?"}
-    ask -- no --> e3["Declined: nothing created<br/>0 writes"]
+    ask -- no --> e3["CONFIRMATION_INVALID<br/>nothing created, 0 writes"]
     ask -- yes --> s4
     s3 -- no --> s4{"4. Write scope granted?"}
     s4 -- no --> consent["One incremental consent<br/>readonly + force-ssl"]
@@ -439,7 +439,7 @@ The steps run in this order, and **every check runs before the first write**:
 |---|---|---|---|
 | 1. Validate input | Token is a string; title, if given, is short plain text | Cheapest check first; bad input costs nothing | `INVALID_INPUT` |
 | 2. Check the token | Look up the SHA-256 hash of the token. It must be issued, not used, not replaced by a newer preview, and under 10 minutes old | Proves the request matches a preview the user was shown (SEC-4, BR-4). Only the hash is stored, so a copy of the database can't be used to create a playlist (DATA-4) | `CONFIRMATION_INVALID` |
-| 3. Ask the user (if possible) | If the client supports MCP elicitation, the server asks the user directly to accept or decline: number of videos, total duration, title | The token proves *what* will be created, but not that the *user* approved it. A misled model could call the tool on its own; elicitation puts the approval in the user's hands (IF-UI-5). Clients without elicitation rely on the token plus the skill's confirmation turn (SK-2.2, TBD-9) | Declined: nothing created |
+| 3. Ask the user (if possible) | If the client supports MCP form elicitation, the server asks the user directly to accept or decline: number of videos, total duration, title | The token proves *what* will be created, but not that the *user* approved it. A misled model could call the tool on its own; elicitation puts the approval in the user's hands (IF-UI-5). Clients without form elicitation rely on the token plus the skill's confirmation turn (SK-2.2, TBD-9) | Declined, closed or malformed answer: `CONFIRMATION_INVALID`, nothing created |
 | 4. Check write permission | The stored grant must include `youtube.force-ssl`. If not, one incremental consent asks for read and write together | Least privilege: users who only explore never grant write access (AUTH-2, BR-2). The granted scopes are checked, not assumed (AUTH-3) | `INSUFFICIENT_SCOPE` |
 | 5. Check quota | Estimate `1 + 50 + 50 × n` units (channel check, playlist insert, one insert per video) against what's left today | A playlist that runs out of quota halfway is half-built and can't be cleaned up (FR-5.8, AUTH-7) | `QUOTA_INSUFFICIENT` |
 | 6. Check for a channel | The account must have a YouTube channel | Google refuses playlists for accounts without one (C-5, FR-5.7). The token stays valid so the user can create a channel and retry | `NO_CHANNEL` |
@@ -452,7 +452,7 @@ The steps run in this order, and **every check runs before the first write**:
 1. YouTube text only ever appears inside `untrusted` fields, never in summaries or tool descriptions (SEC-5).
 2. `create_playlist` accepts a server-made token, not a video list (IF-SW-4).
 3. The token is random, hashed, single-use and short-lived (SEC-4).
-4. The user approves directly through elicitation where the client supports it (IF-UI-5).
+4. The user approves directly through form elicitation where the client supports it (IF-UI-5).
 5. The `video-to-playlist` skill never calls `create_playlist` in the same turn as the preview (SK-2.2).
 6. Even if everything else failed, the playlist is private and nothing existing is ever changed or deleted (SAFE-1, SAFE-2).
 
@@ -568,6 +568,6 @@ One SQLite file, holding only the entities of SRS Table 6.1-A (DATA-1). The SRS 
 
 ## 10. Open points
 
-- **Elicitation in the MCP SDK 2.x** (step 3) follows the 2026-07-28 spec's multi round-trip pattern (TBD-11). The exact SDK calls are recorded in [[mcp-sdk-v2-notes]] and [[adr-0005-notes]] (input for ADR-0005).
+- **Elicitation in the MCP SDK 2.x** (step 3) is decided in [ADR-0005](adr/0005-elicitation-when-available.md): the 2026-07-28 multi round-trip pattern plus the legacy push model (TBD-11). Only the implementation is pending, in #165.
 - **Channel-overlap feature** for FR-1.3 is defined in SRS v1.1 (`00_README` lists the gap).
 - **TBD-7** (liked-video dates) and **TBD-12** (Google's 5xx and rate-limit reasons) affect engagement trends and retry rules. They're closed by the spikes in the plan.

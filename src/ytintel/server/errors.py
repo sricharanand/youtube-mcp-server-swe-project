@@ -39,7 +39,8 @@ ALLOWED_DETAIL_KEYS = frozenset(
 )
 
 # Second line of defence: drop values that look like an email, a Google OAuth token or an API key.
-_SECRET_PATTERN = re.compile(r"@|ya29\.|1//|AIza|Bearer\s", re.IGNORECASE)
+# An email needs text on both sides of "@", so our own "an @handle" wording still gets through.
+_SECRET_PATTERN = re.compile(r"[^\s@]@[^\s@]|ya29\.|1//|AIza|Bearer\s", re.IGNORECASE)
 
 
 def _safe_details(details: Mapping[str, object] | None) -> dict[str, object]:

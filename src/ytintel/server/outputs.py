@@ -220,10 +220,18 @@ class EngagementMetricsOut(_Out):
     )
 
 
+ReadLimit = Literal["likes", "subscriptions", "playlists", "playlist_items"]
+
+
 class AnalyseEngagementOutput(EngagementMetricsOut):
     """FR-4.6: the fields of one period, plus `comparison` when two were asked for (FR-4.5)."""
 
     comparison: EngagementMetricsOut | None = None
+    limits_reached: list[ReadLimit] = Field(
+        default_factory=list,
+        description="Reads that hit their cap, so counts may be incomplete: likes (200 most "
+        "recent), subscriptions (200), playlists (first 5), playlist_items (50 per playlist)",
+    )
 
 
 # --------------------------------------------------------------------------- FR-5

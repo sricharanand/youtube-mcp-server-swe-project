@@ -50,8 +50,8 @@ MESSAGES: dict[ErrorCode, ErrorText] = {
         "Try after the reset time",
     ),
     ErrorCode.CONFIRMATION_INVALID: ErrorText(
-        "The confirmation has expired, was already used, was replaced by a newer preview"
-        " or is unknown.",
+        "The confirmation has expired, was already used, was replaced by a newer preview,"
+        " was declined or is unknown.",
         "Ask for a new preview",
     ),
     ErrorCode.UPSTREAM_ERROR: ErrorText(

@@ -139,4 +139,4 @@ def run(
 
     # A channel with videos in the pool that YouTube no longer returns is unavailable.
     missing = len(grouped) - len(channels)
-    return replace(result, excluded_count=result.excluded_count + missing)
+    return replace(result, excluded_count=result.excluded_count + missing, seed=seed)

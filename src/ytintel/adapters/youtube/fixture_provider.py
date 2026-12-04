@@ -38,7 +38,7 @@ from ytintel.domain.models import (
     VideoCategory,
     VideoId,
 )
-from ytintel.observability.context import NO_TOOL, current_call
+from ytintel.observability.context import NO_TOOL, current_call, report_truncated
 from ytintel.ports.clock import Clock
 from ytintel.ports.quota import QuotaLedger
 
@@ -89,6 +89,14 @@ def _channel(data: dict[str, Any]) -> Channel:
         video_count=data.get("video_count", 10),
         uploads_playlist_id=PlaylistId(data.get("uploads_playlist_id", f"UU{data['id'][2:]}")),
     )
+
+
+def _capped(rows: list[Any], pages: int, read: str) -> list[Any]:
+    """Like the real provider: at most `pages` pages of PAGE_SIZE, reporting the rest."""
+    cap = cost_model.PAGE_SIZE * pages
+    if len(rows) > cap:
+        report_truncated(read)
+    return rows[:cap]
 
 
 def _activity(rows: list[dict[str, str]]) -> list[ActivityItem]:
@@ -212,15 +220,18 @@ class FixtureYouTubeProvider:
 
     def liked_videos(self) -> list[ActivityItem]:
         self._call("liked_videos")
-        return _activity(self._user.get("liked", []))
+        liked = self._user.get("liked", [])
+        return _activity(_capped(liked, cost_model.MAX_LIKED_PAGES, "liked_videos"))
 
     def my_playlists(self) -> list[PlaylistId]:
         self._call("my_playlists")
-        return [PlaylistId(p) for p in self._user.get("playlists", {})]
+        ids = list(self._user.get("playlists", {}))
+        return [PlaylistId(p) for p in _capped(ids, cost_model.MAX_PLAYLIST_PAGES, "my_playlists")]
 
     def playlist_items(self, playlist_id: PlaylistId) -> list[ActivityItem]:
         self._call("playlist_items", playlist_id)
-        return _activity(self._user.get("playlists", {}).get(playlist_id, []))
+        rows = self._user.get("playlists", {}).get(playlist_id, [])
+        return _activity(_capped(rows, cost_model.MAX_PAGES_PER_PLAYLIST, "playlist_items"))
 
     def subscriptions(self) -> list[Subscription]:
         self._call("subscriptions")
@@ -230,7 +241,11 @@ class FixtureYouTubeProvider:
                 Untrusted(s.get("channel_title", "")),
                 datetime.fromisoformat(s["subscribed_at"]),
             )
-            for s in self._user.get("subscriptions", [])
+            for s in _capped(
+                self._user.get("subscriptions", []),
+                cost_model.MAX_SUBSCRIPTION_PAGES,
+                "subscriptions",
+            )
         ]
 
     def insert_playlist(self, title: str, description: str) -> PlaylistId:

@@ -44,6 +44,7 @@ class SearchQuery:
 class SimilarVideos:
     ranked: tuple[RankedVideo, ...]
     excluded_count: int  # private, age-restricted, live/upcoming or zero-length candidates
+    seed: Video | None = None  # set by the service, so the server can describe the seed (SK-2.1)
 
 
 def _tag_texts(video: Video) -> list[str]:

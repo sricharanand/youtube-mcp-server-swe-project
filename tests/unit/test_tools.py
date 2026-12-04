@@ -209,17 +209,3 @@ def test_defaults_apply_when_an_argument_is_left_out():
     server, calls = _spy_server("find_similar_videos")
     _call(server, "find_similar_videos", {"video": "abcdefghijk"})
     assert calls[0].limit == 10
-
-
-@pytest.mark.req("IF-UI-6")
-@pytest.mark.parametrize("name", TABLE_3_3_A[:4])  # FR-5 tools are wired
-def test_tools_not_wired_yet_answer_internal_error(name):
-    valid = {
-        "find_similar_videos": {"video": "abcdefghijk"},
-        "find_similar_channels": {"channel": "@fixturehandle"},
-        "recommend_videos": {},
-        "analyse_engagement": {},
-    }
-    result = _call(app.mcp, name, valid[name])
-    assert result.is_error
-    assert result.structured_content["code"] == "INTERNAL_ERROR"

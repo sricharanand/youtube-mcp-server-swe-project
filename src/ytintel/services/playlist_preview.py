@@ -112,6 +112,7 @@ def _issue_token(
             created_at=now,
             expires_at=expires_at,
             status=TokenStatus.ISSUED,
+            total_seconds=sum(video.duration_seconds for video in proposal.videos),
         )
     )
     return token, expires_at

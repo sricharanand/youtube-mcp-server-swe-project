@@ -19,6 +19,7 @@ from ytintel.server.envelope import (
     format_duration,
     format_score,
     playlist_url,
+    sentence,
     video_url,
 )
 
@@ -218,7 +219,7 @@ def test_malformed_ids_never_become_links(make, bad):
 
 
 @pytest.mark.req("IF-UI-1")
-def test_get_quota_status_uses_the_envelope():
+def test_get_quota_status_uses_the_envelope(local_container):
     async def go():
         async with Client(app.mcp) as client:
             return await client.call_tool("get_quota_status", {})
@@ -227,3 +228,33 @@ def test_get_quota_status_uses_the_envelope():
     summary, payload = result.content[0].text.split("\n", 1)
     assert summary.endswith(".")
     assert json.loads(payload) == result.structured_content
+
+
+# --------------------------------------------------------------------------- sentence()
+
+
+@pytest.mark.req("SEC-5", "IF-UI-1")
+@pytest.mark.parametrize("title", ["Similar Videos", "Scores are calculated by this server"])
+def test_fixed_wording_in_a_sentence_is_not_checked(title):
+    result = build_result(
+        [
+            sentence("Found {} similar videos, best first.", 3),
+            sentence("Scores are calculated by this server, not by YouTube."),
+        ],
+        _results(title),
+    )
+    assert _summary_line(result) == (
+        "Found 3 similar videos, best first. Scores are calculated by this server, not by YouTube."
+    )
+
+
+@pytest.mark.req("SEC-5")
+def test_values_in_a_sentence_are_still_checked():
+    with pytest.raises(ValueError, match="SEC-5"):
+        build_result([sentence("Top video: {}.", INJECTION)], _results(INJECTION))
+
+
+@pytest.mark.req("SEC-5")
+def test_plain_parts_are_still_checked_whole():
+    with pytest.raises(ValueError, match="SEC-5"):
+        build_result(["Found similar videos here."], _results("similar videos here"))
