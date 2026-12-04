@@ -11,6 +11,8 @@ section as the release notes. Numbers in brackets are pull requests.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 **Added**
 
 - Seven tools registered in the order of SRS Table 3.3-A, with argument checking, output
@@ -84,5 +86,6 @@ Design stage. The repository, the contracts and the continuous-integration pipel
   research notes from Stage 1; notes on the OAuth spike (#102) and a session note (#109).
 - The software requirements specification and its traceability matrix.
 
-[Unreleased]: https://github.com/sricharanand/youtube-mcp-server-swe-project/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sricharanand/youtube-mcp-server-swe-project/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sricharanand/youtube-mcp-server-swe-project/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sricharanand/youtube-mcp-server-swe-project/releases/tag/v0.1.0
