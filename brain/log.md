@@ -29,4 +29,5 @@
 2026-11-29 | query | Thrissha Arcot | drafted ADR-0004 input from the vault ([[adr-0004-notes]]) | PR #135
 2026-11-29 | manual | Thrissha Arcot | corrected the playlist worked example to include the channel check ([[youtube-quota-costs]]) | PR #135
 2026-11-30 | manual | Sricharan Anand | added ai-session note ([[ai-session-2026-11-27-domain-core]]) | PR #150
+2026-12-01 | manual | Sricharan Anand | added ai-session note ([[ai-session-d6-channels-recommend-engagement-ci]]) | PR #160
 2026-12-04 | manual | Thapan K | aligned [[adr-0005-notes]] with ADR-0005 (demo clients, request_state, skeleton superseded) | PR #163

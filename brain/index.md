@@ -10,6 +10,7 @@ Entry point to the team's second brain (PARA structure).
 - [[ai-session-mcp-layer-d0-d3]] - AI session record: MCP layer, contracts, local-check, validators and diagrams
 - [[ai-session-d3-integration-and-server-layer]] - AI session record: integration fixes, reviews, envelope, input models, troubleshooting, walking skeleton
 - [[ai-session-2026-11-27-domain-core]] - AI session, 25-30 Nov 2026: repo setup, PR reviews, domain core, services
+- [[ai-session-d6-channels-recommend-engagement-ci]] - AI session, 30 Nov - 1 Dec 2026: channel scoring, recommender, engagement, PR queue, live-API and OS CI
 
 ## Projects
 - [[adr-0005-notes]] - input for ADR-0005: elicitation when available, token + chat turn otherwise
