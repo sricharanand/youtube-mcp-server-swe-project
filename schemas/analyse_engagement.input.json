@@ -37,7 +37,7 @@
         }
       ],
       "default": null,
-      "description": "Start and end dates as YYYY-MM-DD, with start not after end."
+      "description": "Start and end dates as YYYY-MM-DD, start not after end, at most 36 months; omit for the last 12 months."
     },
     "compare_period": {
       "anyOf": [
@@ -49,7 +49,7 @@
         }
       ],
       "default": null,
-      "description": "Start and end dates as YYYY-MM-DD, with start not after end."
+      "description": "Start and end dates as YYYY-MM-DD, at most 36 months, not overlapping period (or the last 12 months when period is omitted)."
     }
   },
   "title": "analyse_engagement input",

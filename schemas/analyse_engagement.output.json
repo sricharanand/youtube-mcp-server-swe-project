@@ -101,7 +101,7 @@
           "type": "object"
         },
         "excluded_videos": {
-          "description": "Liked videos left out as deleted or private",
+          "description": "Liked videos left out of the duration histogram: deleted, private, or with no length (live streams)",
           "minimum": 0,
           "title": "Excluded Videos",
           "type": "integer"
@@ -230,7 +230,7 @@
       "type": "object"
     },
     "excluded_videos": {
-      "description": "Liked videos left out as deleted or private",
+      "description": "Liked videos left out of the duration histogram: deleted, private, or with no length (live streams)",
       "minimum": 0,
       "title": "Excluded Videos",
       "type": "integer"
