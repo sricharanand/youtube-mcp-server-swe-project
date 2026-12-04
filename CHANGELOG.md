@@ -36,6 +36,21 @@ section as the release notes. Numbers in brackets are pull requests.
   skill (#127).
 - Class, solver and FR-1 sequence diagrams (#108); ADRs 0002, 0003, 0004, 0009 and 0012
   (#139, #151, #98).
+- All seven tools wired to their services: the four read tools (#161), `analyse_engagement`
+  with engagement analytics and period comparison (#157, #162), and Google sign-in in the
+  composition root (#164).
+- `analyse_engagement` reports which capped reads (likes, subscriptions, playlists) came back
+  full, so incomplete counts are labelled (#162).
+- `create_playlist` asks the user directly through elicitation when the client supports it,
+  showing the count, total duration and title (#165).
+- System tests through the MCP interface: tool listing, published schemas and error results
+  (#167), and a negative suite covering all ten error codes (#166).
+- Ranking evaluation harness, metrics and label workflow (#170).
+- CI: a weekly budgeted live-API smoke test (#158), `local-check` on Ubuntu, macOS and Windows
+  (#159), a tag-driven release workflow, this changelog and Dependabot (#168).
+- Setup and privacy guides, the `brain-query` skill and its evals (#135).
+- ADRs 0006, 0007, 0008 and 0011 (#135), and 0005 and 0010 (#163); AI-session notes
+  (#135, #160).
 
 **Changed**
 
@@ -46,6 +61,8 @@ section as the release notes. Numbers in brackets are pull requests.
 **Fixed**
 
 - Duration labels use two-digit minutes in both formatters (`04:59`) (#136).
+- Video and channel links without a scheme, `/live/` links and non-Latin handles are parsed
+  (#169).
 
 ## [0.1.0] - 2026-11-28
 
