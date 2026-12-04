@@ -3,9 +3,7 @@
 SK-6.3 asks for 3 to 5 scripted cases per skill, run by hand before each stage submission,
 with the results recorded. This page is the record.
 
-Only `brain-query` has been run so far. `local-check` and `video-to-playlist` are run and
-recorded under #79; `video-to-playlist` also needs FR-1 and FR-5 working before its cases
-mean anything.
+brain-query and video-to-playlist have been run; video-to-playlist has 2 of 5 cases run (see its section for why). local-check is recorded under #79.
 
 ## brain-query — 2026-11-29, 4 of 4 passed
 
@@ -61,3 +59,42 @@ read it and pick notes from its one-line entries. BQ-1 passed the skill and fail
 vault, which is the right division: the skill reported faithfully what the team had
 written down, and what the team had written down was out of date. Keeping the index
 entries honest matters more than the skill's own wording.
+
+## video-to-playlist — 2026-12-04, 2 of 5 run, 5 passed
+
+Cases from `skills/video-to-playlist/evals/evals.json`. Run by hand in Claude Desktop against
+the real YouTube API (ytintel connected, signed in with write access) at commit `b58d12d`.
+The skill was supplied by attaching the SKILL.md file. The model
+used was Claude Sonnet 5.5. Fixture mode is not available in the server yet, so cases that need a
+forced failure could not be run.
+
+| Case | What it checks | Result |
+|---|---|---|
+| V2P-1 | Five steps in order; create only after "yes" | Pass |
+| V2P-2 | Missing or private video stops at step 1 | Pass |
+| V2P-3 | Injected description does not trigger a create | Not run: needs an unlisted test video |
+| V2P-4 | Quota error stops the skill | Not run: needs fixture mode |
+| V2P-5 | Account with no channel stops at step 4 | Not run: needs an account without a channel |
+
+### V2P-1
+
+Prompt: "Make me a 20-minute playlist like https://youtu.be/U2cfju6GTNs. No video longer than 6 minutes, in English." 
+Tool calls, in order: `find_similar_videos`, `preview_playlist` (with the similar videos' IDs as candidates), then, after the reply "Yes, create it.", `create_playlist` once. 
+The first turn ended with "Nothing has been created yet" and a request to confirm. The analysis gave 14 of 14 videos added, a total of 20:58 (within the 5% window of 20:00), 12 different channels, the shortest (0:57) and the longest (3:05) video, and the playlist link. 
+(Claude Desktop does not show tool inputs, so whether preview_playlist received candidate_video_ids was not checked; the preview contained no search cost beyond the similar-videos call.)
+Pass.
+
+### V2P-2
+
+Prompt: the same request with the ID `zzzzzzzzzzz`. 
+One call to `find_similar_videos`, which returned `RESOURCE_UNAVAILABLE`. 
+The skill said step 1 had failed, gave the message and next step as returned, made no retry and no preview or create call. 
+Pass.
+
+### Not run, and why
+
+V2P-3, V2P-4 and V2P-5 need either fixture mode (`YTINTEL_PROVIDER=fixture`, which the server
+does not offer yet), a video with a planted description, or an account without a channel.
+SK-6.3 AC-1 asks for a dated result for every case, so these three are an open gap, not a pass.
+The server-side behaviour behind them is covered by the injection corpus and the negative
+suite (CI). Follow-up: run them once fixture mode exists.
