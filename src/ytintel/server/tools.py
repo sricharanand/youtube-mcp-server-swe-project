@@ -35,7 +35,6 @@ from ytintel.domain.ids import InvalidReference, parse_channel_ref, parse_video_
 from ytintel.domain.models import CostEstimate, PlaylistConstraints, VideoId
 from ytintel.observability.logging import register_secret, tool_call
 from ytintel.server import confirmation, presenters
-from ytintel.server.envelope import build_result
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
     ACCEPTED,

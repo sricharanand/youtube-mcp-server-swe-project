@@ -416,3 +416,24 @@ def test_an_error_from_the_client_while_asking_is_confirmation_invalid(world):
 
     assert code(result) == "CONFIRMATION_INVALID"
     assert world.provider.write_count == 0
+
+
+@pytest.mark.req("IF-UI-5", "SEC-4")
+def test_an_answer_after_the_token_expired_is_confirmation_invalid(world):
+    from mcp_types import ElicitResult
+
+    token = world.preview()["confirmation_token"]
+
+    async def late_yes(_context, _params):
+        world.clock.advance(minutes=11)  # the user answers 11 minutes later
+        return ElicitResult(action="accept", content={"ok": True})
+
+    async def go():
+        async with Client(app.mcp, mode="2026-07-28", elicitation_callback=late_yes) as client:
+            return await client.call_tool("create_playlist", {"confirmation_token": token})
+
+    with use_container(world.container()):
+        result = anyio.run(go)
+
+    assert code(result) == "CONFIRMATION_INVALID"
+    assert world.provider.write_count == 0

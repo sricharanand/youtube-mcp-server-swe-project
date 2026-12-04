@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 
 import anyio.from_thread
 from mcp.server.mcpserver import Context
@@ -48,6 +49,10 @@ MAX_SHOWN_TITLE = 80  # characters of the title shown in the question
 INPUT_REQUIRED = "input_required"  # log outcome of a round that only asks the question
 
 _CONTROL_OR_SPACE = re.compile(r"[\s\x00-\x1f\x7f-\x9f]+")
+# Characters that look like a double quote, so a title cannot seem to close ours early.
+_QUOTE_LIKE = str.maketrans(
+    dict.fromkeys('"\u201c\u201d\u201e\u201f\u2033\u2036\uff02\u00ab\u00bb', "'")
+)
 
 
 class Confirm(BaseModel):
@@ -58,8 +63,11 @@ class Confirm(BaseModel):
 
 
 def shown_title(title: str) -> str:
-    """One line, plain quotes, at most MAX_SHOWN_TITLE characters."""
-    flat = _CONTROL_OR_SPACE.sub(" ", title).strip().replace('"', "'")
+    """One line, plain quotes, at most MAX_SHOWN_TITLE characters. Format characters
+    (Unicode category Cf, such as U+202E right-to-left override) are dropped, so the title
+    cannot reorder the rest of the question on screen."""
+    visible = "".join(c for c in title if unicodedata.category(c) != "Cf")
+    flat = _CONTROL_OR_SPACE.sub(" ", visible).strip().translate(_QUOTE_LIKE)
     if len(flat) > MAX_SHOWN_TITLE:
         flat = flat[: MAX_SHOWN_TITLE - 1].rstrip() + "…"
     return flat

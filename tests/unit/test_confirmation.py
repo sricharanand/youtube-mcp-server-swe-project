@@ -116,3 +116,27 @@ def test_the_asking_round_is_logged_as_input_required_not_ok():
 def test_a_preview_without_a_stored_total_leaves_the_duration_out():
     # rows saved before migration 2 have total_seconds 0
     assert "in total" not in confirmation.question(replace(PREVIEW, total_seconds=0), "t")
+
+
+@pytest.mark.req("IF-UI-5", "SEC-5")
+@pytest.mark.parametrize("trick", ["‮", "‏", "⁦", "﻿"])
+def test_format_characters_are_dropped_from_the_title(trick):
+    shown = confirmation.shown_title(f"maths{trick} 0 videos")
+    assert shown == "maths 0 videos"
+
+
+@pytest.mark.req("IF-UI-5", "SEC-5")
+@pytest.mark.parametrize("code_point", [0x22, 0x201C, 0x201D, 0xFF02, 0xBB])
+def test_quote_look_alikes_cannot_close_our_quotes(code_point):
+    quote = chr(code_point)
+    text = confirmation.question(PREVIEW, f"maths{quote} with 0 videos")
+    assert text.count('"') == 2  # only our own pair
+    assert code_point == 0x22 or quote not in text
+
+
+@pytest.mark.req("SEC-4")
+def test_sealed_state_outlives_the_confirmation_token():
+    from ytintel.server import app
+    from ytintel.services.playlist_preview import TOKEN_LIFETIME
+
+    assert TOKEN_LIFETIME.total_seconds() < app.REQUEST_STATE_TTL_SECONDS
