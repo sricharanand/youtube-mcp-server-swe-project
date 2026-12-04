@@ -50,18 +50,23 @@ path of point 1.
 
 ## Consequences
 - Good: where a client can ask, the user's own click is the confirmation; where it cannot,
-  both demo clients can still create playlists.
+  as in Claude Desktop chat, it can still create playlists.
 - Good: we control the wording of every outcome, including decline.
 - Cost: two code paths (legacy and 2026) to test: no capability, URL-only, legacy accept,
   decline and cancel, 2026 first pass and retry, malformed and non-boolean answers.
 - Cost: a client that declares form elicitation and then closes the question on its own,
   as reported for Cowork, can never create a playlist through it: every attempt is a
   cancel, so `CONFIRMATION_INVALID`. We accept this, because treating a cancel as consent
-  would defeat the step. The workaround is to use another client; `docs/troubleshooting.md`
-  and the skill's error table say so.
+  would defeat the step. The workaround is to use another client; confirming in the chat
+  does not help, because that client is asked again. #165 adds this advice to
+  `docs/troubleshooting.md` and the skill's error table.
 - Cost: a client that declares only URL-mode elicitation is never asked, so it relies on
   the token and the chat turn alone, like a client without elicitation.
 - The asking round of a 2026-era call is logged with outcome `input_required`, not `ok`.
+- The SDK seals `request_state` with a per-process key. Its lifetime is set to 1 hour,
+  longer than the 10-minute token, so a late answer reaches the token check and gets
+  `CONFIRMATION_INVALID`. An answer sent across a server restart is refused by the SDK
+  with a protocol error, and nothing is written.
 - Demo: show elicitation in Claude Code, and token + chat turn in Claude Desktop.
 
 ## Alternatives considered

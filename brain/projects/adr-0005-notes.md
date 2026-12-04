@@ -27,6 +27,11 @@ Records: TBD-9 option (b), TBD-11 (2026-07-28 uses `input_required`). Requiremen
 
 ## Shape of option 2 (skeleton only)
 
+Superseded by [ADR-0005](../../docs/adr/0005-elicitation-when-available.md): it asks only
+clients with form elicitation (URL-only clients take the token path), and refuses a
+2026-era retry that carries our `request_state` but no answer. The sketch below is the
+first draft and does neither.
+
 ```python
 def _confirm_with_user_if_possible(preview, ctx) -> CallToolResult | InputRequiredResult | None:
     caps = ctx.client_capabilities

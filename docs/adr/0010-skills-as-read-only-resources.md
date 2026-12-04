@@ -20,7 +20,7 @@ to expose and how, without adding tools (IF-SW-1 fixes the count at 7).
 3. Files are read when the server is built, so a restart picks up edits. Nothing is
    re-read per request.
 4. `name` and `description` come from the frontmatter (SK-6.1); the folder name is the
-   fallback. Without a `skills/` folder there are simply no resources.
+   fallback for `name` only. Without a `skills/` folder there are simply no resources.
 5. Plain `TextResource`s, not the SDK's `Skills` extension: they already satisfy SK-6.4
    and keep the dependency surface small.
 
