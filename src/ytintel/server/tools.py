@@ -24,6 +24,7 @@ from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.tools import Tool
 from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase, FuncMetadata
 from mcp.types import CallToolResult, ToolAnnotations
+from mcp_types import InputRequiredResult
 from pydantic import BaseModel
 
 from ytintel import container
@@ -32,7 +33,7 @@ from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.domain.ids import InvalidReference, parse_channel_ref, parse_video_ref
 from ytintel.domain.models import CostEstimate, Period, PlaylistConstraints, VideoId
 from ytintel.observability.logging import register_secret, tool_call
-from ytintel.server import presenters
+from ytintel.server import confirmation, presenters
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
     ACCEPTED,
@@ -58,7 +59,7 @@ from ytintel.services import (
 
 log = logging.getLogger(__name__)
 
-Handler = Callable[[Context, Any], CallToolResult]
+Handler = Callable[[Context, Any], CallToolResult | InputRequiredResult]
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,15 +202,20 @@ def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResu
     return presenters.preview_result(result)
 
 
-def _create_playlist(_ctx: Context, args: CreatePlaylistInput) -> CallToolResult:
+def _create_playlist(
+    ctx: Context, args: CreatePlaylistInput
+) -> CallToolResult | InputRequiredResult:
     """The 9 steps are listed in services/playlist_create.py. Step 1 is the middleware."""
     deps = container.current()
     preview = playlist_create.check_token(  # step 2
         args.confirmation_token, deps.previews, deps.clock.now()
     )
-    # Step 3 (IF-UI-5): asking the user through elicitation comes with ADR-0005. Until
-    # then every client takes the token + chat-turn path (TBD-9 option b), which the
-    # token check above enforces on its own.
+    # Step 3 (IF-UI-5, ADR-0005): ask the user directly if the client can. A 2026-era
+    # client gets the question back and re-sends the call; steps 1 and 2 above are
+    # read-only, so running them again is harmless.
+    asking = confirmation.ask(ctx, preview, args.title or preview.default_title)
+    if asking is not None:
+        return asking
     created = playlist_create.create(  # steps 4 to 9
         preview,
         args.title,
@@ -359,7 +365,7 @@ def build_tool(spec: ToolSpec) -> Tool:
     # ArgModelBase into our model gives it both with our fields and validators.
     arg_model = type(f"{input_model.__name__}Arguments", (input_model, ArgModelBase), {})
 
-    def call(ctx: Context, **fields: Any) -> CallToolResult:
+    def call(ctx: Context, **fields: Any) -> CallToolResult | InputRequiredResult:
         # tool_call labels ledger entries with this tool and logs one line per call
         # (QA-OBS-1). It sits inside tool_boundary so it sees the failure's code.
         with tool_call(spec.name):

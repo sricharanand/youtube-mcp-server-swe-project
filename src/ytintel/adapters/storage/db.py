@@ -44,6 +44,10 @@ MIGRATIONS: tuple[str, ...] = (
         closed_at REAL
     );
     """,
+    # 2: the preview's total duration, shown when create_playlist asks the user (IF-UI-5).
+    """
+    ALTER TABLE pending_preview ADD COLUMN total_seconds INTEGER NOT NULL DEFAULT 0;
+    """,
 )
 
 
