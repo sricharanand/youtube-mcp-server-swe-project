@@ -11,6 +11,23 @@ section as the release notes. Numbers in brackets are pull requests.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+**Added**
+
+- README with the pitch, the safety bullets, the architecture diagram, the tools table and a
+  quick start (#174).
+- Software requirements specification v1.1 (#175).
+- Five evaluation cases for the `video-to-playlist` skill and the first recorded results
+  (#176).
+
+**Known limitations**
+
+- The server cannot run on fixtures (`YTINTEL_PROVIDER=fixture` is refused), so three of the five
+  `video-to-playlist` evaluation cases were not run.
+- `preview_playlist` with a free-text topic can pick many short clips; the candidate-ID flow
+  gives better playlists.
+
 ## [0.2.0] - 2026-12-04
 
 **Added**
