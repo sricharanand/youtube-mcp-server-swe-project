@@ -9,6 +9,7 @@ Videos") cannot fail the check: only the values put into the wording are compare
 from __future__ import annotations
 
 from datetime import UTC
+from typing import cast
 
 from mcp.types import CallToolResult
 
@@ -46,6 +47,7 @@ from ytintel.server.outputs import (
     PreviewItem,
     PreviewPlaylistOutput,
     QuotaStatus,
+    ReadLimit,
     RecommendedVideo,
     RecommendVideosOutput,
     SeedChannel,
@@ -408,14 +410,33 @@ def engagement_result(report: EngagementReport) -> CallToolResult:
     output = AnalyseEngagementOutput(
         **current.model_dump(),
         comparison=None if report.comparison is None else _metrics_out(report.comparison),
+        # pydantic checks each name against ReadLimit at run time
+        limits_reached=cast(list[ReadLimit], list(report.limits_reached)),
     )
     liked = sum(row.liked for row in report.current.monthly_trend)
     new_subscriptions = sum(row.new_subscriptions for row in report.current.monthly_trend)
-    summary = [
-        f"Between {output.period.start} and {output.period.end} you liked"
-        f" {_plural(liked, 'video')} and added {_plural(new_subscriptions, 'subscription')}.",
+    # sentence(): only the dates and numbers are values, so a channel named like our own
+    # wording ("Second period") cannot fail the SEC-5 check. The nouns are template text.
+    videos = "video" if liked == 1 else "videos"
+    subs = "subscription" if new_subscriptions == 1 else "subscriptions"
+    summary: list[SummaryPart] = [
+        sentence(
+            f"Between {{}} and {{}} you liked {{}} {videos} and added {{}} {subs}.",
+            output.period.start,
+            output.period.end,
+            liked,
+            new_subscriptions,
+        )
     ]
     if report.comparison is not None:
-        summary.append("A second period is included under comparison.")
-    summary.append("These figures are calculated by this server, not by YouTube.")
+        summary.append(sentence("A second period is included under comparison."))
+    if report.limits_reached:
+        summary.append(
+            sentence(
+                "These figures are calculated by this server from capped reads, so they may"
+                " be incomplete; limits_reached names the caps that were hit."
+            )
+        )
+    else:
+        summary.append(sentence("These figures are calculated by this server, not by YouTube."))
     return build_result(summary, output)

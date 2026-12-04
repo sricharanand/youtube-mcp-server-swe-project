@@ -228,6 +228,9 @@ class EngagementReport:
 
     current: EngagementMetrics
     comparison: EngagementMetrics | None
+    # Which capped reads came back full, so the counts may be incomplete: any of
+    # "likes", "subscriptions", "playlists", "playlist_items" (cost_model caps).
+    limits_reached: tuple[str, ...] = ()
 
 
 # --------------------------------------------------------------------------- playlists (FR-5)

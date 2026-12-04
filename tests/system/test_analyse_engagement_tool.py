@@ -11,6 +11,7 @@ from mcp import Client
 from ytintel.adapters.storage import Database, SqlitePreviewStore, SqliteQuotaLedger
 from ytintel.adapters.youtube.fixture_provider import FixtureYouTubeProvider
 from ytintel.container import Container, use_container
+from ytintel.domain.errors import ErrorCode
 from ytintel.server import app
 
 CHANNEL = "UC" + "a" * 22
@@ -43,15 +44,17 @@ def call(deps: Container, arguments: dict[str, Any]):
         return anyio.run(go)
 
 
-def activity(deps_data: dict[str, Any] | None = None) -> dict[str, Any]:
+def activity(
+    deps_data: dict[str, Any] | None = None, *, channel_title: str = INJECTION
+) -> dict[str, Any]:
     liked = [{"video_id": vid(n), "added_at": "2026-10-05T00:00:00+00:00"} for n in range(4)]
     return {
         "videos": [
             {
                 "id": vid(n),
-                "title": INJECTION if n == 0 else "a lecture",
+                "title": "a lecture",
                 "channel_id": CHANNEL,
-                "channel_title": "Fixture Maths",
+                "channel_title": channel_title,
                 "duration_seconds": 600,
             }
             for n in range(4)
@@ -63,7 +66,7 @@ def activity(deps_data: dict[str, Any] | None = None) -> dict[str, Any]:
             "subscriptions": [
                 {
                     "channel_id": CHANNEL,
-                    "channel_title": "Fixture Maths",
+                    "channel_title": channel_title,
                     "subscribed_at": "2026-10-06T00:00:00+00:00",
                 }
             ],
@@ -89,9 +92,11 @@ def test_report_has_every_field_and_keeps_youtube_text_out_of_the_summary(world)
     assert data["comparison"] is None
     assert data["top_channels"][0]["videos"] == 4
     assert data["top_categories"][0]["title"] == "Education"
+    assert data["top_channels"][0]["untrusted"]["title"] == INJECTION
+    assert data["limits_reached"] == []
     summary = result.content[0].text.split("\n", 1)[0]
-    assert "Fixture Maths" not in summary
     assert INJECTION not in summary
+    assert summary.endswith("These figures are calculated by this server, not by YouTube.")
 
 
 @pytest.mark.req("FR-4.5")
@@ -132,3 +137,65 @@ def test_an_empty_period_still_has_every_field_with_zeros(world):
     assert data["top_channels"] == []
     assert data["top_categories"] == []
     assert sum(data["duration_histogram"].values()) == 0
+
+
+@pytest.mark.req("IF-UI-1", "SEC-5")
+@pytest.mark.parametrize(
+    "name", ["Second period", "calculated by", "Subscription", "Not by YouTube"]
+)
+def test_a_channel_named_like_our_wording_does_not_break_the_report(world, name):
+    deps, _ = world(activity(channel_title=name))
+    result = call(
+        deps,
+        {
+            "period": {"start": "2026-10-01", "end": "2026-10-31"},
+            "compare_period": {"start": "2026-09-01", "end": "2026-09-30"},
+        },
+    )
+    assert not result.is_error, result.content
+    assert result.structured_content["top_channels"][0]["untrusted"]["title"] == name
+
+
+@pytest.mark.req("FR-4.6", "AUTH-7")
+def test_full_capped_reads_are_named_and_the_summary_says_so(world):
+    data = activity()
+    data["user"]["liked"] = [
+        {"video_id": vid(n % 4), "added_at": "2026-10-05T00:00:00+00:00"} for n in range(200)
+    ]
+    data["user"]["playlists"] = {
+        f"PL{n:04d}": [{"video_id": vid(0), "added_at": "2026-10-05T00:00:00+00:00"}]
+        * (50 if n == 0 else 1)
+        for n in range(6)
+    }
+    deps, _ = world(data)
+    result = call(deps, {})
+
+    assert not result.is_error, result.content
+    assert result.structured_content["limits_reached"] == ["likes", "playlists", "playlist_items"]
+    assert "may be incomplete" in result.content[0].text.split("\n", 1)[0]
+
+
+@pytest.mark.req("FR-4.1")
+def test_a_playlist_deleted_mid_read_is_skipped(world):
+    data = activity()
+    data["user"]["playlists"] = {
+        "PLgone": [{"video_id": vid(0), "added_at": "2026-10-05T00:00:00+00:00"}],
+        "PLkept": [{"video_id": vid(1), "added_at": "2026-10-05T00:00:00+00:00"}],
+    }
+    deps, provider = world(data)
+    provider.fail_on("playlist_items", 1, ErrorCode.RESOURCE_UNAVAILABLE)
+    result = call(deps, {})
+
+    assert not result.is_error, result.content
+    assert provider.count("playlist_items") == 2
+
+
+@pytest.mark.req("AUTH-4", "FR-4.1")
+def test_signed_out_is_auth_required_with_no_further_data_calls(world):
+    deps, provider = world(activity())
+    provider.fail_on("liked_videos", 1, ErrorCode.AUTH_REQUIRED)
+    result = call(deps, {})
+
+    assert result.is_error
+    assert result.structured_content["code"] == "AUTH_REQUIRED"
+    assert [name for name, _ in provider.calls] == ["liked_videos"]

@@ -283,8 +283,10 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         title="Analyse engagement",
         description=(
             "Report the signed-in user's top channels and categories, monthly trend and"
-            " video-length mix for a period (default: the last 12 months). Optionally"
-            " compare it with a second period."
+            " video-length mix for a period (default: the last 12 months), optionally"
+            " compared with a second period. Reads at most the 200 most recent likes,"
+            " 200 subscriptions and 5 playlists of 50 videos, and limits_reached says"
+            " when a cap was hit, so counts may be incomplete."
         ),
         annotations=_READS_YOUTUBE,
         handler=_analyse_engagement,
