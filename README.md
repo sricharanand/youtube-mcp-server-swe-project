@@ -3,10 +3,10 @@
 Turn one YouTube video into a study playlist that fits the time you have, with a preview
 you can approve in your AI client before anything is created.
 
-![Offline MCP demo showing a 60-minute playlist request, a six-video preview, explicit
-confirmation, and a private playlist result](docs/assets/playlist-demo.gif)
+![Illustration with sample data showing a playlist request, preview, approval, and
+private playlist result](docs/assets/playlist-demo.gif)
 
-*Animated walkthrough based on a fixture-backed MCP session with sample videos.*
+*Animated illustration using sample data. This GIF is not a recording of a live session.*
 
 ## Why it's safe
 
