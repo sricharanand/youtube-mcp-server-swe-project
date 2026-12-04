@@ -13,7 +13,7 @@ requirements: [FR-2.1, FR-3.1, FR-4.1, FR-4.2, FR-4.3, FR-4.4, FR-4.5, FR-4.6, A
 ## Goal
 - Write the remaining domain and service files: channel scoring and `find_similar_channels` (#45), the recommender and `recommend_videos` (#46), and engagement analytics (#47).
 - Review, approve and merge the team's PR queue, and resolve my own merge conflicts.
-- Add the weekly live-API workflow (#94) and the three-system OS matrix (#96).
+- Add the weekly live-API workflow (#84) and the three-system OS matrix (#96).
 - Update the list of files I have to be able to explain at the viva.
 
 ## What worked
@@ -36,10 +36,12 @@ requirements: [FR-2.1, FR-3.1, FR-4.1, FR-4.2, FR-4.3, FR-4.4, FR-4.5, FR-4.6, A
 - Drift was reported as PASS when no live response had been compared. It now reports SKIPPED.
 - The report and the issue body weren't redacted. redact() now runs on every detail.
 - The docstring claimed the ledger would stop an over-budget call, which it doesn't. The docstring was corrected.
+- `analyse_engagement` accepted any period length: `0001-01-01` to `9999-12-31` gave about 120,000 monthly entries. It now has a 36-month cap (`MAX_PERIOD_MONTHS`), added after the #157 review.
+- The 200-likes and 200-subscriptions read limits were not documented. They are now in the service docstring (both fixes are in 977f7c7).
 
 ## What I checked myself
 - I read each AI-drafted file and can explain it: the channel score, the recommender's weights, why top lists are sorted by (count, id), why the default period is 12 calendar months including the current one, and the order validate, reserve, fetch in the service.
-- I ran lint, types and tests locally and CI before each merge. The OS matrix and the live-API workflow have not yet run on GitHub as I write this; I will add their results here.
+- - I ran lint, types and tests locally and CI before each merge. The OS matrix has run on GitHub (Ubuntu, macOS and Windows, all green, on #159 and on this PR's earlier commits). The live-API workflow has not run yet because the API key secret is not set; I will add its result here.
 - No secrets, tokens or credentials were pasted into the AI tool. The live-API secrets are set only as GitHub Actions secrets.
 
 ## Decisions recorded
