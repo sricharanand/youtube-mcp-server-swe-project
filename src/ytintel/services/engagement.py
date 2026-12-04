@@ -26,15 +26,13 @@ from ytintel.domain.models import (
     EngagementReport,
     Period,
 )
+from ytintel.observability.context import watch_truncation
 from ytintel.ports.clock import Clock
 from ytintel.ports.quota import QuotaLedger
 from ytintel.ports.youtube import YouTubeProvider
 from ytintel.services.preflight import reserved
 
 TOOL = "analyse_engagement"
-_LIKES_CAP = cost_model.PAGE_SIZE * cost_model.MAX_LIKED_PAGES  # 200
-_SUBSCRIPTIONS_CAP = cost_model.PAGE_SIZE * cost_model.MAX_SUBSCRIPTION_PAGES  # 200
-_PLAYLIST_ITEMS_CAP = cost_model.PAGE_SIZE * cost_model.MAX_PAGES_PER_PLAYLIST  # 50
 
 
 def run(
@@ -57,11 +55,10 @@ def run(
     current = period or engagement.default_period(clock.now().astimezone(UTC).date())
     engagement.check_periods(current, compare_period)
 
-    with reserved(ledger, clock, cost_model.engagement(), TOOL):
+    with reserved(ledger, clock, cost_model.engagement(), TOOL), watch_truncation() as cut:
         liked = provider.liked_videos()
         playlist_items: list[ActivityItem] = []
         playlists = provider.my_playlists()
-        full_playlist = False
         for playlist in playlists[: cost_model.MAX_PLAYLISTS_READ]:
             try:
                 items = provider.playlist_items(playlist)
@@ -69,7 +66,6 @@ def run(
                 if err.code is not ErrorCode.RESOURCE_UNAVAILABLE:
                     raise
                 continue  # deleted since my_playlists(): nothing of it to count
-            full_playlist = full_playlist or len(items) >= _PLAYLIST_ITEMS_CAP
             playlist_items += items
         subscriptions = provider.subscriptions()
 
@@ -90,11 +86,13 @@ def run(
             categories=categories,
         )
 
+    # From what the provider reports (a next page left unread), not from list lengths:
+    # rows without an ID are dropped, so a capped read can come back short.
     reached = {
-        "likes": len(liked) >= _LIKES_CAP,
-        "subscriptions": len(subscriptions) >= _SUBSCRIPTIONS_CAP,
-        "playlists": len(playlists) > cost_model.MAX_PLAYLISTS_READ,
-        "playlist_items": full_playlist,
+        "likes": "liked_videos" in cut,
+        "subscriptions": "subscriptions" in cut,
+        "playlists": "my_playlists" in cut or len(playlists) > cost_model.MAX_PLAYLISTS_READ,
+        "playlist_items": "playlist_items" in cut,
     }
     return EngagementReport(
         current=metrics(current),

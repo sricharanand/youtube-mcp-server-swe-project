@@ -160,11 +160,11 @@ def test_a_channel_named_like_our_wording_does_not_break_the_report(world, name)
 def test_full_capped_reads_are_named_and_the_summary_says_so(world):
     data = activity()
     data["user"]["liked"] = [
-        {"video_id": vid(n % 4), "added_at": "2026-10-05T00:00:00+00:00"} for n in range(200)
+        {"video_id": vid(n % 4), "added_at": "2026-10-05T00:00:00+00:00"} for n in range(201)
     ]
     data["user"]["playlists"] = {
         f"PL{n:04d}": [{"video_id": vid(0), "added_at": "2026-10-05T00:00:00+00:00"}]
-        * (50 if n == 0 else 1)
+        * (51 if n == 0 else 1)
         for n in range(6)
     }
     deps, _ = world(data)
@@ -175,12 +175,34 @@ def test_full_capped_reads_are_named_and_the_summary_says_so(world):
     assert "may be incomplete" in result.content[0].text.split("\n", 1)[0]
 
 
-@pytest.mark.req("FR-4.1")
-def test_a_playlist_deleted_mid_read_is_skipped(world):
+@pytest.mark.req("FR-4.6")
+def test_exactly_full_reads_with_nothing_left_are_complete(world):
     data = activity()
+    data["user"]["liked"] = [
+        {"video_id": vid(n % 4), "added_at": "2026-10-05T00:00:00+00:00"} for n in range(200)
+    ]
+    deps, _ = world(data)
+    result = call(deps, {})
+    assert result.structured_content["limits_reached"] == []
+    assert "not by YouTube" in result.content[0].text.split("\n", 1)[0]
+
+
+@pytest.mark.req("FR-4.1")
+def test_a_playlist_deleted_mid_read_is_skipped_and_the_rest_counted(world):
+    other = "UC" + "k" * 22
+    data = activity()
+    data["videos"].append(
+        {
+            "id": "keptvideo01",
+            "title": "kept",
+            "channel_id": other,
+            "channel_title": "Kept Channel",
+            "duration_seconds": 600,
+        }
+    )
     data["user"]["playlists"] = {
         "PLgone": [{"video_id": vid(0), "added_at": "2026-10-05T00:00:00+00:00"}],
-        "PLkept": [{"video_id": vid(1), "added_at": "2026-10-05T00:00:00+00:00"}],
+        "PLkept": [{"video_id": "keptvideo01", "added_at": "2026-10-05T00:00:00+00:00"}],
     }
     deps, provider = world(data)
     provider.fail_on("playlist_items", 1, ErrorCode.RESOURCE_UNAVAILABLE)
@@ -188,6 +210,8 @@ def test_a_playlist_deleted_mid_read_is_skipped(world):
 
     assert not result.is_error, result.content
     assert provider.count("playlist_items") == 2
+    channels = {row["channel_id"] for row in result.structured_content["top_channels"]}
+    assert other in channels  # only the surviving playlist holds this channel's video
 
 
 @pytest.mark.req("AUTH-4", "FR-4.1")

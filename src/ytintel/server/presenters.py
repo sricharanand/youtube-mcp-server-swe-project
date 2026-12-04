@@ -433,8 +433,8 @@ def engagement_result(report: EngagementReport) -> CallToolResult:
     if report.limits_reached:
         summary.append(
             sentence(
-                "These figures are calculated by this server from capped reads, so they may"
-                " be incomplete; limits_reached names the caps that were hit."
+                "These figures are calculated by this server, not by YouTube, from capped"
+                " reads, so they may be incomplete; limits_reached names the caps that were hit."
             )
         )
     else:
