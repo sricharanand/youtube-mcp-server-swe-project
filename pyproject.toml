@@ -17,10 +17,10 @@ dependencies = [
     "keyring==25.7.0",
     "mcp==2.3.0",
     "numpy==2.4.6",
-    "platformdirs==4.14.8",
+    "platformdirs==4.14.9",
     "pydantic==2.14.4",
     # Windows has no system time zone database; the quota resets at Pacific midnight (IF-SW-7).
-    "tzdata==2026.3",
+    "tzdata==2026.6",
 ]
 
 [project.scripts]
@@ -125,7 +125,7 @@ forbidden_modules = ["ytintel.adapters", "ytintel.server"]
 
 [dependency-groups]
 dev = [
-    "hypothesis==6.170.17",
+    "hypothesis==6.170.27",
     "import-linter==2.17",
     "jsonschema==4.26.0",
     "mypy==2.4.1",
