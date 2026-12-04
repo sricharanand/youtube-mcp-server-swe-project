@@ -259,6 +259,22 @@ def test_liked_videos_pages_are_capped(provider, http, auth) -> None:
     assert set(auth.asked) == {Scope.READONLY}
 
 
+@pytest.mark.req("FR-4.6")
+def test_a_short_capped_read_with_a_page_left_is_reported(provider, http) -> None:
+    """Pages can hold fewer than 50 rows, so only the leftover page token says more exists."""
+    from ytintel.observability.context import watch_truncation
+
+    http.add({"items": [{"contentDetails": {"relatedPlaylists": {"likes": "LLfixture"}}}]})
+    snippet = {"resourceId": {"videoId": "vidfixture1"}, "publishedAt": "2026-05-01T00:00:00Z"}
+    for _ in range(4):
+        http.add({"items": [{"snippet": snippet}], "nextPageToken": "more"})
+    http.add({"items": [{"snippet": {}}]})  # subscriptions: one page, a row without an ID
+    with watch_truncation() as cut:
+        assert len(provider.liked_videos()) == 4
+        assert provider.subscriptions() == []
+    assert cut == {"liked_videos"}
+
+
 @pytest.mark.req("SAFE-2", "FR-5.5", "AUTH-2")
 def test_playlists_are_always_private_and_need_write_access(provider, http, auth, ledger, clock):
     http.add({"id": "PLfixture000000001"})

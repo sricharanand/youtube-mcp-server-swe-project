@@ -209,10 +209,3 @@ def test_defaults_apply_when_an_argument_is_left_out():
     server, calls = _spy_server("find_similar_videos")
     _call(server, "find_similar_videos", {"video": "abcdefghijk"})
     assert calls[0].limit == 10
-
-
-@pytest.mark.req("IF-UI-6")
-def test_analyse_engagement_not_wired_yet_answers_internal_error():
-    result = _call(app.mcp, "analyse_engagement", {})
-    assert result.is_error
-    assert result.structured_content["code"] == "INTERNAL_ERROR"

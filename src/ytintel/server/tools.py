@@ -9,8 +9,7 @@
   (and every API call behind it) never runs (IF-SW-1, SEC-2). Without it, the SDK answers
   with its own text, which repeats the rejected value ([[mcp-sdk-argument-validation]]).
 
-Handlers get their adapters from ytintel.container. Tools whose service isn't wired yet
-answer INTERNAL_ERROR (analyse_engagement waits for #47).
+Handlers get their adapters from ytintel.container. All 7 tools are wired.
 """
 
 from __future__ import annotations
@@ -31,13 +30,14 @@ from ytintel import container
 from ytintel.domain import cost_model
 from ytintel.domain.errors import ErrorCode, YtIntelError
 from ytintel.domain.ids import InvalidReference, parse_channel_ref, parse_video_ref
-from ytintel.domain.models import CostEstimate, PlaylistConstraints, VideoId
+from ytintel.domain.models import CostEstimate, Period, PlaylistConstraints, VideoId
 from ytintel.observability.logging import register_secret, tool_call
 from ytintel.server import presenters
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
     ACCEPTED,
     INPUT_MODELS,
+    AnalyseEngagementInput,
     CreatePlaylistInput,
     FindSimilarChannelsInput,
     FindSimilarVideosInput,
@@ -47,6 +47,7 @@ from ytintel.server.inputs import (
 )
 from ytintel.server.outputs import OUTPUT_MODELS
 from ytintel.services import (
+    engagement,
     playlist_create,
     playlist_preview,
     quota_status,
@@ -115,10 +116,6 @@ what pre-flight actually reserves."""
 # --------------------------------------------------------------------------- handlers
 
 
-def _not_wired(_ctx: Context, _args: Any) -> CallToolResult:
-    raise YtIntelError(ErrorCode.INTERNAL_ERROR, case="not_implemented")
-
-
 def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
     log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
     deps = container.current()
@@ -163,6 +160,22 @@ def _recommend_videos(_ctx: Context, args: RecommendVideosInput) -> CallToolResu
         limit=args.limit, provider=deps.provider, ledger=deps.ledger, clock=deps.clock
     )
     return presenters.recommendations_result(result)
+
+
+def _analyse_engagement(_ctx: Context, args: AnalyseEngagementInput) -> CallToolResult:
+    deps = container.current()
+
+    def period(given: Any) -> Period | None:
+        return None if given is None else Period(given.start, given.end)
+
+    report = engagement.run(
+        period(args.period),
+        period(args.compare_period),
+        provider=deps.provider,
+        ledger=deps.ledger,
+        clock=deps.clock,
+    )
+    return presenters.engagement_result(report)
 
 
 def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResult:
@@ -270,11 +283,13 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         title="Analyse engagement",
         description=(
             "Report the signed-in user's top channels and categories, monthly trend and"
-            " video-length mix for a period (default: the last 12 months). Optionally"
-            " compare it with a second period."
+            " video-length mix for a period (default: the last 12 months), optionally"
+            " compared with a second period. Reads at most the 200 most recent likes,"
+            " 200 subscriptions and 5 playlists of 50 videos, and limits_reached says"
+            " when a cap was hit, so counts may be incomplete."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_analyse_engagement,
         cost_note="Needs the user's own activity, so it also needs a sign-in.",
         errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),

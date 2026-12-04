@@ -137,7 +137,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 
 ## `analyse_engagement`
 
-**Analyse engagement.** Report the signed-in user's top channels and categories, monthly trend and video-length mix for a period (default: the last 12 months). Optionally compare it with a second period.
+**Analyse engagement.** Report the signed-in user's top channels and categories, monthly trend and video-length mix for a period (default: the last 12 months), optionally compared with a second period. Reads at most the 200 most recent likes, 200 subscriptions and 5 playlists of 50 videos, and limits_reached says when a cap was hit, so counts may be incomplete.
 
 - Changes the user's YouTube account: No
 - Quota cost: At most 25 units, reserved before the first call (AUTH-7). Needs the user's own activity, so it also needs a sign-in.
@@ -197,6 +197,7 @@ Structured content, also given as JSON after the summary sentence (IF-UI-1).
 | `comparison.monthly_trend[].new_subscriptions` | integer | at least 0 |
 | `comparison.duration_histogram` | object of integer by `under_5`, `5_to_10`, `10_to_20`, `20_to_60`, `60_plus` |  |
 | `comparison.excluded_videos` | integer | Liked videos left out of the duration histogram: deleted, private, or with no length (live streams) |
+| `limits_reached` | list of "likes" or "subscriptions" or "playlists" or "playlist_items" | Reads that hit their cap, so counts may be incomplete: likes (200 most recent), subscriptions (200), playlists (first 5), playlist_items (50 per playlist) |
 
 ## `preview_playlist`
 

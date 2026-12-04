@@ -57,7 +57,12 @@ def run(
         liked = provider.liked_videos()
         playlist_items: list[ActivityItem] = []
         for playlist in provider.my_playlists()[: cost_model.MAX_PLAYLISTS_READ]:
-            playlist_items += provider.playlist_items(playlist)
+            try:
+                playlist_items += provider.playlist_items(playlist)
+            except YtIntelError as err:
+                if err.code is not ErrorCode.RESOURCE_UNAVAILABLE:
+                    raise
+                # deleted since my_playlists(): nothing of it to count
         subscriptions = provider.subscriptions()
 
         count = len(liked) + len(playlist_items) + len(subscriptions)
