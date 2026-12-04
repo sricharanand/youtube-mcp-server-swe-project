@@ -1,0 +1,27 @@
+# Weekly update PRs for the GitHub Actions we use and the Python dependencies (SDLC section 4).
+# Every update goes through the same CI and one review as any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore"
+    groups:
+      python-dependencies:
+        patterns: ["*"]

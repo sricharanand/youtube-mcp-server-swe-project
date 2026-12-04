@@ -1,0 +1,81 @@
+# Build the package and publish a GitHub Release when a version tag is pushed (SDLC section 4).
+#
+#   git tag -a v1.0.0 -m "v1.0.0" && git push origin v1.0.0
+#
+# Before tagging, CHANGELOG.md needs a "## [1.0.0] - YYYY-MM-DD" section: it becomes the
+# release notes, and this workflow stops if the section is missing. Tags like v1.0.0-rc1 are
+# published as pre-releases (the changelog heading is "## [1.0.0-rc1] - ...").
+# A workflow runs from the tagged commit, so a tag on a commit that predates this file
+# starts nothing: create that release by hand with `gh release create`.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # the only job that may create a release
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  UV_FROZEN: "1"
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the "is this tag on main" check needs history
+          persist-credentials: false
+
+      - name: Tag is a version and is on main
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            echo "::error::'$TAG' is not vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-rcN"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG is not on main. Tag a commit that has been merged."
+            exit 1
+          fi
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no '## [$version]' section with text under it"
+            exit 1
+          fi
+          cat notes.md
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --locked
+
+      - name: Tests (network blocked, as in CI)
+        run: uv run pytest -q --disable-socket --allow-unix-socket
+
+      - name: Build with the tag's version
+        run: |
+          version="${TAG#v}"
+          uv version "${version/-rc/rc}" --frozen # 1.0.0-rc1 is written 1.0.0rc1 in Python
+          uv build --out-dir dist
+          ls -l dist
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=(--verify-tag --title "$TAG" --notes-file notes.md)
+          [[ "$TAG" == *-rc* ]] && flags+=(--prerelease)
+          gh release create "$TAG" dist/* "${flags[@]}"
