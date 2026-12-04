@@ -28,7 +28,9 @@ class SqlitePreviewStore:
                 (TokenStatus.REPLACED.value, created, TokenStatus.ISSUED.value),
             )
             conn.execute(
-                "INSERT INTO pending_preview VALUES (?, ?, ?, ?, ?, ?, NULL)",
+                "INSERT INTO pending_preview (token_hash, video_ids, default_title,"
+                " created_at, expires_at, status, closed_at, total_seconds)"
+                " VALUES (?, ?, ?, ?, ?, ?, NULL, ?)",
                 (
                     preview.token_hash,
                     json.dumps(list(preview.video_ids)),
@@ -36,6 +38,7 @@ class SqlitePreviewStore:
                     created,
                     to_epoch(preview.expires_at),
                     TokenStatus.ISSUED.value,
+                    preview.total_seconds,
                 ),
             )
 
@@ -43,13 +46,13 @@ class SqlitePreviewStore:
         """The stored row. An expired preview may still say ISSUED: compare expires_at."""
         with self._db.connect() as conn:
             row = conn.execute(
-                "SELECT video_ids, default_title, created_at, expires_at, status "
-                "FROM pending_preview WHERE token_hash = ?",
+                "SELECT video_ids, default_title, created_at, expires_at, status,"
+                " total_seconds FROM pending_preview WHERE token_hash = ?",
                 (token_hash,),
             ).fetchone()
         if row is None:
             return None
-        video_ids, title, created_at, expires_at, status = row
+        video_ids, title, created_at, expires_at, status, total_seconds = row
         return PendingPreview(
             token_hash=token_hash,
             video_ids=tuple(VideoId(v) for v in json.loads(video_ids)),
@@ -57,6 +60,7 @@ class SqlitePreviewStore:
             created_at=from_epoch(created_at),
             expires_at=from_epoch(expires_at),
             status=TokenStatus(status),
+            total_seconds=total_seconds,
         )
 
     def consume(self, token_hash: str, now: datetime) -> bool:

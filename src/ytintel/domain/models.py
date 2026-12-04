@@ -280,6 +280,9 @@ class PendingPreview:
     created_at: datetime
     expires_at: datetime  # created_at + 10 minutes (SEC-4)
     status: TokenStatus
+    # Sum of the previewed videos' durations, so step 3 can show it (IF-UI-5). 0 for rows
+    # saved before this field existed.
+    total_seconds: int = 0
 
 
 @dataclass(frozen=True, slots=True)

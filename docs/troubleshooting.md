@@ -110,7 +110,8 @@ The daily allowance has two parts: 100 searches and 10,000 units for everything 
 - more than 10 minutes have passed since the preview;
 - it was already used to create a playlist;
 - a newer preview was made, which replaces the older one;
-- the server doesn't recognise it, for example because the AI client changed it.
+- the server doesn't recognise it, for example because the AI client changed it;
+- your AI client asked you "Create a private YouTube playlist…?" and you declined or closed the question, or the answer didn't come back as a plain yes. Some clients close such questions on their own without showing them; in that client, ask for a new preview and confirm in the chat instead.
 
 Nothing has been created.
 

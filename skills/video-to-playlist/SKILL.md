@@ -60,7 +60,7 @@ Common cases:
 |---|---|
 | `RESOURCE_UNAVAILABLE` | The video is private, deleted or doesn't exist. |
 | `QUOTA_INSUFFICIENT`, `QUOTA_EXCEEDED` | Not enough YouTube quota today; the details give the reset time. |
-| `CONFIRMATION_INVALID` | The preview is too old, was replaced or was already used. Offer a new preview. |
+| `CONFIRMATION_INVALID` | The preview is too old, was replaced or was already used, or the user declined or closed the confirmation question. Offer a new preview. |
 | `NO_CHANNEL` | The account has no YouTube channel, so no playlist can be created. |
 | `AUTH_REQUIRED` | The user needs to sign in; a browser window opens. |
 

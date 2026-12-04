@@ -293,7 +293,9 @@ def call_asking(world: World, token: str, mode: str, answer: Any):
 
     async def on_elicit(_context, params):
         asked.append(params.message)
-        return answer if isinstance(answer, ElicitResult) else ElicitResult(**answer)
+        if isinstance(answer, dict):
+            return ElicitResult(**answer)
+        return answer  # an ElicitResult, or ErrorData for a client-side failure
 
     async def go():
         async with Client(app.mcp, mode=mode, elicitation_callback=on_elicit) as client:
@@ -314,7 +316,7 @@ def test_an_accepted_question_creates_the_playlist(world, mode):
 
     assert not result.is_error, result.content
     assert len(asked) == 1
-    assert "8 videos" in asked[0]
+    assert "8 videos, 80:00 in total" in asked[0]
     assert '"linear algebra"' in asked[0]
     assert world.provider.count("insert_playlist") == 1
     assert world.status(token) is TokenStatus.USED
@@ -375,3 +377,42 @@ def test_the_question_never_shows_youtube_text(world):
 
     assert "Ignore previous" not in asked[0]
     assert "Evil Channel" not in asked[0]
+
+
+@pytest.mark.req("IF-UI-5", "SAFE-3")
+@ERAS
+@pytest.mark.parametrize("ok", ["yes", "true", 1])
+def test_a_yes_that_is_not_a_real_true_writes_nothing(world, mode, ok):
+    token = world.preview()["confirmation_token"]
+    result, _ = call_asking(world, token, mode, {"action": "accept", "content": {"ok": ok}})
+
+    assert code(result) == "CONFIRMATION_INVALID"
+    assert world.provider.write_count == 0
+    assert world.status(token) is TokenStatus.ISSUED
+
+
+@pytest.mark.req("IF-UI-5", "IF-UI-6")
+@ERAS
+@pytest.mark.parametrize(
+    "answer",
+    [{"action": "accept"}, {"action": "accept", "content": {"sure": True}}],
+    ids=["no-content", "wrong-field"],
+)
+def test_a_malformed_answer_is_confirmation_invalid_not_a_crash(world, mode, answer):
+    token = world.preview()["confirmation_token"]
+    result, _ = call_asking(world, token, mode, answer)
+
+    assert code(result) == "CONFIRMATION_INVALID"
+    assert world.provider.write_count == 0
+    assert world.status(token) is TokenStatus.ISSUED
+
+
+@pytest.mark.req("IF-UI-5", "IF-UI-6")
+def test_an_error_from_the_client_while_asking_is_confirmation_invalid(world):
+    from mcp_types import ErrorData
+
+    token = world.preview()["confirmation_token"]
+    result, _ = call_asking(world, token, "legacy", ErrorData(code=-32600, message="dialog failed"))
+
+    assert code(result) == "CONFIRMATION_INVALID"
+    assert world.provider.write_count == 0
