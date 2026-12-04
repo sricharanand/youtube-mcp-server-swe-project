@@ -92,4 +92,4 @@ def run(
 
     # Already liked or in a playlist, or no longer returned by videos.list: all excluded.
     missing = (before - len(fresh)) + (len(fresh) - len(candidates))
-    return replace(result, excluded_count=result.excluded_count + missing)
+    return replace(result, excluded_count=result.excluded_count + missing, activity_count=count)

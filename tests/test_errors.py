@@ -59,6 +59,13 @@ def test_details_keep_allowed_values_and_drop_secrets():
     assert "user@example.com" not in dumped
 
 
+@pytest.mark.req("SEC-6", "IF-UI-6")
+def test_our_own_handle_wording_is_not_mistaken_for_an_email():
+    accepted = "a YouTube channel URL, an @handle or a channel ID"
+    result = error_result(ErrorCode.INVALID_INPUT, {"field": "channel", "accepted": accepted})
+    assert result.structured_content["details"] == {"field": "channel", "accepted": accepted}
+
+
 def _call(server: MCPServer, tool: str):
     async def go():
         async with Client(server) as client:

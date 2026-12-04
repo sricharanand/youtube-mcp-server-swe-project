@@ -10,7 +10,7 @@
   with its own text, which repeats the rejected value ([[mcp-sdk-argument-validation]]).
 
 Handlers get their adapters from ytintel.container. Tools whose service isn't wired yet
-answer INTERNAL_ERROR (#72 to #75 wire them).
+answer INTERNAL_ERROR (analyse_engagement waits for #47).
 """
 
 from __future__ import annotations
@@ -30,19 +30,30 @@ from pydantic import BaseModel
 from ytintel import container
 from ytintel.domain import cost_model
 from ytintel.domain.errors import ErrorCode, YtIntelError
+from ytintel.domain.ids import InvalidReference, parse_channel_ref, parse_video_ref
 from ytintel.domain.models import CostEstimate, PlaylistConstraints, VideoId
 from ytintel.observability.logging import register_secret, tool_call
 from ytintel.server import presenters
-from ytintel.server.envelope import build_result
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
+    ACCEPTED,
     INPUT_MODELS,
     CreatePlaylistInput,
+    FindSimilarChannelsInput,
+    FindSimilarVideosInput,
     PreviewPlaylistInput,
+    RecommendVideosInput,
     parse_arguments,
 )
-from ytintel.server.outputs import OUTPUT_MODELS, QuotaStatus
-from ytintel.services import playlist_create, playlist_preview
+from ytintel.server.outputs import OUTPUT_MODELS
+from ytintel.services import (
+    playlist_create,
+    playlist_preview,
+    quota_status,
+    recommend,
+    similar_channels,
+    similar_videos,
+)
 
 log = logging.getLogger(__name__)
 
@@ -110,15 +121,48 @@ def _not_wired(_ctx: Context, _args: Any) -> CallToolResult:
 
 def _get_quota_status(ctx: Context, _args: Any) -> CallToolResult:
     log.info("Client protocol version: %s", ctx.protocol_version)  # stderr only (IF-COM-1)
-    # TODO (#40): ask the quota service instead of placeholders.
-    status = QuotaStatus(
-        searches_used=0,
-        searches_remaining=100,
-        units_used=0,
-        units_remaining=10_000,
-        resets_at="2026-11-26T08:00:00Z",
+    deps = container.current()
+    return presenters.quota_result(quota_status.get_quota_status(deps.ledger, deps.clock))
+
+
+def _find_similar_videos(_ctx: Context, args: FindSimilarVideosInput) -> CallToolResult:
+    try:
+        video_id = parse_video_ref(args.video)
+    except InvalidReference:  # the bad value is not repeated back (SEC-6)
+        raise YtIntelError(
+            ErrorCode.INVALID_INPUT, details={"field": "video", "accepted": ACCEPTED["video"]}
+        ) from None
+    deps = container.current()
+    result = similar_videos.run(
+        VideoId(video_id),
+        limit=args.limit,
+        provider=deps.provider,
+        ledger=deps.ledger,
+        clock=deps.clock,
     )
-    return build_result(["Placeholder quota status (spike, not real data)."], status)
+    return presenters.similar_videos_result(result)
+
+
+def _find_similar_channels(_ctx: Context, args: FindSimilarChannelsInput) -> CallToolResult:
+    try:
+        ref = parse_channel_ref(args.channel)
+    except InvalidReference:
+        raise YtIntelError(
+            ErrorCode.INVALID_INPUT, details={"field": "channel", "accepted": ACCEPTED["channel"]}
+        ) from None
+    deps = container.current()
+    result = similar_channels.run(
+        ref, limit=args.limit, provider=deps.provider, ledger=deps.ledger, clock=deps.clock
+    )
+    return presenters.similar_channels_result(result)
+
+
+def _recommend_videos(_ctx: Context, args: RecommendVideosInput) -> CallToolResult:
+    deps = container.current()
+    result = recommend.run(
+        limit=args.limit, provider=deps.provider, ledger=deps.ledger, clock=deps.clock
+    )
+    return presenters.recommendations_result(result)
 
 
 def _preview_playlist(_ctx: Context, args: PreviewPlaylistInput) -> CallToolResult:
@@ -193,7 +237,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " scores behind it."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_find_similar_videos,
         cost_note="",
         errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
@@ -205,7 +249,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " channel ID. Each result has an overall score and the 3 feature scores behind it."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_find_similar_channels,
         cost_note="",
         errors=_codes(E.RESOURCE_UNAVAILABLE, *_CALLS_YOUTUBE),
     ),
@@ -217,7 +261,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             " each with a reason. With too little activity, it asks for a topic instead."
         ),
         annotations=_READS_YOUTUBE,
-        handler=_not_wired,
+        handler=_recommend_videos,
         cost_note="Needs the user's own activity, so it also needs a sign-in.",
         errors=_codes(E.AUTH_REQUIRED, *_CALLS_YOUTUBE),
     ),

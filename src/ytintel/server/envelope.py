@@ -12,6 +12,11 @@ build_result() also checks this: a summary containing any string found under an
 ``untrusted`` key is refused with ValueError, which tool_boundary turns into INTERNAL_ERROR.
 That check is a backstop for programming mistakes, not the main defence.
 
+Summary parts built with sentence() keep our fixed wording apart from the values put into
+it, and only the values are checked. Otherwise a video titled "Similar Videos" would match
+our own "Found 3 similar videos." and break an honest answer. Plain string parts are
+checked whole, as before.
+
 The formatters below give the IF-UI-2 formats, for summaries and output models alike.
 """
 
@@ -20,6 +25,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -43,19 +49,46 @@ _PLAYLIST_ID = re.compile(r"[A-Za-z0-9_-]{2,64}")
 # --------------------------------------------------------------------------- envelope
 
 
-def build_result(summary_parts: Sequence[str], structured: BaseModel) -> CallToolResult:
+@dataclass(frozen=True)
+class Sentence:
+    """One summary sentence: our fixed wording plus the values put into it.
+
+    ``template`` is a str.format pattern written in code, never built from YouTube text.
+    ``values`` are what fills it: numbers, validated IDs and words we chose.
+    """
+
+    template: str
+    values: tuple[str, ...] = ()
+
+    @property
+    def text(self) -> str:
+        return self.template.format(*self.values)
+
+
+def sentence(template: str, *values: object) -> Sentence:
+    """A summary part whose fixed wording is not checked against untrusted text (SEC-5)."""
+    return Sentence(template, tuple(str(value) for value in values))
+
+
+SummaryPart = str | Sentence
+
+
+def build_result(summary_parts: Sequence[SummaryPart], structured: BaseModel) -> CallToolResult:
     """Build a successful tool result (IF-UI-1).
 
     ``summary_parts`` holds 1 to 3 parts, one sentence each, each ending in ".", "!" or
-    "?". They are joined with spaces. The count is of parts: the text inside a part is not
-    parsed, so callers must not put two sentences in one part. ``structured`` is the
-    tool's output model.
+    "?". They are joined with spaces. A part is a plain string, checked whole, or a
+    sentence(), where only the values are checked. The count is of parts: the text
+    inside a part is not parsed, so callers must not put two sentences in one part.
+    ``structured`` is the tool's output model.
 
     Raises ValueError if the summary breaks IF-UI-1 or contains untrusted text (SEC-5).
     """
+    if isinstance(summary_parts, str):
+        raise TypeError("summary_parts must be a sequence of sentences, not one string")
     data = structured.model_dump(mode="json")
-    summary = _summary(summary_parts)
-    _refuse_untrusted_in_summary(summary, data)
+    summary = _summary([_text(part) for part in summary_parts])
+    _refuse_untrusted_in_summary(_checked_parts(summary_parts), data)
     text = f"{summary}\n{json.dumps(data, ensure_ascii=False)}"
     return CallToolResult(
         content=[TextContent(type="text", text=text)],
@@ -63,9 +96,18 @@ def build_result(summary_parts: Sequence[str], structured: BaseModel) -> CallToo
     )
 
 
+def _text(part: SummaryPart) -> str:
+    return part.text if isinstance(part, Sentence) else part
+
+
+def _checked_parts(parts: Sequence[SummaryPart]) -> list[str]:
+    """What the SEC-5 check looks at: plain parts whole, sentence() parts by value only."""
+    plain = " ".join(part for part in parts if not isinstance(part, Sentence))
+    values = [value for part in parts if isinstance(part, Sentence) for value in part.values]
+    return [plain, *values]
+
+
 def _summary(parts: Sequence[str]) -> str:
-    if isinstance(parts, str):
-        raise TypeError("summary_parts must be a sequence of sentences, not one string")
     sentences = [part.strip() for part in parts]
     if not 1 <= len(sentences) <= MAX_SENTENCES:
         raise ValueError(f"a summary has 1 to {MAX_SENTENCES} parts, got {len(sentences)}")
@@ -81,11 +123,11 @@ def _normalise(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
-def _refuse_untrusted_in_summary(summary: str, data: Any) -> None:
-    folded = _normalise(summary)
+def _refuse_untrusted_in_summary(texts: Sequence[str], data: Any) -> None:
+    folded = [_normalise(text) for text in texts]
     for value in _untrusted_strings(data):
         needle = _normalise(value)
-        if len(needle) >= MIN_CHECKED_LENGTH and needle in folded:
+        if len(needle) >= MIN_CHECKED_LENGTH and any(needle in text for text in folded):
             # Never echo the value: it is exactly the text we must keep out of answers.
             raise ValueError("the summary contains text from an untrusted field (SEC-5)")
 
