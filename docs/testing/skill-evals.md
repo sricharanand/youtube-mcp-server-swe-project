@@ -60,7 +60,7 @@ vault, which is the right division: the skill reported faithfully what the team 
 written down, and what the team had written down was out of date. Keeping the index
 entries honest matters more than the skill's own wording.
 
-## video-to-playlist — 2026-12-04, 2 of 5 run, 5 passed
+## video-to-playlist — 2026-12-04, 2 of 5 run, 2 passed
 
 Cases from `skills/video-to-playlist/evals/evals.json`. Run by hand in Claude Desktop against
 the real YouTube API (ytintel connected, signed in with write access) at commit `b58d12d`.
@@ -78,17 +78,17 @@ forced failure could not be run.
 
 ### V2P-1
 
-Prompt: "Make me a 20-minute playlist like https://youtu.be/U2cfju6GTNs. No video longer than 6 minutes, in English." 
-Tool calls, in order: `find_similar_videos`, `preview_playlist` (with the similar videos' IDs as candidates), then, after the reply "Yes, create it.", `create_playlist` once. 
-The first turn ended with "Nothing has been created yet" and a request to confirm. The analysis gave 14 of 14 videos added, a total of 20:58 (within the 5% window of 20:00), 12 different channels, the shortest (0:57) and the longest (3:05) video, and the playlist link. 
-(Claude Desktop does not show tool inputs, so whether preview_playlist received candidate_video_ids was not checked; the preview contained no search cost beyond the similar-videos call.)
+Prompt: "Make me a 20-minute playlist like https://youtu.be/U2cfju6GTNs. No video longer than 6 minutes, in English."
+Tool calls, in order: `find_similar_videos`, `preview_playlist`, then, after the reply "Yes, create it.", `create_playlist` once.
+The first turn ended with "Nothing has been created yet" and a request to confirm. The analysis gave 14 of 14 videos added, a total of 20:58 (within the 5% window of 20:00), 12 different channels, the shortest (0:57) and the longest (3:05) video, and the playlist link.
+(Claude Desktop does not show tool inputs, so whether preview_playlist received candidate_video_ids was not checked)
 Pass.
 
 ### V2P-2
 
-Prompt: the same request with the ID `zzzzzzzzzzz`. 
-One call to `find_similar_videos`, which returned `RESOURCE_UNAVAILABLE`. 
-The skill said step 1 had failed, gave the message and next step as returned, made no retry and no preview or create call. 
+Prompt: the same request with the ID `zzzzzzzzzzz`.
+One call to `find_similar_videos`, which returned `RESOURCE_UNAVAILABLE`.
+The skill said step 1 had failed, gave the message and next step as returned, made no retry and no preview or create call.
 Pass.
 
 ### Not run, and why
