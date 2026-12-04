@@ -1,7 +1,9 @@
 """Turn service results into tool results (IF-UI-1, IF-UI-2, IF-UI-4).
 
 Summaries use only numbers and our own words. YouTube text goes into `untrusted`, where
-build_result() also checks that it never reaches the summary (SEC-5).
+build_result() also checks that it never reaches the summary (SEC-5). Summary parts are
+sentence() templates, so a title that happens to match our fixed wording ("Similar
+Videos") cannot fail the check: only the values put into the wording are compared.
 """
 
 from __future__ import annotations
@@ -15,10 +17,12 @@ from ytintel.domain.models import CreatedPlaylist, Proposal, QuotaUsage
 from ytintel.domain.recommender import InsufficientData, Recommendations
 from ytintel.domain.video_scoring import SimilarVideos
 from ytintel.server.envelope import (
+    SummaryPart,
     build_result,
     channel_url,
     format_duration,
     playlist_url,
+    sentence,
     video_url,
 )
 from ytintel.server.outputs import (
@@ -43,12 +47,25 @@ from ytintel.server.outputs import (
 from ytintel.services.playlist_preview import PreviewResult
 
 # IF-UI-4 / FR-5.4: this exact text ends every preview. It is two sentences, so two parts.
-NOTHING_CREATED = "Nothing has been created yet."
-REPLY_TO_CONFIRM = "Reply to confirm, or change the request."
+NOTHING_CREATED = sentence("Nothing has been created yet.")
+REPLY_TO_CONFIRM = sentence("Reply to confirm, or change the request.")
+SERVER_SCORES = sentence("Scores are calculated by this server, not by YouTube.")
 
 
-def _plural(count: int, word: str) -> str:
-    return f"{count} {word}" if count == 1 else f"{count} {word}s"
+def _noun(count: int, word: str, plural: str | None = None) -> str:
+    """'video' or 'videos'; pass ``plural`` for words that don't just add "s"."""
+    return word if count == 1 else plural or word + "s"
+
+
+def _plural(count: int, word: str, plural: str | None = None) -> str:
+    """'1 video', '3 videos'. For text outside summaries; summaries use _count()."""
+    return f"{count} {_noun(count, word, plural)}"
+
+
+def _count(count: int, word: str, plural: str | None = None) -> str:
+    """A template fragment such as "{} videos". The noun is our wording and only the
+    number is a value, so a title such as "Similar Videos" cannot match it (SEC-5)."""
+    return "{} " + _noun(count, word, plural)
 
 
 def shortfall_minutes(proposal: Proposal) -> int:
@@ -95,23 +112,28 @@ def preview_result(result: PreviewResult) -> CallToolResult:
     )
     if result.token is None or not items:
         # FR-5.6: no qualifying video, so no proposal and nothing to confirm.
-        summary = [
-            "No video met the request, so there is no playlist to confirm.",
-            "Nothing has been created.",
-            "Try a broader topic, a longer maximum video length or another language.",
+        nothing = [
+            sentence("No video met the request, so there is no playlist to confirm."),
+            sentence("Nothing has been created."),
+            sentence("Try a broader topic, a longer maximum video length or another language."),
         ]
-        return build_result(summary, output)
+        return build_result(nothing, output)
 
-    headline = (
-        f"Proposed playlist: {_plural(len(items), 'video')},"
-        f" {format_duration(total_seconds)} in total"
-        f" for the {format_duration(proposal.target_seconds)} requested"
-    )
+    values: list[object] = [
+        len(items),
+        format_duration(total_seconds),
+        format_duration(proposal.target_seconds),
+    ]
+    template = "Proposed playlist: " + _count(len(items), "video")
+    template += ", {} in total for the {} requested"
     if shortfall > 0:
-        headline += f", {_plural(shortfall, 'minute')} short"
+        template += ", " + _count(shortfall, "minute") + " short"
+        values.append(shortfall)
     elif shortfall < 0:
-        headline += f", {_plural(-shortfall, 'minute')} over"
-    return build_result([headline + ".", NOTHING_CREATED, REPLY_TO_CONFIRM], output)
+        template += ", " + _count(-shortfall, "minute") + " over"
+        values.append(-shortfall)
+    headline = sentence(template + ".", *values)
+    return build_result([headline, NOTHING_CREATED, REPLY_TO_CONFIRM], output)
 
 
 def created_result(created: CreatedPlaylist, title: str) -> CallToolResult:
@@ -127,16 +149,24 @@ def created_result(created: CreatedPlaylist, title: str) -> CallToolResult:
         failed=list(created.failed),
     )
     added, requested = len(created.added), created.requested
+    link = sentence("The link is in the result.")
+    summary: list[SummaryPart]
     if not created.failed:
         summary = [
-            f"Created a private playlist with {added} of {requested} videos.",
-            "The link is in the result.",
+            sentence("Created a private playlist with {} of {} videos.", added, requested),
+            link,
         ]
     else:
         summary = [
-            f"Created a private playlist, but only {added} of {requested} videos were added.",
-            "Adding stopped at the first video that failed, which is named in the result.",
-            "The link is in the result.",
+            sentence(
+                "Created a private playlist, but only {} of {} videos were added.",
+                added,
+                requested,
+            ),
+            sentence(
+                "Adding stopped at the first video that failed, which is named in the result."
+            ),
+            link,
         ]
     return build_result(summary, output)
 
@@ -149,10 +179,20 @@ def _score(value: float) -> float:
     return round(value, 2)
 
 
-def _excluded(count: int) -> str:
+def _excluded(count: int) -> list[SummaryPart]:
+    """At most one sentence, so a summary stays within 3 parts."""
     if count == 0:
-        return ""
-    return f" {_plural(count, 'candidate')} left out as private, unavailable or unsuitable."
+        return []
+    return [
+        sentence(
+            _count(count, "candidate") + " left out as private, unavailable or unsuitable.",
+            count,
+        )
+    ]
+
+
+def _ranked_summary(found: SummaryPart, excluded: list[SummaryPart]) -> list[SummaryPart]:
+    return [found, *excluded, SERVER_SCORES]
 
 
 def similar_videos_result(result: SimilarVideos) -> CallToolResult:
@@ -190,15 +230,11 @@ def similar_videos_result(result: SimilarVideos) -> CallToolResult:
         ),
         items=items,
     )
+    excluded = _excluded(result.excluded_count)
     if not items:
-        summary = ["No similar videos were found." + _excluded(result.excluded_count)]
-    else:
-        summary = [
-            f"Found {_plural(len(items), 'similar video')}, best first."
-            + _excluded(result.excluded_count),
-            "Scores are calculated by this server, not by YouTube.",
-        ]
-    return build_result(summary, output)
+        return build_result([sentence("No similar videos were found."), *excluded], output)
+    found = sentence("Found " + _count(len(items), "similar video") + ", best first.", len(items))
+    return build_result(_ranked_summary(found, excluded), output)
 
 
 def similar_channels_result(result: SimilarChannels) -> CallToolResult:
@@ -229,15 +265,11 @@ def similar_channels_result(result: SimilarChannels) -> CallToolResult:
         ),
         items=items,
     )
+    excluded = _excluded(result.excluded_count)
     if not items:
-        summary = ["No similar channels were found." + _excluded(result.excluded_count)]
-    else:
-        summary = [
-            f"Found {_plural(len(items), 'similar channel')}, best first."
-            + _excluded(result.excluded_count),
-            "Scores are calculated by this server, not by YouTube.",
-        ]
-    return build_result(summary, output)
+        return build_result([sentence("No similar channels were found."), *excluded], output)
+    found = sentence("Found " + _count(len(items), "similar channel") + ", best first.", len(items))
+    return build_result(_ranked_summary(found, excluded), output)
 
 
 def recommendations_result(result: Recommendations | InsufficientData) -> CallToolResult:
@@ -245,9 +277,12 @@ def recommendations_result(result: Recommendations | InsufficientData) -> CallTo
     if isinstance(result, InsufficientData):
         output = RecommendVideosOutput(activity_count=result.count, needs_topic=True, items=[])
         summary = [
-            f"Only {_plural(result.count, 'activity item')} found in your likes,"
-            " playlists and subscriptions, which is too few to recommend from.",
-            "Ask the user for a topic instead.",
+            sentence(
+                "Only " + _count(result.count, "activity item") + " found in your likes,"
+                " playlists and subscriptions, which is too few to recommend from.",
+                result.count,
+            ),
+            sentence("Ask the user for a topic instead."),
         ]
         return build_result(summary, output)
 
@@ -273,12 +308,23 @@ def recommendations_result(result: Recommendations | InsufficientData) -> CallTo
     output = RecommendVideosOutput(
         activity_count=result.activity_count, needs_topic=False, items=items
     )
-    summary = [
-        f"Recommended {_plural(len(items), 'video')}, best first."
-        + _excluded(result.excluded_count),
-        "Scores are calculated by this server, not by YouTube.",
-    ]
-    return build_result(summary, output)
+    # excluded_count also counts videos the user already liked or saved to a playlist.
+    excluded: list[SummaryPart] = []
+    if result.excluded_count:
+        excluded = [
+            sentence(
+                _count(result.excluded_count, "candidate") + " left out because you already"
+                " have them, or they are private, unavailable or unsuitable.",
+                result.excluded_count,
+            )
+        ]
+    if not items:
+        nothing = sentence(
+            "No video to recommend: none of the search results matched your activity."
+        )
+        return build_result([nothing, *excluded], output)
+    found = sentence("Recommended " + _count(len(items), "video") + ", best first.", len(items))
+    return build_result(_ranked_summary(found, excluded), output)
 
 
 def quota_result(usage: QuotaUsage) -> CallToolResult:
@@ -291,8 +337,21 @@ def quota_result(usage: QuotaUsage) -> CallToolResult:
         resets_at=usage.resets_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
     summary = [
-        f"{_plural(usage.searches_used, 'search')} and {_plural(usage.units_used, 'unit')}"
-        " used today.",
-        f"{usage.searches_remaining} searches and {usage.units_remaining} units remain.",
+        sentence(
+            _count(usage.searches_used, "search", "searches")
+            + " and "
+            + _count(usage.units_used, "unit")
+            + " used today.",
+            usage.searches_used,
+            usage.units_used,
+        ),
+        sentence(
+            _count(usage.searches_remaining, "search", "searches")
+            + " and "
+            + _count(usage.units_remaining, "unit")
+            + " remain.",
+            usage.searches_remaining,
+            usage.units_remaining,
+        ),
     ]
     return build_result(summary, output)

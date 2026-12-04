@@ -188,7 +188,7 @@ def test_example_results_validate_against_model_and_schema(name):
 
 
 @pytest.mark.req("IF-SW-2")
-def test_a_real_result_validates_against_its_committed_schema():
+def test_a_real_result_validates_against_its_committed_schema(local_container):
     async def go():
         async with Client(app.mcp) as client:
             return await client.call_tool("get_quota_status", {})

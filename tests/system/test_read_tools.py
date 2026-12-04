@@ -229,3 +229,109 @@ def test_quota_status_reads_the_ledger_and_calls_nothing(world):
     before = len(provider.calls)
     call(deps, "get_quota_status", {})
     assert len(provider.calls) == before
+
+
+# --------------------------------------------------------------------------- review fixes
+
+
+@pytest.mark.req("IF-UI-1", "SEC-5")
+@pytest.mark.parametrize(
+    "title", ["Similar Videos", "calculated by this server", "Scores are calculated by"]
+)
+def test_a_title_matching_our_own_wording_does_not_break_the_answer(world, title):
+    deps, _ = videos_world(world, seed_title=title)
+    result = call(deps, "find_similar_videos", {"video": SEED, "limit": 2})
+
+    assert not result.is_error, result.content
+    assert result.structured_content["seed"]["untrusted"]["title"] == title
+
+
+@pytest.mark.req("IF-UI-1", "SEC-5")
+def test_a_candidate_titled_like_our_wording_does_not_break_the_answer(world):
+    pool = [video(vid(n), "Similar Videos", channel_id=OTHER) for n in range(3)]
+    pool[1]["title"] = "calculated by this server"
+    deps, _ = world(
+        {
+            "videos": [video(SEED, channel_id=CHANNEL), *pool],
+            "default_search": [vid(n) for n in range(3)],
+        }
+    )
+    result = call(deps, "find_similar_videos", {"video": SEED, "limit": 2})
+
+    assert not result.is_error, result.content
+    assert summary_of(result).startswith("Found 2 similar videos, best first.")
+
+
+@pytest.mark.req("IF-UI-1", "SEC-5")
+def test_a_channel_named_like_our_wording_does_not_break_the_answer(world):
+    deps, _ = world(
+        {
+            "channels": [
+                {"id": CHANNEL, "title": "Similar Channels", "keywords": ["algebra"]},
+                {"id": OTHER, "title": "Similar Channels", "keywords": ["algebra"]},
+            ],
+            "handles": {"seedchannel": CHANNEL},
+            "videos": [
+                video("seedvideo01", channel_id=CHANNEL),
+                video("othervideo1", channel_id=OTHER),
+            ],
+            "default_search": ["seedvideo01", "othervideo1"],
+        }
+    )
+    result = call(deps, "find_similar_channels", {"channel": "@seedchannel"})
+    assert not result.is_error, result.content
+
+
+@pytest.mark.req("IF-UI-5", "SEC-6")
+@pytest.mark.parametrize(
+    "tool, argument, field",
+    [
+        ("find_similar_videos", "https://example.com/watch?v=" + SEED, "video"),
+        ("find_similar_channels", "https://www.youtube.com/c/SomeName", "channel"),
+    ],
+)
+def test_a_bad_link_names_the_accepted_formats(world, tool, argument, field):
+    from ytintel.server.inputs import ACCEPTED
+
+    deps, provider = world({})
+    key = "video" if tool == "find_similar_videos" else "channel"
+    result = call(deps, tool, {key: argument})
+
+    assert result.structured_content["code"] == "INVALID_INPUT"
+    assert result.structured_content["details"] == {"field": field, "accepted": ACCEPTED[field]}
+    assert provider.calls == []
+
+
+@pytest.mark.req("FR-3.4", "FR-3.5")
+def test_nothing_left_to_recommend_says_so_and_why(world):
+    liked = [{"video_id": vid(n), "added_at": "2026-05-01T00:00:00+00:00"} for n in range(10)]
+    own = [video(vid(n), "linear algebra lecture") for n in range(10)]
+    deps, _ = world(
+        {
+            "videos": own,
+            "default_search": [vid(n) for n in range(10)],  # every hit is already liked
+            "user": {"liked": liked, "playlists": {}, "subscriptions": []},
+        }
+    )
+    result = call(deps, "recommend_videos", {})
+
+    assert not result.is_error, result.content
+    assert result.structured_content["items"] == []
+    summary = summary_of(result)
+    assert "Recommended 0" not in summary
+    assert summary.startswith("No video to recommend")
+    assert "left out because you already have them" in summary
+
+
+@pytest.mark.req("AUTH-6", "IF-UI-1")
+def test_quota_summary_uses_correct_plurals(world):
+    deps, _ = videos_world(world)
+    assert summary_of(call(deps, "get_quota_status", {})) == (
+        "0 searches and 0 units used today. 100 searches and 10000 units remain."
+    )
+    call(deps, "find_similar_videos", {"video": SEED})
+    data = call(deps, "get_quota_status", {}).structured_content
+    summary = summary_of(call(deps, "get_quota_status", {}))
+    searches = "1 search" if data["searches_used"] == 1 else f"{data['searches_used']} searches"
+    assert summary.startswith(f"{searches} and {data['units_used']} units used today.")
+    assert "searchs" not in summary

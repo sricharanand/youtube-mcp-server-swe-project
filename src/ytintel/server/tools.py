@@ -36,6 +36,7 @@ from ytintel.observability.logging import register_secret, tool_call
 from ytintel.server import presenters
 from ytintel.server.errors import error_result, tool_boundary
 from ytintel.server.inputs import (
+    ACCEPTED,
     INPUT_MODELS,
     CreatePlaylistInput,
     FindSimilarChannelsInput,
@@ -128,7 +129,9 @@ def _find_similar_videos(_ctx: Context, args: FindSimilarVideosInput) -> CallToo
     try:
         video_id = parse_video_ref(args.video)
     except InvalidReference:  # the bad value is not repeated back (SEC-6)
-        raise YtIntelError(ErrorCode.INVALID_INPUT, details={"field": "video"}) from None
+        raise YtIntelError(
+            ErrorCode.INVALID_INPUT, details={"field": "video", "accepted": ACCEPTED["video"]}
+        ) from None
     deps = container.current()
     result = similar_videos.run(
         VideoId(video_id),
@@ -144,7 +147,9 @@ def _find_similar_channels(_ctx: Context, args: FindSimilarChannelsInput) -> Cal
     try:
         ref = parse_channel_ref(args.channel)
     except InvalidReference:
-        raise YtIntelError(ErrorCode.INVALID_INPUT, details={"field": "channel"}) from None
+        raise YtIntelError(
+            ErrorCode.INVALID_INPUT, details={"field": "channel", "accepted": ACCEPTED["channel"]}
+        ) from None
     deps = container.current()
     result = similar_channels.run(
         ref, limit=args.limit, provider=deps.provider, ledger=deps.ledger, clock=deps.clock
