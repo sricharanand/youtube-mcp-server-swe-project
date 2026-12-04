@@ -20,7 +20,7 @@ requirements: [FR-2.1, FR-3.1, FR-4.1, FR-4.2, FR-4.3, FR-4.4, FR-4.5, FR-4.6, A
 - Tests came from the acceptance criteria first, then the code. Each file went through `ruff`, `mypy` and `pytest` before its PR. For #47 that gave 39 new tests: the bucket edges from FR-4.4 (PT4M59S, PT5M, PT19M59S, PT25M, PT1H each in a different bucket), a video that is both liked and in a playlist counted once, ties, empty periods, UTC day boundaries and overlapping periods.
 - Call counts are asserted, not assumed: the engagement service makes 0 searches and 0 writes, one `get_videos` call for both periods, and 0 API calls when a period is bad (checked through the fixture provider's call log).
 - Bad input is rejected before quota is reserved, so a mistyped period costs nothing (AUTH-7).
-- The live-API script has a fixed budget (1 search and 40 units reserved, cap 10 and 1,000), never asks for a write scope, and its drift check was tried by removing a field from a recorded response.
+- The live-API script has a fixed budget (3 searches and 45 units reserved (every call retried twice), cap 10 and 1,000), never asks for a write scope, and its drift check was tried by removing a field from a recorded response.
 - Review checklists per PR again found real points. The PR queue (#132 to #155) was reviewed and merged in order.
 
 ## What failed or needed correcting
@@ -33,6 +33,9 @@ requirements: [FR-2.1, FR-3.1, FR-4.1, FR-4.2, FR-4.3, FR-4.4, FR-4.5, FR-4.6, A
 - Spec mismatch found while writing #96: the plan says `local_check.py --no-live`, but the script has no such flag. It makes 0 API calls anyway, so the workflow runs it as is.
 - The PR description was first written in a made-up format. The repo has a template (`.github/pull_request_template.md`); the AI should have read it first, and I asked for it to be redone.
 - Output schema gap: `AnalyseEngagementOutput` has no per-count difference fields, so FR-4.5 ("difference in each count") is not in the schema. The contract is frozen, so I raised it in the PR instead of changing it.
+- Drift was reported as PASS when no live response had been compared. It now reports SKIPPED.
+- The report and the issue body weren't redacted. redact() now runs on every detail.
+- The docstring claimed the ledger would stop an over-budget call, which it doesn't. The docstring was corrected.
 
 ## What I checked myself
 - I read each AI-drafted file and can explain it: the channel score, the recommender's weights, why top lists are sorted by (count, id), why the default period is 12 calendar months including the current one, and the order validate, reserve, fetch in the service.
