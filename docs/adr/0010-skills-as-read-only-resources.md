@@ -13,7 +13,8 @@ to expose and how, without adding tools (IF-SW-1 fixes the count at 7).
 
 ## Decision
 1. Each `skills/<folder>/SKILL.md` is one MCP resource at `skill://<folder>/SKILL.md`,
-   MIME type `text/markdown`, listed in name order.
+   MIME type `text/markdown`, listed in folder-name order (the resource's `name` comes
+   from the frontmatter and can differ from the folder).
 2. **Read-only and nothing else.** MCP has no resource write method, and the server serves
    no other resources: nothing outside `skills/` is ever readable.
 3. Files are read when the server is built, so a restart picks up edits. Nothing is

@@ -23,7 +23,7 @@ Records: TBD-9 option (b), TBD-11 (2026-07-28 uses `input_required`). Requiremen
 
 1. **SDK resolver** `Annotated[ElicitationResult[Confirm], Resolve(fn)]`. Least code, but if the client lacks the capability the SDK raises a protocol-level `MCPError` before our code runs, so there's no token fallback. Making the annotation optional (`| None`) to allow a fallback makes decline come back as an SDK error with SDK wording (verified). **Rejected.**
 2. **Hand-rolled in step 3 of `create_playlist`** (verified in both eras): no capability → token-only path; legacy era → `await ctx.elicit(...)`; 2026 era → return `InputRequiredResult` on the first pass and read `ctx.input_responses["confirm"]` on the retry. **Recommended.** We control every outcome and its wording.
-3. Refuse to create when there's no elicitation (TBD-9 option a). **Rejected:** both demo clients would then be unable to create.
+3. Refuse to create when there's no elicitation (TBD-9 option a). **Rejected:** Claude Desktop chat would then be unable to create. Claude Code could, since it supports elicitation.
 
 ## Shape of option 2 (skeleton only)
 
@@ -47,7 +47,7 @@ def _confirm_with_user_if_possible(preview, ctx) -> CallToolResult | InputRequir
 - **Only `accept` with `ok == true` proceeds.** `decline`, `cancel`, missing or malformed content → result says nothing was created, 0 writes (IF-UI-5 AC-2). Treat `cancel` the same as `decline`, given the Cowork auto-cancel reports.
 - **On retry the body runs again from step 1** (2026 era). Steps 1–2 must stay read-only and the token must not be consumed before step 7. The current design already does this; add a test that the token stays `Issued` after the first (input_required) pass.
 - The prompt message shows count, total duration and title only (IF-UI-5). The title can be user/topic text: keep it short and never include YouTube text (SEC-5).
-- `request_state` is sealed by the SDK (per-process key, 600 s TTL per round). That's enough for stdio. We don't need to put state in it, because the token already identifies the preview.
+- `request_state` is sealed by the SDK (per-process key, 600 s TTL per round). That's enough for stdio. In the end ADR-0005 puts the preview's token hash in it, so an answer counts only for the preview it was asked about.
 - Elicitation is a second factor on top of the token, not a replacement: the token check (step 2) runs in every path.
 - Tests: no-cap → token path; legacy accept / decline / cancel; 2026 first pass returns input_required with 0 writes; 2026 retry accept / decline; malformed response → no write. Use `Client(server, mode="legacy" | "auto", elicitation_callback=...)`.
 - Demo: show elicitation in **Claude Code**, and the token + chat turn in Claude Desktop (R3 mitigation).

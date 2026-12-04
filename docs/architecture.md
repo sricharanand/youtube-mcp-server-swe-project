@@ -5,7 +5,7 @@
 | **Status** |Reviewed for Stage 2 design |
 | **Owner** | Thapan K |
 | **Requirements** | SE-2 (design docs and diagrams), C-6 and SE-6 (one provider interface), SRS 2.1, 3.3, 3.4 |
-| **Decisions** | ADR-0001 (this style), [ADR-0004](adr/0004-confirmation-token.md) (confirmation token), ADR-0005 (elicitation, to be written) |
+| **Decisions** | ADR-0001 (this style), [ADR-0004](adr/0004-confirmation-token.md) (confirmation token), [ADR-0005](adr/0005-elicitation-when-available.md) (elicitation), [ADR-0010](adr/0010-skills-as-read-only-resources.md) (skills as resources) |
 | **Brain notes** | [[mcp-architecture-overview]], [[mcp-sdk-v2-notes]], [[adr-0005-notes]], [[prompt-injection-and-confirmation]], [[youtube-quota-costs]] |
 
 ## 1. What the system is
@@ -147,7 +147,7 @@ The other tools follow the same path. Only `create_playlist` adds the gate descr
 | Result envelope | `server/envelope.py` | IF-UI-1, IF-UI-2, IF-UI-3, SEC-5 |
 | Errors and messages | `server/errors.py`, `server/messages.py` | IF-SW-5, IF-UI-6, QA-USE-1 (10 codes) |
 | Confirmation gate | `server/confirmation.py`, `services/playlist_create.py` | FR-5.3, IF-UI-5, SEC-4, SAFE-3, BR-3, BR-4 |
-| Skill resources | `server/resources.py` | SK-6.4 |
+| Skill resources | `server/skills.py` | SK-6.4 |
 | Preflight and cost model | `services/preflight.py`, `domain/cost_model.py` | AUTH-7, FR-5.8, BR-6, TQ-6 |
 | YouTube provider | `adapters/youtube/` | IF-SW-6, AUTH-5, AUTH-8, QA-REL-1, SAFE-1 |
 | OAuth and credentials | `adapters/auth/` | AUTH-1…AUTH-4, IF-COM-3, SEC-1, LEG-4 |
