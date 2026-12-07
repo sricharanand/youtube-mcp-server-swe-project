@@ -31,3 +31,5 @@
 2026-11-30 | manual | Sricharan Anand | added ai-session note ([[ai-session-2026-11-27-domain-core]]) | PR #150
 2026-12-01 | manual | Sricharan Anand | added ai-session note ([[ai-session-d6-channels-recommend-engagement-ci]]) | PR #160
 2026-12-04 | manual | Thapan K | aligned [[adr-0005-notes]] with ADR-0005 (demo clients, request_state, skeleton superseded) | PR #163
+2026-12-07 | manual | Thrissha Arcot | added the Stage 2 review note ([[stage-2-review]]) | PR #179
+2026-12-07 | manual | Thrissha Arcot | added the Stage 3 review note ([[stage-3-review]]) | PR #179

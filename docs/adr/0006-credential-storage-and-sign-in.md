@@ -1,8 +1,8 @@
 # ADR-0006: Sign-in on a stdio server, and where the token is kept
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
-- Deciders: Thrissha Arcot (to be reviewed by Thapan K)
+- Deciders: Thrissha Arcot, reviewed by Thapan K
 - Requirements: AUTH-1, AUTH-2, AUTH-3, AUTH-4, IF-COM-1, IF-COM-3, IF-UI-7, SEC-1, SEC-6, LEG-4
 - Sources: [[oauth-on-stdio-spike]], [[youtube-oauth-installed-app]], [[youtube-api-services-terms]]
 

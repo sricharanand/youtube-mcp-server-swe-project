@@ -70,6 +70,7 @@ See the [tool reference](docs/tools.md) for inputs, outputs, quota and errors.
 
 - [Setup](docs/setup.md) and [troubleshooting](docs/troubleshooting.md)
 - [Architecture](docs/architecture.md), [decision records](docs/adr/) and [tool reference](docs/tools.md)
+- [Testing report](docs/testing.md), [defect log](docs/defects.md) and [traceability matrix](docs/traceability.md)
 - [Changelog](CHANGELOG.md) and [release v0.2.0](https://github.com/sricharanand/youtube-mcp-server-swe-project/releases/tag/v0.2.0)
 
 ## Development

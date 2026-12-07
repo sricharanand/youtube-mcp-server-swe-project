@@ -1,8 +1,8 @@
 # ADR-0007: Quota ledger, pre-flight reservation, and the Pacific-midnight reset
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
-- Deciders: Thrissha Arcot (to be reviewed by Sricharan Anand and Thapan K)
+- Deciders: Thrissha Arcot, reviewed by Thapan K
 - Requirements: IF-SW-7, IF-SW-8, AUTH-6, AUTH-7, DATA-5, PERF-2, C-2, C-3
 - Sources: [[youtube-quota-costs]], [[youtube-api-error-reasons]]
 

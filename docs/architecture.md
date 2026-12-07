@@ -1,11 +1,21 @@
-# Architecture — YouTube Video Intelligence MCP Server
+# Design Document: YouTube Video Intelligence MCP Server
+
+**Team Tapoutondis**
+
+| Name | Roll number |
+|---|---|
+| Thrissha Arcot | BT2024024 |
+| Thapan Komaravelly | BT2024076 |
+| Sricharan Anand | BT2024100 |
+
+**Document details**
 
 | | |
 |---|---|
-| **Status** |Reviewed for Stage 2 design |
-| **Owner** | Thapan K |
+| **Status** | Stage 2 design, updated 2026-12-07 |
+| **Owner** | Thapan Komaravelly |
 | **Requirements** | SE-2 (design docs and diagrams), C-6 and SE-6 (one provider interface), SRS 2.1, 3.3, 3.4 |
-| **Decisions** | ADR-0001 (this style), [ADR-0004](adr/0004-confirmation-token.md) (confirmation token), [ADR-0005](adr/0005-elicitation-when-available.md) (elicitation), [ADR-0010](adr/0010-skills-as-read-only-resources.md) (skills as resources) |
+| **Decisions** | ADRs [0001](adr/0001-hexagonal-arch-yt-provider-interface.md), [0002](adr/0002-own-tfidf-implementation.md), [0003](adr/0003-playlist-selection-by-dp.md), [0004](adr/0004-confirmation-token.md), [0005](adr/0005-elicitation-when-available.md), [0006](adr/0006-credential-storage-and-sign-in.md), [0007](adr/0007-quota-ledger-and-preflight.md), [0008](adr/0008-fixtures-record-replay-and-socket-blocked-ci.md), [0009](adr/0009-preview-playlist-accept-optional-candidate-video-ids.md), [0010](adr/0010-skills-as-read-only-resources.md), [0011](adr/0011-derived-metric-labelling.md), [0012](adr/0012-channel-candidates-from-video-search.md) |
 | **Brain notes** | [[mcp-architecture-overview]], [[mcp-sdk-v2-notes]], [[adr-0005-notes]], [[prompt-injection-and-confirmation]], [[youtube-quota-costs]] |
 
 ## 1. What the system is
@@ -18,6 +28,53 @@ Four forces shape the design:
 2. **A hard budget.** The project has 10,000 quota units and 100 `search.list` calls per day, shared by the whole team (C-2). Every request must be costed and checked before it spends anything (AUTH-7).
 3. **Tests without the internet.** CI must never call the live API (TQ-5). So every YouTube call has to go through one interface that tests can swap for recorded fixtures (C-6, SE-6).
 4. **Logic worth testing on its own.** Ranking, duration handling and playlist selection are the parts most likely to be wrong and most valuable to get right. They should be plain functions that can be tested without mocks.
+
+### 1.1 Use cases
+
+Source: [`diagrams/use-cases.mmd`](diagrams/use-cases.mmd).
+
+```mermaid
+flowchart LR
+  learner(["Learner"])
+  member(["Team member"])
+  subgraph sys ["YouTube MCP Server"]
+    uc1(["UC-1 Find similar videos"])
+    uc2(["UC-2 Find similar channels"])
+    uc3(["UC-3 Get recommendations"])
+    uc4(["UC-4 Analyse engagement"])
+    uc5(["UC-5 Build constrained playlist"])
+    uc7(["UC-7 Run an agent skill"])
+    uc6(["UC-6 Authorise and check quota"])
+  end
+  google["Google:<br/>YouTube Data API v3<br/>and OAuth sign-in"]
+  learner --- uc1
+  learner --- uc2
+  learner --- uc3
+  learner --- uc4
+  learner --- uc5
+  learner --- uc7
+  member --- uc7
+  uc3 -.->|include| uc6
+  uc4 -.->|include| uc6
+  uc5 -.->|include| uc6
+  uc7 -.->|"include<br/>(video-to-playlist)"| uc5
+  uc6 --- google
+```
+
+### 1.2 Diagrams in this document
+
+| Diagram | Kind | Section |
+|---|---|---|
+| Use cases | UML use case | 1.1 |
+| System context and containers | C4 levels 1 and 2 | 3 |
+| Components | UML component | 4 |
+| Domain model and ports | UML class | 4.2 |
+| `find_similar_videos` | UML sequence | 5.1 |
+| `create_playlist` write gate | UML activity | 5.2 |
+| Confirmation token | UML state machine | 5.3 |
+| Playlist solver | UML activity | 5.4 |
+| Deployment | UML deployment | 6 |
+| Stored data | Entity relationship | 7 |
 
 ## 2. Architectural style: ports and adapters (hexagonal)
 
@@ -38,7 +95,7 @@ The code is arranged in rings. The inner rings hold the product's logic and know
 
 **Alternative rejected.** Tool handlers that call `googleapiclient` directly would be quicker to start, but every test would need HTTP mocking, YouTube's JSON shapes would leak into the ranking code, and there would be no single place to meter quota or map errors. Details are in ADR-0001.
 
-## 3. System context and containers (C4 levels 1–2)
+## 3. System context and containers (C4 levels 1 and 2)
 
 Source: [`diagrams/c4-container.mmd`](diagrams/c4-container.mmd). The SRS context diagram is in [`diagrams/context.mmd`](diagrams/context.mmd).
 
@@ -142,7 +199,7 @@ The other tools follow the same path. Only `create_playlist` adds the gate descr
 
 | Component | Key files | Requirements it carries |
 |---|---|---|
-| Tool handlers | `server/tools/*.py`, `server/app.py` | IF-SW-1 (exactly 7 tools), IF-SW-3 (stable order), IF-UI-8 (descriptions) |
+| Tool handlers | `server/tools.py`, `server/app.py` | IF-SW-1 (exactly 7 tools), IF-SW-3 (stable order), IF-UI-8 (descriptions) |
 | Input and output models | `server/inputs.py`, `server/outputs.py`, `schemas/` | SEC-2, IF-SW-2 (JSON Schema 2020-12) |
 | Result envelope | `server/envelope.py` | IF-UI-1, IF-UI-2, IF-UI-3, SEC-5 |
 | Errors and messages | `server/errors.py`, `server/messages.py` | IF-SW-5, IF-UI-6, QA-USE-1 (10 codes) |
@@ -445,7 +502,7 @@ The steps run in this order, and **every check runs before the first write**:
 | 6. Check for a channel | The account must have a YouTube channel | Google refuses playlists for accounts without one (C-5, FR-5.7). The token stays valid so the user can create a channel and retry | `NO_CHANNEL` |
 | 7. Consume the token | One database update marks the token used, and only succeeds if it was still unused | Done **after** the checks above so a refusal doesn't burn the token. Done **atomically** so two simultaneous calls with one token create exactly one playlist (DATA-4 AC-2) | `CONFIRMATION_INVALID` |
 | 8. Write | Create the playlist with privacy **private**, then add each video in preview order. On the first failure, stop: no retry, no delete | Private limits the damage of a wrong proposal (SAFE-2). Retrying could add duplicates; deleting is forbidden (SAFE-1, SAFE-4, BR-5) | Partial result reported |
-| 9. Report | Playlist link, "k of n added", and any video that failed | The user sees exactly what happened (FR-5.5) | — |
+| 9. Report | Playlist link, "k of n added", and any video that failed | The user sees exactly what happened (FR-5.5) | Nothing |
 
 **Defence in depth against prompt injection.** No single layer is trusted on its own:
 
@@ -458,7 +515,20 @@ The steps run in this order, and **every check runs before the first write**:
 
 ### 5.3 Confirmation token states
 
-A token is accepted only while **Issued**. It becomes **Used** after step 7, **Replaced** when the same user asks for a new preview, or **Expired** after 10 minutes. All three are rejected, and every token row is deleted 24 hours after it leaves Issued (DATA-4). The state diagram is in [`diagrams/token-state.mmd`](diagrams/token-state.mmd) (SRS Figure B.4).
+A token is accepted only while **Issued**. It becomes **Used** after step 7, **Replaced** when the same user asks for a new preview, or **Expired** after 10 minutes. All three are rejected, and every token row is deleted 24 hours after it leaves Issued (DATA-4). Source: [`diagrams/token-state.mmd`](diagrams/token-state.mmd) (SRS Figure B.4).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Issued : preview_playlist returns token
+  Issued --> Used : create_playlist accepts it (one transaction, DATA-4)
+  Issued --> Replaced : a new preview is requested
+  Issued --> Expired : 10 minutes pass (SEC-4)
+  Used --> Deleted : 24 h later
+  Replaced --> Deleted : 24 h later
+  Expired --> Deleted : 24 h later
+  Deleted --> [*]
+  note right of Used : Any later use is rejected with CONFIRMATION_INVALID
+```
 
 ### 5.4 Playlist solver (`preview_playlist`)
 
@@ -531,7 +601,65 @@ flowchart LR
 
 ## 7. Data
 
-One SQLite file, holding only the entities of SRS Table 6.1-A (DATA-1). The SRS entity-relationship diagram is in [`diagrams/er.mmd`](diagrams/er.mmd).
+One SQLite file, holding only the entities of SRS Table 6.1-A (DATA-1). User activity is in the diagram because the tools use it, but it is never written to disk (DATA-3). Source: [`diagrams/er.mmd`](diagrams/er.mmd).
+
+```mermaid
+erDiagram
+  CHANNEL ||--o{ VIDEO : publishes
+  CATEGORY ||--o{ VIDEO : classifies
+  PENDING_PREVIEW }o--|{ VIDEO : "lists in order"
+  USER_ACTIVITY_ITEM }o--|| VIDEO : "refers to (memory only)"
+  CHANNEL {
+    string channel_id PK
+    string title "untrusted"
+    string description "untrusted"
+    string keywords "untrusted"
+    int subscriber_count
+    string uploads_playlist_id
+    datetime fetched_at
+  }
+  VIDEO {
+    string video_id PK
+    string channel_id FK
+    string category_id FK
+    string title "untrusted"
+    string description "untrusted"
+    string tags "untrusted"
+    string default_audio_language
+    string duration "ISO 8601"
+    bool age_restricted
+    string privacy_status
+    datetime fetched_at
+  }
+  CATEGORY {
+    string category_id PK
+    string name
+    string region
+  }
+  PENDING_PREVIEW {
+    string token_hash PK "SHA-256"
+    string video_ids "ordered list"
+    string default_title
+    int total_seconds
+    datetime created_at
+    datetime expires_at
+    datetime used_at
+    bool replaced
+  }
+  USER_ACTIVITY_ITEM {
+    string kind
+    string item_id
+    datetime date "TBD-7"
+  }
+  QUOTA_LEDGER_ENTRY {
+    datetime timestamp PK
+    string tool
+    string method
+    string bucket "search or units"
+    int cost
+    string outcome
+  }
+```
 
 | Table | Contents | Kept for |
 |---|---|---|
@@ -568,6 +696,6 @@ One SQLite file, holding only the entities of SRS Table 6.1-A (DATA-1). The SRS 
 
 ## 10. Open points
 
-- **Elicitation in the MCP SDK 2.x** (step 3) is decided in [ADR-0005](adr/0005-elicitation-when-available.md): the 2026-07-28 multi round-trip pattern plus the legacy push model (TBD-11). Only the implementation is pending, in #165.
+- **Elicitation in the MCP SDK 2.x** (step 3) is decided in [ADR-0005](adr/0005-elicitation-when-available.md): the 2026-07-28 multi round-trip pattern plus the legacy push model (TBD-11). It was implemented in #165.
 - **Channel-overlap feature** for FR-1.3 is defined in SRS v1.1 (`00_README` lists the gap).
 - **TBD-7** (liked-video dates) and **TBD-12** (Google's 5xx and rate-limit reasons) affect engagement trends and retry rules. They're closed by the spikes in the plan.

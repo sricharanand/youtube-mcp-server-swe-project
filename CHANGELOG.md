@@ -11,6 +11,18 @@ section as the release notes. Numbers in brackets are pull requests.
 
 ## [Unreleased]
 
+**Added**
+
+- Testing report, defect log and a traceability matrix built from the test markers (#179).
+- `scripts/eval_server.py`, the server on made-up videos for skill evaluations, and results for
+  all five `video-to-playlist` cases (#179).
+- Stage 2 and Stage 3 review notes (#179).
+
+**Fixed**
+
+- The `video-to-playlist` skill always shows the video summary and the similar videos before the
+  preview (#179).
+
 ## [1.0.0] - 2026-12-04
 
 **Added**

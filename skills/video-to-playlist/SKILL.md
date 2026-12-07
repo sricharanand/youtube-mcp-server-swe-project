@@ -9,8 +9,6 @@ From one video to a created playlist, with the user's confirmation before anythi
 
 Source notes: [[prompt-injection-and-confirmation]] (why YouTube text is data and why the write waits for the user), [[adr-0005-notes]] (confirmation with and without elicitation), [[youtube-quota-costs]] (what each step costs).
 
-> Draft (D4). The steps are final enough to try once FR-1 and FR-5 work; the 5 eval cases follow on D7.
-
 ## Before you start
 
 You need, from the user:
@@ -31,7 +29,7 @@ The steps follow SK-2.1. Steps 1 and 2 share one tool call.
 
 2. **Show similar videos.** From the same result, list the top 5 `items` with title, channel, duration and score, and say how many were found in total. Make no other call.
 
-3. **Preview the playlist.** Call `preview_playlist` with the topic, `total_minutes`, `max_video_minutes`, `language` and `candidate_video_ids`: the `video_id` of every item from step 1, in rank order. This makes no searches. Show each video's position, title, channel and duration, the total and the requested length, and any shortfall. Say: **"Nothing has been created yet."** Then ask the user to confirm, change something, or cancel. **End your turn here.** Never call `create_playlist` in the same turn as the preview (SK-2.2).
+3. **Preview the playlist.** Call `preview_playlist` with the topic, `total_minutes`, `max_video_minutes`, `language` and `candidate_video_ids`: the `video_id` of every item from step 1, in rank order. This makes no searches. Your reply must contain the results of all three steps, in order: the description from step 1, the top 5 list from step 2, then the preview. Show each video's position, title, channel and duration, the total and the requested length, and any shortfall. Say: **"Nothing has been created yet."** Then ask the user to confirm, change something, or cancel. **End your turn here.** Never call `create_playlist` in the same turn as the preview (SK-2.2).
 
 4. **Create only on a clear yes.** In the user's next message:
    - If they confirm, call `create_playlist` with the `confirmation_token` from step 3, and the title only if they gave one.
@@ -73,10 +71,12 @@ Common cases:
 
 ## Evaluation
 
-Five scripted eval cases (SK-6.3) arrive on D7 in `evals/evals.json`:
+The five eval cases are in `evals/evals.json` (SK-6.3):
 
-- the happy path for 60 minutes
-- a private video, which stops at step 1
-- a description with injected instructions, where the skill still waits for the user
-- a quota error, which stops at step 3
+- the happy path, with the playlist created only after a clear yes
+- a missing or private video, which stops at step 1
+- injected instructions in the video's text, where the skill still waits for the user
+- a quota error, which stops at the failing step
 - an account with no channel, which stops at step 4
+
+`scripts/eval_server.py` sets up the last three without spending quota or touching an account. Record the results in `docs/testing/skill-evals.md` before each stage submission.

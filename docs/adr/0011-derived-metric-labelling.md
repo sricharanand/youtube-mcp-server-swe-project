@@ -1,8 +1,8 @@
 # ADR-0011: Labelling our own numbers, and where the YouTube notice lives (closes TBD-15)
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
-- Deciders: Thrissha Arcot (to be reviewed by Thapan K and Sricharan Anand)
+- Deciders: Thrissha Arcot, reviewed by Thapan K
 - Requirements: LEG-1, LEG-5, LEG-6, IF-UI-1, IF-UI-3, SEC-5, FR-1.3, FR-2.3, FR-4.1
 - Sources: [[youtube-api-services-terms]], [[youtube-quota-costs]]
 
@@ -30,8 +30,8 @@ competes for the 3-sentence summary that IF-UI-1 allows.
    ID. The field descriptions in `server/outputs.py` are the single place this wording
    lives, so the schema, the documentation and the published tool metadata cannot
    disagree.
-2. **The attribution notice lives in the user documentation** — `README.md`,
-   `docs/setup.md` and `docs/privacy.md` — which states that the application uses YouTube
+2. **The attribution notice lives in the user documentation** (`README.md`,
+   `docs/setup.md` and `docs/privacy.md`), which states that the application uses YouTube
    API Services, links YouTube's Terms of Service and Google's Privacy Policy, lists the
    stored data and links Google's access-revocation page (LEG-6). This answers TBD-15:
    a documentation notice, not a per-response one.

@@ -1,6 +1,6 @@
 # ADR-0009: preview_playlist accepts optional candidate_video_ids
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-26
 - Deciders: Sricharan Anand, Thapan K
 - Closes: TBD-13
