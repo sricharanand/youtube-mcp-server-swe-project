@@ -12,7 +12,8 @@ connected only to the server can still find the skills (SK-6.4). We needed to ch
 to expose and how, without adding tools (IF-SW-1 fixes the count at 7).
 
 ## Decision
-1. Each `skills/<folder>/SKILL.md` is one MCP resource at `skill://<folder>/SKILL.md`,
+1. Each `skills/<folder>/SKILL.md`, or `skills/<group>/<folder>/SKILL.md` for a group such as
+   `skills/brain/`, is one MCP resource at `skill://<folder>/SKILL.md`,
    MIME type `text/markdown`, listed in folder-name order (the resource's `name` comes
    from the frontmatter and can differ from the folder).
 2. **Read-only and nothing else.** MCP has no resource write method, and the server serves

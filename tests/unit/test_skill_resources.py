@@ -50,7 +50,7 @@ def test_skills_folder_is_the_repositorys():
 
 @pytest.mark.req("SK-6.4", "IF-SW-1")
 def test_one_resource_per_skill_in_the_repository():
-    folders = sorted(p.parent.name for p in SKILLS_DIR.glob("*/SKILL.md"))
+    folders = sorted(p.parent.name for p in SKILLS_DIR.rglob("SKILL.md"))
     resources, templates = _listing(app.mcp)
     assert folders, "the repository has at least one skill"
     assert [str(r.uri) for r in resources] == [skill_uri(name) for name in folders]
@@ -59,7 +59,7 @@ def test_one_resource_per_skill_in_the_repository():
 
 @pytest.mark.req("SK-6.4")
 def test_resource_content_equals_the_file():
-    for path in sorted(SKILLS_DIR.glob("*/SKILL.md")):
+    for path in sorted(SKILLS_DIR.rglob("SKILL.md")):
         (content,) = _read(app.mcp, skill_uri(path.parent.name))
         assert content.text == path.read_text(encoding="utf-8")
         assert content.mime_type == "text/markdown"
@@ -84,6 +84,14 @@ def test_folders_without_a_skill_md_and_other_files_are_not_served(tmp_path):
     (tmp_path / "notes.md").write_text("not a skill", encoding="utf-8")
     resources, _ = _listing(_server(tmp_path))
     assert [str(r.uri) for r in resources] == [skill_uri("real")]
+
+
+@pytest.mark.req("SK-6.4")
+def test_a_skill_in_a_group_folder_is_served_without_the_group(tmp_path):
+    _make_skills(tmp_path, "local")
+    _make_skills(tmp_path / "brain", "brain-query")
+    resources, _ = _listing(_server(tmp_path))
+    assert [str(r.uri) for r in resources] == [skill_uri("brain-query"), skill_uri("local")]
 
 
 @pytest.mark.req("SK-6.4")

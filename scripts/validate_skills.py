@@ -1,4 +1,7 @@
-"""Validate every skills/<name>/SKILL.md (SK-6.1, SK-6.2). CI runs this on every PR.
+"""Validate every skill in skills/ (SK-6.1, SK-6.2). CI runs this on every PR.
+
+A skill is skills/<name>/SKILL.md, or skills/<group>/<name>/SKILL.md for a group of skills
+such as skills/brain/.
 
 Checks:
   SK-6.1  frontmatter has `name` and `description`; `name` uses lowercase letters, digits
@@ -34,6 +37,15 @@ def distilled_notes(root: Path) -> set[str]:
     }
 
 
+def skill_folders(skills: Path) -> list[Path]:
+    """Every folder that should hold a SKILL.md. A group folder is replaced by its members."""
+    folders: list[Path] = []
+    for folder in sorted(p for p in skills.iterdir() if p.is_dir()):
+        is_group = not (folder / "SKILL.md").is_file() and any(folder.glob("*/SKILL.md"))
+        folders += sorted(p for p in folder.iterdir() if p.is_dir()) if is_group else [folder]
+    return folders
+
+
 def validate(root: Path) -> list[str]:
     skills = root / "skills"
     if not skills.is_dir():
@@ -41,7 +53,7 @@ def validate(root: Path) -> list[str]:
     distilled = distilled_notes(root)
     problems: list[str] = []
 
-    for folder in sorted(p for p in skills.iterdir() if p.is_dir()):
+    for folder in skill_folders(skills):
         path = folder / "SKILL.md"
         rel = path.relative_to(root).as_posix()
         if not path.is_file():
