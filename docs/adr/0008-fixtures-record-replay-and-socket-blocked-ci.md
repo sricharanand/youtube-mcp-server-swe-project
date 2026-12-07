@@ -1,8 +1,8 @@
 # ADR-0008: Fixtures by record and replay, scrubbed, with the network blocked in CI
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
-- Deciders: Thrissha Arcot (to be reviewed by Sricharan Anand and Thapan K)
+- Deciders: Thrissha Arcot, reviewed by Thapan K
 - Requirements: TQ-5, SEC-8, LEG-2, C-2, C-3, QA-REL-1, QA-PORT-1
 - Sources: [[youtube-quota-costs]], [[youtube-api-error-reasons]]
 
@@ -15,7 +15,7 @@ against invented JSON prove only that the code agrees with our imagination: the 
 Google really returns are the thing worth testing against.
 
 SEC-8 also requires that no fixture contains real user data, and LEG-2 requires every
-stored copy of YouTube API data to be deleted or refreshed within 30 days — a committed
+stored copy of YouTube API data to be deleted or refreshed within 30 days, and a committed
 fixture is a stored copy.
 
 ## Decision
@@ -29,7 +29,7 @@ fixture is a stored copy.
    recorded cassettes (`tests/fixtures/cassettes/`), real responses for shape.
 3. **Recording is budgeted.** `scripts/record_fixtures.py` refuses to start without
    `--budget-searches` and `--budget-units`, stops before a call that would exceed them,
-   and uses the API key only — it never signs in, so no user data can be recorded.
+   and uses the API key only. It never signs in, so no user data can be recorded.
 4. **Scrubbing happens in memory; the raw response never reaches disk.**
    `scripts/scrub_fixtures.py` replaces channel IDs, playlist IDs, channel names, handles,
    custom URLs, e-mail addresses and URLs with synthetic values, using the same
@@ -45,7 +45,7 @@ fixture is a stored copy.
 ## Consequences
 
 - Good: the whole suite runs offline, on any machine, in seconds, and costs nothing.
-- Good: recorded shapes have already caught things our imagination missed — for example
+- Good: recorded shapes have already caught things our imagination missed, for example
   that `search.list` answers an empty query with 50 arbitrary videos rather than an error
   (see [[youtube-api-error-reasons]]).
 - Good: a budgeted recorder means re-recording after an API change is a known, small cost

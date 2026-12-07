@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-03
-- Deciders: Thapan K, to be reviewed by Thrissha Arcot and Sricharan Anand
+- Deciders: Thapan K, reviewed by Sricharan Anand
 - Requirements: IF-UI-5, FR-5.3, SEC-4, BR-3, TBD-9, TBD-11
 - Sources: [[mcp-sdk-v2-notes]], [[prompt-injection-and-confirmation]], [[adr-0005-notes]]
 
