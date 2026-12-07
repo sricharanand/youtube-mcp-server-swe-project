@@ -64,6 +64,18 @@ def test_valid_skill_passes(tmp_path: Path) -> None:
 
 
 @pytest.mark.req("SK-6.1")
+def test_skills_in_a_group_folder_are_each_checked(tmp_path: Path) -> None:
+    make_vault(tmp_path)
+    make_skill(tmp_path, "brain/brain-query", "brain-query")
+    assert run("validate_skills.py", tmp_path).returncode == 0
+    make_skill(tmp_path, "brain/brain-refine", "wrong")
+    (tmp_path / "skills" / "brain" / "empty").mkdir()
+    out = run("validate_skills.py", tmp_path).stdout
+    assert "skills/brain/brain-refine/SKILL.md: name 'wrong'" in out
+    assert "skills/brain/empty/SKILL.md: missing" in out
+
+
+@pytest.mark.req("SK-6.1")
 def test_wrong_name_fails_and_names_the_file(tmp_path: Path) -> None:
     make_vault(tmp_path)
     make_skill(tmp_path, "local-check", "local-checker")

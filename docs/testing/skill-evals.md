@@ -7,7 +7,7 @@ brain-query and video-to-playlist have been run; video-to-playlist has 2 of 5 ca
 
 ## brain-query — 2026-11-29, 4 of 4 passed
 
-Cases from `skills/brain-query/evals/evals.json`. Run by hand against the vault at
+Cases from `skills/brain/brain-query/evals/evals.json`. Run by hand against the vault at
 commit `8928e57`, in an AI client with the repository open. "Files changed" is from
 `git status` after each case.
 

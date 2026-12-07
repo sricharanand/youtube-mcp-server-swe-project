@@ -1,6 +1,8 @@
 """Each skill's SKILL.md as a read-only MCP resource (SK-6.4, IF-SW-1, TBD-14).
 
-- Address: skill://<folder>/SKILL.md, for every skills/<folder>/SKILL.md, sorted by name.
+- Address: skill://<folder>/SKILL.md, for every skills/<folder>/SKILL.md and every
+  skills/<group>/<folder>/SKILL.md (such as skills/brain/brain-query), sorted by folder
+  name. The group is not part of the address.
 - The files are read when the server is built, so a restart picks up edits. Nothing is
   re-read per request, and nothing outside skills/ is ever served.
 - name and description come from the SKILL.md frontmatter (SK-6.1); the folder name is
@@ -38,15 +40,18 @@ def _frontmatter(text: str) -> dict[str, str]:
     return {}  # never closed: treat as no frontmatter
 
 
+def skill_folders(skills_dir: Path) -> list[Path]:
+    """Folders with a SKILL.md, directly in skills/ or one group folder down."""
+    paths = [*skills_dir.glob("*/SKILL.md"), *skills_dir.glob("*/*/SKILL.md")]
+    return sorted((p.parent for p in paths if p.is_file()), key=lambda folder: folder.name)
+
+
 def load_skill_resources(skills_dir: Path = SKILLS_DIR) -> list[Resource]:
     if not skills_dir.is_dir():
         return []
     resources: list[Resource] = []
-    for folder in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
-        path = folder / "SKILL.md"
-        if not path.is_file():
-            continue
-        text = path.read_text(encoding="utf-8")
+    for folder in skill_folders(skills_dir):
+        text = (folder / "SKILL.md").read_text(encoding="utf-8")
         meta = _frontmatter(text)
         resources.append(
             TextResource(
